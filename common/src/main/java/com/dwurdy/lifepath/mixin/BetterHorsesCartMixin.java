@@ -34,7 +34,8 @@ public abstract class BetterHorsesCartMixin {
 	@Inject(method = "interactAt", at = @At("TAIL"), require = 0)
 	private void lifepath$bhCartTended(Player player, Vec3 hit,
 			InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-		if (!cir.getReturnValue().consumesAction()) {
+		InteractionResult result = cir.getReturnValue();
+		if (result == null || !result.consumesAction()) {
 			return;
 		}
 		LivingEntity horse = BetterHorsesSupport.boundHorse(this);

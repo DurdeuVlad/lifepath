@@ -33,7 +33,10 @@ public abstract class BetterHorsesGearMixin {
 	private static void lifepath$bhGearEquipped(AbstractHorse horse,
 			@Coerce Object data, Player player, InteractionHand hand,
 			CallbackInfoReturnable<InteractionResult> cir) {
-		if (cir.getReturnValue().consumesAction()) {
+		// IBH returns null from equipGearFromHand when the held item is not
+		// horse gear and the interaction falls through; guard before use.
+		InteractionResult result = cir.getReturnValue();
+		if (result != null && result.consumesAction()) {
 			HusbandryProducers.onMobCared(player, horse);
 		}
 	}

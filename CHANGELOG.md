@@ -8,6 +8,12 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.1.1] - 2026-11-29
+
+Hotfix.
+
+- Fix a client crash (NullPointerException) when right-clicking a horse with an item that is not horse gear while Icy's Better Horses is installed. The Better Horses gear and cart compat mixins now handle a null interaction result.
+
 ## [1.1.0] — 2026-10-24
 
 Stable promotion of the verified professions milestone. Code is
