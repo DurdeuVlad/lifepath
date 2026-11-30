@@ -121,9 +121,13 @@ jobs:
           version-type: ${{ steps.meta.outputs.releasetype }}
           changelog-file: CHANGELOG.md
           loaders: neoforge
+          # CurseForge requires at least one version from the environment group
+          # (Client/Server), otherwise the upload fails with error 1021.
           game-versions: |
             1.21.1
             Java 21
+            Client
+            Server
 
       - name: Publish Fabric jar to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
@@ -137,8 +141,12 @@ jobs:
           version-type: ${{ steps.meta.outputs.releasetype }}
           changelog-file: CHANGELOG.md
           loaders: fabric
+          # CurseForge requires at least one version from the environment group
+          # (Client/Server), otherwise the upload fails with error 1021.
           game-versions: |
             1.21.1
             Java 21
+            Client
+            Server
           dependencies: |
             fabric-api(required)
