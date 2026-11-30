@@ -28,11 +28,11 @@ jobs:
           for v in d:
               n=str(v.get('name'))
               if n.startswith('1.21') or 'neoforge' in n.lower() or n.lower().startswith('java 21'): print('  cand:',v)
-          ids=[found[w]['id'] for w in ('1.21.1','NeoForge','Java 21') if w in found]
+          ids=[found[w]['id'] for w in ('1.21.1','NeoForge','Java 21','Client','Server') if w in found]
           open(os.environ['GITHUB_OUTPUT'],'a').write('ids='+json.dumps(ids)+'\ncount='+str(len(ids))+'\n')
           PY
       - name: Upload jar to CurseForge
-        if: steps.ids.outputs.count == '3'
+        if: steps.ids.outputs.count == '5'
         env:
           TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
           PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
