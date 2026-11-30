@@ -1,0 +1,50 @@
+name: cf-upload-111
+# One-off: upload the already released LifePath 1.1.1 NeoForge jar to CurseForge directly
+# (mc-publish could not resolve game versions). Delete this workflow after use.
+on:
+  push:
+    branches: [chore/cf-upload-111]
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve CurseForge game version ids
+        id: ids
+        env:
+          TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+        run: |
+          curl -sS -H "X-Api-Token: $TOKEN" https://minecraft.curseforge.com/api/game/versions -o versions.json
+          python3 - <<'PY'
+          import json,os
+          d=json.load(open('versions.json'))
+          print('total versions:',len(d),'| sample keys:',list(d[0].keys()) if d else None)
+          want=['1.21.1','NeoForge','Java 21','Client','Server']
+          found={}
+          for v in d:
+              if v.get('name') in want and v.get('name') not in found: found[v['name']]=v
+          for w in want: print(w,'->',found.get(w))
+          # also show every entry whose name contains these words, to spot renames
+          for v in d:
+              n=str(v.get('name'))
+              if n.startswith('1.21') or 'neoforge' in n.lower() or n.lower().startswith('java 21'): print('  cand:',v)
+          ids=[found[w]['id'] for w in ('1.21.1','NeoForge','Java 21') if w in found]
+          open(os.environ['GITHUB_OUTPUT'],'a').write('ids='+json.dumps(ids)+'\ncount='+str(len(ids))+'\n')
+          PY
+      - name: Upload jar to CurseForge
+        if: steps.ids.outputs.count == '3'
+        env:
+          TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          IDS: ${{ steps.ids.outputs.ids }}
+        run: |
+          gh release download v1.1.1 --repo "${{ github.repository }}" --pattern 'lifepath-1.1.1-neoforge.jar' --dir dl
+          python3 - <<'PY'
+          import json,os
+          meta={"changelog":open('CHANGELOG.md').read().split('## [1.1.0]')[0][-1800:],"changelogType":"markdown",
+                "displayName":"Lifepath 1.1.1 for NeoForge (MC 1.21.1)","gameVersions":json.loads(os.environ['IDS']),"releaseType":"release"}
+          open('meta.json','w').write(json.dumps(meta))
+          PY
+          curl -sS -H "X-Api-Token: $TOKEN" -F "metadata=<meta.json" -F "file=@dl/lifepath-1.1.1-neoforge.jar" \
+            "https://minecraft.curseforge.com/api/projects/$PROJECT/upload-file"
+        env2: unused
