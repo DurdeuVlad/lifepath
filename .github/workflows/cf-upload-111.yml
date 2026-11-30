@@ -37,6 +37,7 @@ jobs:
           TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
           PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
           IDS: ${{ steps.ids.outputs.ids }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release download v1.1.1 --repo "${{ github.repository }}" --pattern 'lifepath-1.1.1-neoforge.jar' --dir dl
           python3 - <<'PY'
@@ -47,4 +48,3 @@ jobs:
           PY
           curl -sS -H "X-Api-Token: $TOKEN" -F "metadata=<meta.json" -F "file=@dl/lifepath-1.1.1-neoforge.jar" \
             "https://minecraft.curseforge.com/api/projects/$PROJECT/upload-file"
-        env2: unused
