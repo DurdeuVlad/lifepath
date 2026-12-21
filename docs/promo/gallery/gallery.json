@@ -1,0 +1,67 @@
+[
+ {
+  "file": "01-phoenix.jpg",
+  "title": "Phoenix: burn and rise again",
+  "description": "Phoenix players take flight, set the air on fire and come back from death, at a price."
+ },
+ {
+  "file": "02-iceborn.jpg",
+  "title": "Iceborn: Flash Freeze",
+  "description": "Freeze the mobs around you. Iceborn manage a body temperature that heat and cold push around."
+ },
+ {
+  "file": "03-anima.jpg",
+  "title": "Anima: become the animal",
+  "description": "Shift into a wolf, fox, cat, rabbit, goat, panda, polar bear or sheep, with that animal's health, speed and bite."
+ },
+ {
+  "file": "04-goliath.jpg",
+  "title": "Goliath: built bigger",
+  "description": "A larger frame, harder hits, a war cry and thunderous steps. Also a bigger target."
+ },
+ {
+  "file": "05-sylvian.jpg",
+  "title": "Sylvian: Verdant Bloom",
+  "description": "Forest folk make the ground flower around them and grow stronger among trees."
+ },
+ {
+  "file": "06-species.jpg",
+  "title": "15 species, 15 ways to play",
+  "description": "Click a card to see exactly what it gives and what it costs. Dragonborn: fire can't hurt you, but deep cold bites twice as deep."
+ },
+ {
+  "file": "07-species2.jpg",
+  "title": "Goliath, Iceborn, Sylvian, Undead and more",
+  "description": "Every species has its own strengths, weaknesses and abilities. Some are hidden until unlocked."
+ },
+ {
+  "file": "08-spec.jpg",
+  "title": "17 specializations: a head start, not a lock",
+  "description": "A trade makes its skills grow faster and protects them from decay. Anyone can still learn anything."
+ },
+ {
+  "file": "09-character.jpg",
+  "title": "Your character at a glance",
+  "description": "Species, trade, conditions, attunements, traits and every ability you own, with the active one on a key."
+ },
+ {
+  "file": "10-skills.jpg",
+  "title": "20 skills that level by doing",
+  "description": "Mine to raise Mining, cook to raise Cooking. From Archery to Woodcutting, including Music, Diagnosis and Treatment."
+ },
+ {
+  "file": "11-detail.jpg",
+  "title": "Every level means something",
+  "description": "Each skill shows its roadmap: a named milestone every 10 levels, what you get now, and how to improve."
+ },
+ {
+  "file": "12-gate.jpg",
+  "title": "Gear you have to earn",
+  "description": "Diamond armor needs Defence 50. Gates are clear about what unlocks them and never lock you out of doors or chests."
+ },
+ {
+  "file": "13-vampire.jpg",
+  "title": "Vampirism and lycanthropy",
+  "description": "Conditions bring their own resource bars, powers and weaknesses: a vampire feeds on blood and sickens in the sun."
+ }
+]
