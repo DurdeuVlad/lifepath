@@ -37,6 +37,53 @@ public final class BuiltinConditions {
 
 	private static boolean initialized;
 
+	/**
+	 * Answers of the current player's block scans this tick. A veteran owns
+	 * dozens of perks that ask the same few questions ("is a crafting table
+	 * within 8 blocks?") in one sweep; each distinct one scans the world once.
+	 */
+	private static final java.util.Map<String, Boolean> SCANS = new java.util.HashMap<>();
+	private static java.util.UUID scanPlayer;
+	private static BlockPos scanCenter;
+	private static long scanTick;
+
+	private static boolean blockNearby(ServerPlayer player, String idOrTag, int radius) {
+		BlockPos center = player.blockPosition();
+		long tick = player.level().getGameTime();
+		if (tick != scanTick || !player.getUUID().equals(scanPlayer)
+				|| !center.equals(scanCenter)) {
+			SCANS.clear();
+			scanTick = tick;
+			scanPlayer = player.getUUID();
+			scanCenter = center;
+		}
+		String key = idOrTag + '@' + radius;
+		Boolean known = SCANS.get(key);
+		if (known == null) {
+			known = scanForBlock(player.level(), center, idOrTag, radius);
+			SCANS.put(key, known);
+		}
+		return known;
+	}
+
+	private static boolean scanForBlock(Level world, BlockPos center, String idOrTag, int radius) {
+		Predicate<BlockState> match = blockMatcher(idOrTag);
+		if (match == null) {
+			return false;
+		}
+		// iterateOutwards = cubic shells nearest-first (early exit finds the
+		// closest match); isChunkLoaded guards against synchronous chunk
+		// loads on the server tick at scan fringes.
+		for (BlockPos pos : BlockPos.withinManhattan(center, radius, radius, radius)) {
+			if (pos.closerThan(center, radius + 0.5)
+					&& world.hasChunkAt(pos)
+					&& match.test(world.getBlockState(pos))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Registers all M4-2 primitives. Idempotent; called by {@link AbilityVocabulary#init}. */
 	public static void init() {
 		if (initialized) {
@@ -74,24 +121,7 @@ public final class BuiltinConditions {
 			if (p == null || idOrTag == null) {
 				return false;
 			}
-			int radius = radius(params);
-			Predicate<BlockState> match = blockMatcher(idOrTag);
-			if (match == null) {
-				return false;
-			}
-			Level world = p.level();
-			BlockPos center = p.blockPosition();
-			// iterateOutwards = cubic shells nearest-first (early exit finds the
-			// closest match); isChunkLoaded guards against synchronous chunk
-			// loads on the server tick at scan fringes.
-			for (BlockPos pos : BlockPos.withinManhattan(center, radius, radius, radius)) {
-				if (pos.closerThan(center, radius + 0.5)
-						&& world.hasChunkAt(pos)
-						&& match.test(world.getBlockState(pos))) {
-					return true;
-				}
-			}
-			return false;
+			return blockNearby(p, idOrTag, radius(params));
 		}));
 		register("entity_nearby", (ctx, params) ->
 				com.dwurdy.lifepath.perf.PerfCounters.time(

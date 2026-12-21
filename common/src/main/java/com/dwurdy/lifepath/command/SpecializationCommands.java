@@ -103,6 +103,7 @@ public final class SpecializationCommands {
 			source.sendFailure(Component.literal("unknown specialization: " + specId));
 			return 0;
 		}
+		com.dwurdy.lifepath.skill.SkillMilestoneService.grantReached(data);
 		CharacterManager.markDirty(target);
 		CharacterManager.saveCharacter(target);
 		CharacterManager.syncCharacter(target);

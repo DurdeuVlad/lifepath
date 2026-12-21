@@ -281,10 +281,10 @@ public final class LifepathContent {
 			case "morph_form" -> MORPH_FORMS.contains(id);
 			case "outcome_rule" -> OUTCOME_RULES.contains(id);
 			case "gate" -> GATES.contains(id);
-			// M9-4: unlocks[] holds gated CONTENT ids (species today), not def
-			// ids — an entry is known iff it names gated content directly or a
-			// surviving def still grants it.
-			case "unlock_content" -> SPECIES.contains(id)
+			// M9-4: unlocks[] holds CONTENT ids, not def ids: gated species, and
+			// the ability of every skill milestone a player reached. An entry is
+			// known iff it names such content or a surviving def still grants it.
+			case "unlock_content" -> SPECIES.contains(id) || ABILITIES.contains(id)
 					|| UNLOCKS.all().values().stream()
 							.anyMatch(def -> def.unlocks().contains(id));
 			default -> true;

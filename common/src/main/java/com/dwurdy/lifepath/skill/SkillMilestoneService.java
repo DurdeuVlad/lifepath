@@ -70,6 +70,31 @@ public final class SkillMilestoneService {
 	}
 
 	/**
+	 * Grants every milestone perk the character's levels already cover but
+	 * that is missing. LEVEL_UP only fires for levels gained by practice, so a
+	 * specialization's head start never paid its perks; and versions up to
+	 * 1.1.2 dropped every perk on relog. Uses the highest level reached: decay
+	 * never takes a learned perk away. Silent, returns how many were added.
+	 */
+	public static int grantReached(PlayerCharacterData data) {
+		int added = 0;
+		for (var entry : data.skills().entrySet()) {
+			SkillDefinition def = LifepathContent.skills().get(entry.getKey());
+			if (def == null) {
+				continue;
+			}
+			int reached = Math.max(entry.getValue().level(), entry.getValue().highestLevel());
+			for (ResourceLocation ref : grantsFor(def, 0, reached)) {
+				if (LifepathContent.abilities().get(ref) != null
+						&& UnlockService.grant(data, null, ref)) {
+					added++;
+				}
+			}
+		}
+		return added;
+	}
+
+	/**
 	 * Effect refs for milestones crossed in {@code (oldLevel, newLevel]} —
 	 * visible for tests; dedupes refs shared by adjacent milestones.
 	 */

@@ -199,6 +199,10 @@ public final class CharacterManager {
 						.applyDecayWithFeedback(player, System.currentTimeMillis())) > 0) {
 			markDirty(player);
 		}
+		if (com.dwurdy.lifepath.skill.SkillMilestoneService
+				.grantReached(getCharacter(player)) > 0) {
+			markDirty(player);
+		}
 		syncCharacter(player);
 	}
 
