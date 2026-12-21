@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Lifepath GUI icon generator (Beta-10 icon pass).
 
+SUPERSEDED for ability, species and morph icons (2026-12-21): those now come
+from tools/icons/lifepath_art/ (shaded, outlined, one distinct motif per
+ability). Running this script would overwrite them with the older flat art.
+
 Two jobs:
 
 1. MORPH icons — real vanilla spawn-egg art: extracts the shared

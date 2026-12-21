@@ -1,7 +1,7 @@
 {
 	"display_name": "True Wings",
 	"description": "While your inner flame burns bright enough, your wings carry you — flight feeds on it, and the rebirth molt leaves you earthbound.",
-	"icon": "ability/phoenix_flare",
+	"icon": "ability/phoenix_wings",
 	"trigger": {
 		"type": "passive",
 		"interval_ticks": 40
