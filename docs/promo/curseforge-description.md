@@ -1,0 +1,75 @@
+![Lifepath](BANNER_URL)
+
+**Lifepath gives every player a character: a species, a trade and 20 skills that grow only by doing the thing.** Mine to raise Mining, cook to raise Cooking, take hits to raise Defence. Mastery unlocks better gear, milestone perks and better crafting, and it fades slowly if you stop practicing.
+
+Most skill mods add levels on top of a game you already play. Lifepath changes who your players are: a Dragonborn who shrugs off fire but suffers in the cold, a Dwarf who mines faster in the dark, an Anima who turns into a wolf, a Phoenix who comes back from death. On a server, players specialize, so players trade.
+
+## Pick who you are
+
+| | |
+|---|---|
+| **15 species** | Amphibian, Anima, Automaton, Dragonborn, Dwarf, Enderian, Goliath, Hellborn, Human, Iceborn, Sylvian and Undead are open from the start. Each has real strengths, real weaknesses and active abilities. |
+| **3 secret species** | Phoenix opens when you offer a Totem of Undying. Phantom opens when you enter the End (or, rarely, after fighting phantoms). Celestial is granted only by an admin. |
+| **17 specializations** | Alchemist, Bard, Blacksmith, Builder, Cook, Engineer, Farmer, Fisherman, Forester, Herbalist, Medic, Miner, Rancher, Scholar, Soldier, Tavernkeep, Wanderer. A trade is a head start, not a lock: its skills grow faster and never decay below a floor. |
+| **A picker, not a command** | The species picker opens on first join. Click a card to read exactly what it gives and what it costs, then confirm. |
+
+## Species that change how you play
+
+- **Dragonborn:** fire can't hurt you and feeds your molten core; cold hurts twice as much. Your breath is a weapon.
+- **Phoenix:** take to the air, set it on fire, and rise again after death, weakened for two minutes while the flame returns.
+- **Iceborn:** a body temperature meter. Frost keeps you sharp and heals you; heat and lava drag you down. Flash Freeze locks the mobs around you.
+- **Anima:** shift into a wolf, fox, cat, rabbit, goat, panda, polar bear or sheep. Animals never hunt you.
+- **Goliath:** a bigger frame, harder hits and a war cry. Arrows find you more easily.
+- **Undead and Automaton:** different diets. Undead eat only necrotic flesh and walk among undead mobs unharmed; Automatons eat iron and don't drown, but water stiffens their joints.
+- **Hellborn, Sylvian, Dwarf, Enderian, Amphibian:** piglins treat Hellborn as kin, forests strengthen Sylvians, darkness speeds a Dwarf's hands, Enderians blink, Amphibians breathe underwater.
+
+On top of a species, players can catch **conditions** and earn **attunements**:
+
+- **Vampirism** from a bloodsucker's bite: feed on kills, burn in daylight, three stages. A golden apple cures it.
+- **Lycanthropy** from a wolf's bite: power at night, a feral stage, full moon fury. An enchanted golden apple cures it.
+- **Attunements:** Air (release a phantom membrane), Earth (a rare reward for mining long enough) and Lightning (a lightning strike can bond you to the storm; after that lightning no longer hurts you).
+
+## 20 skills, levelled by doing
+
+Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineering, Farming, Fishing, Foraging, Hunting, Husbandry, Mining, Music, Performance, Scholarship, Smithing, Treatment, Woodcutting.
+
+- **A milestone every 10 levels** on every skill, with a named perk. 440 skill perks in total.
+- **Gates every 10 levels:** ore tiers, armor, weapons, bows and tools need skill. Under-levelled ores mine slowly and under-levelled weapons hit at fist level. Diamond armor needs Defence 50. Gates never lock doors or chests.
+- **A skills screen** with each skill's roadmap: what you have now, what the next milestone gives, and how to raise it.
+- **Quality crafting:** with Overgeared or Kaleidoscope Cookery installed, skill decides failure chance, output and quality tier, and experts sign their work.
+
+## Decay that respects your time
+
+- Levels 0 to 25 never decay.
+- A skill only starts to slip after 48 hours without use.
+- Your specialization's skills have a floor they never drop below.
+- At level 100, surplus XP is banked and absorbs decay first.
+- A breadth tax makes off-trade mastery decay faster, so nobody maxes everything. Generalists pay half.
+
+## For modpack makers and server owners
+
+- **37 optional integrations on NeoForge,** each active only when its mod is present: Create, Create Horsepower, Steam 'n' Rails, Farmer's Delight, Farmer's Respite, Kaleidoscope Cookery, Brewin' and Chewin', Butchery, Overgeared, TimberTales, First Aid, Icy's Better Horses, Naturalist, Hexalia, Vinery, Chipped, Map Atlases, Immersive Melodies, Cook's Collection, Romanian Delight, Woodworks and more. Their machines, crops, meals, instruments and tools feed the matching skills.
+- **Everything is a datapack:** species, specializations, skills, abilities, gates, XP sources, conditions, diets, morph forms and unlocks are JSON under `data/lifepath/`. Add a species without writing Java.
+- **Server-authoritative:** progress lives in the world, survives death and is safe on dedicated servers.
+- **Config that can't crash you:** `config/lifepath/*.toml`, live reload with `/lifepath reload`, and a broken file falls back to defaults instead of crashing.
+- **Admin commands** for species, specialization, skills, conditions, attunements, unlocks, morphs and cooldowns.
+- **English and Romanian** translations.
+
+## Controls
+
+- **O** opens the character screen (species, trade, conditions, abilities and the skills screen).
+- **G** uses your selected active ability.
+
+Both are rebindable under Controls, Lifepath.
+
+## Requirements
+
+- Minecraft **1.21.1**, Java 21
+- **NeoForge 21.1+** (primary), or **Fabric Loader 0.16.10+ with Fabric API 0.116.0+**
+- Install on the server and on every client.
+
+## Links
+
+- Source: [github.com/DurdeuVlad/lifepath](https://github.com/DurdeuVlad/lifepath)
+- Issues: [github.com/DurdeuVlad/lifepath/issues](https://github.com/DurdeuVlad/lifepath/issues)
+- License: LGPL-3.0
