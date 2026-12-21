@@ -1,4 +1,4 @@
-![Lifepath](BANNER_URL)
+![Lifepath](https://media.forgecdn.net/attachments/2448/988/banner-png.png)
 
 **Lifepath gives every player a character: a species, a trade and 20 skills that grow only by doing the thing.** Mine to raise Mining, cook to raise Cooking, take hits to raise Defence. Mastery unlocks better gear, milestone perks and better crafting, and it fades slowly if you stop practicing.
 
