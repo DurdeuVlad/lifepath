@@ -1,6 +1,6 @@
 {
 	"display_name": "Frostbite",
-	"description": "Your strikes carry winter — enemies you hit freeze and slow. (8s cooldown)",
+	"description": "Your strikes carry winter: enemies you hit freeze and slow. (8s cooldown)",
 	"icon": "ability/iceborn_frostbite",
 	"trigger": {
 		"type": "damage_dealt"

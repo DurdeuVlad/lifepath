@@ -1,52 +1,60 @@
 # Lifepath
 
 **Build a character by playing, not by picking from a list.** Lifepath is a
-character-progression mod for Minecraft 1.21.1 (NeoForge + Fabric) where who
-you are, what you focus on, and what you actually practice all matter — and
-mastery is something you maintain, not a checkbox you tick once.
+character-progression mod for Minecraft 1.21.1 (NeoForge and Fabric). You pick
+a species and a trade, then level 20 skills by actually doing them.
 
-> **Status:** approaching 1.0 — feature-complete, in release-candidate
-> stabilization. Things may still shift before the first stable release.
+Stable release. Runs in singleplayer and on dedicated servers, on its own or
+inside a modpack. Works with no other mod installed.
 
 ## The three pillars
 
-- **Species is what you are.** Fifteen species — from amphibian to undead —
-  each with its own innate traits and abilities. Species defines your
-  starting canvas.
-- **Specialization is your starting focus — it does not lock you out of
-  anything.** Thirteen trades (Blacksmith, Hunter, Scholar, …) give you
-  aptitude and a protected skill floor. A Blacksmith reaches Smithing
-  mastery faster and can't fall below it — but anyone can learn anything.
-- **Skills are what you actually practice.** Thirteen skills level by doing:
-  mine ores to improve Mining, cook to improve Cooking. Skill milestones
-  unlock new abilities as you climb.
+- **Species is what you are.** Fifteen species, from Amphibian to Undead, each
+  with its own strengths, weaknesses and abilities. Three of them are secret.
+- **Specialization is your starting focus.** Seventeen trades (Blacksmith,
+  Medic, Bard, Scholar, ...) make some skills grow faster and never fall below
+  a floor. Nothing is locked: anyone can learn anything.
+- **Skills are what you practice.** Twenty skills level by doing: mine to raise
+  Mining, throw healing potions to raise Treatment. Every 10 levels brings a
+  named perk, and every skill can be trained in an unmodded world.
+
+## Two rule sets
+
+Set `profile` in `config/lifepath/general.toml`, then run `/lifepath reload`.
+
+| | `standard` (new installs) | `hardcore` |
+|---|---|---|
+| Idea | Skill only ever rewards you | Low skill also costs you |
+| Gear, ore and crafting level gates | Off | On |
+| Failed crafts and smaller yields | Off | On |
+| Inventory weight | Off | On |
+| Skill XP | 5x | 1x |
+
+Servers and worlds that ran 1.1.x keep `hardcore` automatically, because those
+were the only rules then. Modpacks that want level gates should ship
+`general.toml` with `profile = "hardcore"`.
 
 ## How progression works
 
-- Your **aptitude** in a skill (D through S) shapes how fast you learn it
-  and how slowly it fades — your species and specialization set the
-  starting aptitudes, nothing else.
-- Skills decay **only if you stop using them**, only after a grace period,
-  and mostly at high mastery — you never wake up having forgotten the
-  basics. Your specialization's **protected floor** means your trade skills
-  can't decay below their guaranteed level.
-- Everything is driven by ordinary play: XP comes from doing the activity
-  the skill is about.
+- Your **aptitude** in a skill (D through S) sets how fast you learn it and how
+  slowly it fades. It comes from your species and specialization.
+- Skills decay **only when unused**, after 48 hours, and never below level 25.
+  Decay can be turned off in `decay.toml`.
+- Progress lives on the server, saves with the world and survives death.
 
 ## What you'll see
 
-- A **character screen** with your species, specialization, traits,
-  conditions, and attunements — each with its own icon.
-- A **skills screen** showing every skill, its level band, and its milestone
-  progress; click through for detail.
-- A **HUD** with resource bars and cooldown/state icons, kept out of the way.
-- All server-authoritative: progress is owned by the world, safe on
-  dedicated servers, and persists across deaths.
+- A **character screen** with your species, trade, traits, conditions and
+  attunements.
+- A **skills screen** with each skill's level, next perk and how to raise it.
+- A small **HUD** with resource bars and cooldowns. Move, scale or hide it in
+  `client.toml`.
 
 ## Install
 
-Lifepath ships one jar per loader — **NeoForge is the primary loader**,
-Fabric is supported secondarily. Same version, same content, same features.
+Lifepath ships one jar per loader: **NeoForge is the primary loader**,
+Fabric is supported secondarily. Same version and same core content; most
+integrations with other mods are NeoForge only.
 
 | Loader | File | Requirements |
 |---|---|---|
@@ -55,34 +63,36 @@ Fabric is supported secondarily. Same version, same content, same features.
 
 1. Install the loader for **Minecraft 1.21.1** (NeoForge 21.1+ or Fabric
    0.16.10+; Fabric also needs Fabric API).
-2. Drop the matching Lifepath jar into `mods` — on **both** the client and
-   the server (the server owns your character's progress).
+2. Drop the matching Lifepath jar into `mods`: on **both** the client and
+   the server, in the **same version** (the server owns your progress).
 3. Java 21 required.
 
 ## First minutes
 
-1. Start a world — the species picker opens itself on first join (reopen
-   anytime: Character screen → "Choose Species", default key `C`, rebindable
+1. Start a world: the species picker opens itself on first join (reopen
+   anytime: Character screen → "Choose Species", default key `O`, rebindable
    under Controls → "Lifepath").
-2. Click a card to see what it gives you, then Confirm — the pick is
+2. Click a card to see what it gives you, then Confirm: the pick is
    applied by the server, so `unlocked` species only open up when you hold
    their unlock.
-3. Next the picker offers your specialization — your starting focus, not a
+3. Next the picker offers your specialization: your starting focus, not a
    contract: you can still train anything. That choice is one-time (admins
    can re-set via `/lifepath specialization set`).
-4. Go play. Skills level from play — watch them grow on the skills screen,
+4. Go play. Skills level from play: watch them grow on the skills screen,
    and press the ability key (default `G`) to fire an active ability;
    click an ability row on the character screen to choose which.
 
 ## Compatibility
 
-Lifepath is **standalone** — no Origins, no other progression mod required.
-It's designed to sit underneath content mods that provide gameplay loops:
-an **Overgeared integration adapter** ships in the jar and activates only
-when the partner mod is present. Verified live on NeoForge 1.21.1 — crafting
-an Overgeared alloy furnace grants Smithing XP (`docs/evidence/m13-6/`). On
-Fabric the adapter stays dormant: Overgeared ships no Fabric 1.21.1 build —
-see `docs/COMPAT.md` for the honest state.
+Lifepath needs no other progression mod. On NeoForge it has optional
+integrations with 37 mods (Create, Farmer's Delight, Overgeared, Kaleidoscope
+Cookery, Steam 'n' Rails and more), each active only when its mod is there.
+See [docs/COMPAT.md](docs/COMPAT.md).
+
+Version 1.2.0 was tested on a NeoForge dedicated server beside 27 mods,
+including Create, Create Aeronautics, Vampirism, Better Combat, Curios,
+Lithium and ModernFix. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the
+memory-leak and speed results.
 
 ## Support
 
@@ -102,7 +112,7 @@ see `docs/COMPAT.md` for the honest state.
 | [docs/ADMIN_COMMANDS.md](docs/ADMIN_COMMANDS.md) | The `/lifepath` command tree |
 | [docs/MIGRATIONS.md](docs/MIGRATIONS.md) | Save-compatibility rules |
 | [docs/COMPAT.md](docs/COMPAT.md) | External-mod compatibility validation |
-| [docs/TIMELINE.md](docs/TIMELINE.md) | Milestone plan M0–M11 and execution contracts |
+| [docs/TIMELINE.md](docs/TIMELINE.md) | Milestone plan M0 to M11 and execution contracts |
 | [docs/VISUAL_IDENTITY.md](docs/VISUAL_IDENTITY.md) | The art contract for generated assets |
 
 ## Tech
@@ -111,7 +121,7 @@ Minecraft 1.21.1 · NeoForge (primary) + Fabric (secondary) · Java 21 · Gradle
 
 ## License
 
-Copyright (C) 2026 Vlad Durdeu — see `NOTICE`.
+Copyright (C) 2026 Vlad Durdeu: see `NOTICE`.
 
-**LGPL-3.0-only** — full text in `LICENSE`, plus the GPL-3.0 it extends in
+**LGPL-3.0-only**: full text in `LICENSE`, plus the GPL-3.0 it extends in
 `LICENSE.GPL`.

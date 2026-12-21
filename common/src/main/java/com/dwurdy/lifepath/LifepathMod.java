@@ -70,7 +70,7 @@ public final class LifepathMod {
 				.build());
 		LifepathConfig.define(id("skills"), ConfigSpec.builder()
 				.define("band_untrained", 0, value -> value == 0,
-						"First level of the Untrained band — must stay 0.")
+						"First level of the Untrained band: must stay 0.")
 				.define("band_novice", 1, value -> value > 0 && value <= 100,
 						"First level of the Novice band.")
 				.define("band_apprentice", 20, value -> value > 0 && value <= 100,
@@ -192,11 +192,11 @@ public final class LifepathMod {
 						"XP banked above the max-level threshold absorbs decay"
 								+ " before the level drops: decay charges the bank the"
 								+ " curve price of the levels it would remove. The"
-								+ " surplus only delays level loss — no immunity.")
+								+ " surplus only delays level loss: no immunity.")
 				.define("max_level_xp_buffer_drain", 1.0, v -> v > 0 && v <= 100,
 						"Multiplier on the XP price decay charges the banked surplus"
 								+ " (2.0 drains the bank twice as fast). Must stay"
-								+ " positive — 0 would grant permanent immunity.")
+								+ " positive: 0 would grant permanent immunity.")
 				.define("breadth_enabled", true,
 						"Master switch for the breadth tax: skills at or above"
 								+ " breadth_threshold raise decay on your OTHER"
@@ -232,7 +232,7 @@ public final class LifepathMod {
 				.build());
 		LifepathConfig.define(id("resources"), ConfigSpec.builder()
 				.define("tick_interval_ticks", 20, v -> v >= 1 && v <= 1200,
-						"Resource regen/band sweep interval (M4-5) — regen is"
+						"Resource regen/band sweep interval (M4-5): regen is"
 								+ " tick-batched at this resolution, not per-tick.")
 				.build());
 		LifepathConfig.define(DiminishingReturns.CONFIG, ConfigSpec.builder()
@@ -271,8 +271,8 @@ public final class LifepathMod {
 								+ "(sacks/bundles/shulkers). Per-item override: "
 								+ "'<id>@contents' entries in item_weight tables.")
 				.define("scan_interval_ticks", 40, v -> v >= 10 && v <= 1200,
-						"Inventory scan cadence — cheap-calculation rule: "
-								+ "bands react within this window, never per-tick.")
+						"Ticks between inventory weight checks. "
+								+ "Lower reacts faster and costs more.")
 				.build());
 		LifepathConfig.define(LifepathConfig.CLIENT, ConfigSpec.builder()
 				.define("hud_enabled", true,

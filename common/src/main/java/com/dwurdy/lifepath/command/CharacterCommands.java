@@ -109,7 +109,7 @@ public final class CharacterCommands {
 
 	private static int refuseReset(CommandSourceStack source) {
 		source.sendFailure(Component.literal(
-				"refusing: reset destroys all character data — append the literal 'confirm'"));
+				"refusing: reset destroys all character data: append the literal 'confirm'"));
 		return 0;
 	}
 
@@ -142,7 +142,7 @@ public final class CharacterCommands {
 	private static int refuseResetAll(CommandSourceStack source) {
 		source.sendFailure(Component.literal(
 				"refusing: resetall destroys EVERY player's character data"
-						+ " — append the literal 'confirm'"));
+						+ ": append the literal 'confirm'"));
 		return 0;
 	}
 
@@ -189,7 +189,7 @@ public final class CharacterCommands {
 		// the offline half of a just-confirmed wipe crash-fragile.
 		server.overworld().getDataStorage().save();
 		LifepathMod.LOGGER.info(
-				"admin action: {} reset ALL character data — {} online reset now,"
+				"admin action: {} reset ALL character data: {} online reset now,"
 						+ " {} offline marked pending",
 				source.getTextName(), online.size(), offlineMarked);
 		int onlineCount = online.size();

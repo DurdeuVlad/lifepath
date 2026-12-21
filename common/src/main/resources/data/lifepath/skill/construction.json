@@ -1,7 +1,7 @@
 {
 	"display_name": "Construction",
 	"icon": "minecraft:textures/item/brick.png",
-	"description": "Raising structures — framing, masonry, finishing.",
+	"description": "Raising structures: framing, masonry, finishing.",
 	"improve_hint": "Place structural and decorative blocks.",
 	"category": "crafting",
 	"max_level": 100,

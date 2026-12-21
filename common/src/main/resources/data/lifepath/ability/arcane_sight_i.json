@@ -1,6 +1,6 @@
 {
 	"display_name": "Arcane Sight I",
-	"description": "With an enchanted book in hand the ink glows — dark corners of the page, and the room, give up their shapes.",
+	"description": "With an enchanted book in hand the ink glows: dark corners of the page, and the room, give up their shapes.",
 	"icon": "minecraft:textures/item/enchanted_book.png",
 	"trigger": {
 		"type": "passive",

@@ -1,6 +1,6 @@
 {
 	"display_name": "Rust",
-	"description": "Water gums your joints — rain, snow or submersion stiffens you.",
+	"description": "Water gums your joints: rain, snow or submersion stiffens you.",
 	"icon": "ability/automaton_rust",
 	"trigger": {
 		"type": "passive",

@@ -2,7 +2,7 @@
 	"display_name": "Treatment",
 	"icon": "minecraft:textures/item/golden_apple.png",
 	"description": "Applying cures, remedies, and medical care.",
-	"improve_hint": "Treat wounds and illnesses on patients.",
+	"improve_hint": "Heal pets and golems by hand, throw healing potions, cure zombie villagers.",
 	"category": "knowledge",
 	"max_level": 100,
 	"milestones": [

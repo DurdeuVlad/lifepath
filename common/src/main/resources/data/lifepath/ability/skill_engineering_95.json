@@ -1,6 +1,6 @@
 {
 	"display_name": "Engineer's Reach V",
-	"description": "You know machines — and how far your wrench reaches. (+1.5 block interaction range)",
+	"description": "You know machines, and how far your wrench reaches. (+1.5 block interaction range)",
 	"icon": "skill/engineering",
 	"trigger": {
 		"type": "passive",

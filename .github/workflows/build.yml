@@ -56,6 +56,13 @@ jobs:
           done
           echo "all four loader artifacts present"
 
+      # The build alone can't see a mixin that fails to apply: boot both jars.
+      - name: Start a Fabric server with the built jar
+        run: tools/ci/boot_server.sh fabric
+
+      - name: Start a NeoForge server with the built jar
+        run: tools/ci/boot_server.sh neoforge
+
       # Catches a broken CurseForge setup (game version names, token) before
       # a release tag does. Resolves versions and checks for duplicates only;
       # never uploads. Skipped where the token is unavailable (fork PRs).

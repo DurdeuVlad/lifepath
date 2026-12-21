@@ -8,6 +8,59 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.2.0] - 2026-12-22
+
+Safer saves, working perks, and a gentler default mode that fits any modpack.
+**Update the client and the server together.**
+
+### Fixed
+
+- **Skill progress could be wiped by automation.** A Create deployer (or any
+  other fake player) that acted while its owner was offline replaced the
+  owner's saved character with an empty one. Fake players no longer load, earn
+  or save a character.
+- **Milestone perks disappeared on every relog.** They are kept now, and perks
+  lost to this bug come back the next time the player joins. Trades that start
+  a skill above level 10 also get the perks for those levels.
+- **Ore gates did nothing on NeoForge.** Under-levelled ores broke at full
+  speed. In `hardcore` they now mine slowly, as described. Set `break = false`
+  in `gates.toml` to keep the old behaviour.
+- Characters are saved together with the world, so a crash no longer rolls
+  skills back further than the world itself.
+- Vein mining asks claim and protection mods about every block it breaks, and
+  mines a single block while you sneak.
+- Level gates that could lock a player out of the items needed to train the
+  gated skill are gone.
+
+### New
+
+- **Two rule sets**, chosen with `profile` in `general.toml`:
+  - `standard` (new installs): skill only rewards. No level gates, no failed
+    crafts, no inventory weight, and skill XP is 5 times faster.
+  - `hardcore`: the 1.1.x rules. Existing installs keep these automatically.
+    **Modpacks that rely on level gates should ship `profile = "hardcore"`.**
+- `gates.toml` switches each kind of gate (mining, using, attacking, wearing,
+  crafting, animals) and scales all required levels.
+- **Every skill can be trained without other mods.** Music: note blocks, discs
+  and goat horns. Performance: fireworks, or playing for an audience.
+  Treatment: healing pets and golems by hand, curing zombie villagers, and
+  throwing healing potions on the wounded. Diagnosis: looking at creatures
+  through a spyglass.
+- New settings: `quality_stamps`, `outcome_penalties` and
+  `vein_mining_enabled` in `skills.toml`.
+
+### Faster
+
+- A skill gain sends about 8 KB to the player instead of 159 KB.
+- Perks look at the surrounding blocks once instead of once per perk, and the
+  work for different players is spread over different ticks.
+
+### Tested
+
+- NeoForge dedicated server beside 27 other mods, plus HeapHammer leak runs
+  with no growth from Lifepath. The Fabric server start is checked on every
+  change.
+
 ## [1.1.2] - 2026-12-21
 
 New icons. No gameplay changes.

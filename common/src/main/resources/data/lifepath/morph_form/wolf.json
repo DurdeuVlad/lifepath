@@ -1,7 +1,7 @@
 {
 	"entity_type": "minecraft:wolf",
 	"display_name": "Wolf",
-	"description": "The pack's teeth — light frame, heavy bite.",
+	"description": "The pack's teeth: light frame, heavy bite.",
 	"icon": "morph/wolf",
 	"stats": {
 		"minecraft:generic.max_health": 8.0,

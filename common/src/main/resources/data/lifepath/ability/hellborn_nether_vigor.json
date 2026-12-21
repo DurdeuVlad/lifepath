@@ -1,6 +1,6 @@
 {
 	"display_name": "Infernal Vigor",
-	"description": "Fire and hellish heat feed your strength — the Nether, standing flames and burning land sharpen you.",
+	"description": "Fire and hellish heat feed your strength: the Nether, standing flames and burning land sharpen you.",
 	"icon": "ability/hellborn_nether_vigor",
 	"trigger": {
 		"type": "passive",

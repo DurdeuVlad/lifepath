@@ -1,6 +1,6 @@
 {
 	"display_name": "Wingbeat",
-	"description": "True flight burns your inner flame — land, and it rekindles.",
+	"description": "True flight burns your inner flame: land, and it rekindles.",
 	"icon": "ability/phoenix_flight_drain",
 	"trigger": {
 		"type": "passive",

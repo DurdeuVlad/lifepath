@@ -38,42 +38,63 @@ public final class BuiltinConditions {
 	private static boolean initialized;
 
 	/**
-	 * Answers of the current player's block scans this tick. A veteran owns
-	 * dozens of perks that ask the same few questions ("is a crafting table
-	 * within 8 blocks?") in one sweep; each distinct one scans the world once.
+	 * What surrounds the current player this tick: every block state within
+	 * {@link #SURVEY_RADIUS}, with its nearest squared distance. A veteran's
+	 * perks ask about fifty different "is there X within N blocks?" questions
+	 * per sweep; one look around answers all of them.
 	 */
-	private static final java.util.Map<String, Boolean> SCANS = new java.util.HashMap<>();
-	private static java.util.UUID scanPlayer;
-	private static BlockPos scanCenter;
-	private static long scanTick;
+	private static final java.util.Map<BlockState, Double> SURVEY =
+			new java.util.IdentityHashMap<>();
+	/** Covers every shipped ability; larger datapack radii scan on their own. */
+	private static final int SURVEY_RADIUS = 8;
+	private static java.util.UUID surveyPlayer;
+	private static BlockPos surveyCenter;
+	private static long surveyTick;
 
 	private static boolean blockNearby(ServerPlayer player, String idOrTag, int radius) {
-		BlockPos center = player.blockPosition();
-		long tick = player.level().getGameTime();
-		if (tick != scanTick || !player.getUUID().equals(scanPlayer)
-				|| !center.equals(scanCenter)) {
-			SCANS.clear();
-			scanTick = tick;
-			scanPlayer = player.getUUID();
-			scanCenter = center;
-		}
-		String key = idOrTag + '@' + radius;
-		Boolean known = SCANS.get(key);
-		if (known == null) {
-			known = scanForBlock(player.level(), center, idOrTag, radius);
-			SCANS.put(key, known);
-		}
-		return known;
-	}
-
-	private static boolean scanForBlock(Level world, BlockPos center, String idOrTag, int radius) {
 		Predicate<BlockState> match = blockMatcher(idOrTag);
 		if (match == null) {
 			return false;
 		}
-		// iterateOutwards = cubic shells nearest-first (early exit finds the
-		// closest match); isChunkLoaded guards against synchronous chunk
-		// loads on the server tick at scan fringes.
+		Level world = player.level();
+		BlockPos center = player.blockPosition();
+		if (radius > SURVEY_RADIUS) {
+			return scanForBlock(world, center, match, radius);
+		}
+		long tick = world.getGameTime();
+		if (tick != surveyTick || !player.getUUID().equals(surveyPlayer)
+				|| !center.equals(surveyCenter)) {
+			surveyTick = tick;
+			surveyPlayer = player.getUUID();
+			surveyCenter = center;
+			survey(world, center);
+		}
+		double limit = (radius + 0.5) * (radius + 0.5);
+		for (var seen : SURVEY.entrySet()) {
+			if (seen.getValue() < limit && match.test(seen.getKey())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void survey(Level world, BlockPos center) {
+		SURVEY.clear();
+		int r = SURVEY_RADIUS;
+		double limit = (r + 0.5) * (r + 0.5);
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -r, -r),
+				center.offset(r, r, r))) {
+			double distance = pos.distSqr(center);
+			// hasChunkAt guards against synchronous chunk loads on the server tick.
+			if (distance < limit && world.hasChunkAt(pos)) {
+				SURVEY.merge(world.getBlockState(pos), distance, Math::min);
+			}
+		}
+	}
+
+	private static boolean scanForBlock(Level world, BlockPos center,
+			Predicate<BlockState> match, int radius) {
+		// Cubic shells nearest-first, so a close match exits early.
 		for (BlockPos pos : BlockPos.withinManhattan(center, radius, radius, radius)) {
 			if (pos.closerThan(center, radius + 0.5)
 					&& world.hasChunkAt(pos)
@@ -486,9 +507,12 @@ public final class BuiltinConditions {
 	@Nullable
 	static Predicate<BlockState> blockMatcher(String idOrTag) {
 		if (idOrTag.startsWith("#")) {
-			ResourceLocation tag = ResourceLocation.tryParse(idOrTag.substring(1));
-			return tag == null ? null
-					: state -> state.is(TagKey.create(Registries.BLOCK, tag));
+			ResourceLocation id = ResourceLocation.tryParse(idOrTag.substring(1));
+			if (id == null) {
+				return null;
+			}
+			TagKey<net.minecraft.world.level.block.Block> tag = TagKey.create(Registries.BLOCK, id);
+			return state -> state.is(tag);
 		}
 		ResourceLocation id = ResourceLocation.tryParse(idOrTag);
 		var block = id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).orElse(null);

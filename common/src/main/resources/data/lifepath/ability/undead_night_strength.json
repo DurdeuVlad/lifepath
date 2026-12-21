@@ -1,6 +1,6 @@
 {
 	"display_name": "Grave Vigour",
-	"description": "The dark hours belong to the dead — at night your blows land harder.",
+	"description": "The dark hours belong to the dead: at night your blows land harder.",
 	"icon": "minecraft:textures/item/fermented_spider_eye.png",
 	"trigger": {
 		"type": "passive",
