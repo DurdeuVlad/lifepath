@@ -130,6 +130,14 @@ public interface PlatformServices {
 	void onBlockBreak(BlockBreakListener listener);
 
 	/**
+	 * Asks every other mod whether {@code player} may break {@code pos}, the
+	 * way a normal break does. Extra blocks broken on a player's behalf must
+	 * pass this, or they ignore land claims and protected regions.
+	 */
+	boolean mayBreakBlock(ServerPlayer player, ServerLevel level, BlockPos pos,
+			BlockState state);
+
+	/**
 	 * Right-click-block interception; returning anything but
 	 * {@link InteractionResult#PASS} consumes the interaction.
 	 */

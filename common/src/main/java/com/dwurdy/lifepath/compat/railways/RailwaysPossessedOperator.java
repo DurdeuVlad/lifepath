@@ -106,6 +106,10 @@ public final class RailwaysPossessedOperator {
 			}
 			for (ServerPlayer candidate : server.getPlayerList().getPlayers()) {
 				if (possessedConductorGet.invoke(candidate) == conductor) {
+					// Records of removed carriages have no eviction hook.
+					if (DRIVING.size() > 512) {
+						DRIVING.clear();
+					}
 					DRIVING.put(entity.getUUID(),
 							new DriveThrough(candidate.getUUID(), conductorEntity.getUUID()));
 					return;

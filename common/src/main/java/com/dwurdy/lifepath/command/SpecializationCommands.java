@@ -88,7 +88,7 @@ public final class SpecializationCommands {
 		SpecializationDefinition def = LifepathContent.specializations().get(specId);
 		source.sendSuccess(() -> Component.literal(target.getName().getString()
 				+ " specialization: " + specId
-				+ (def == null ? " (definition missing — effects inactive)"
+				+ (def == null ? " (definition missing: effects inactive)"
 						: " \"" + def.displayName() + "\""
 								+ " starts=" + def.startingSkills().size()
 								+ " aptitudes=" + def.aptitudes().size()
@@ -103,6 +103,7 @@ public final class SpecializationCommands {
 			source.sendFailure(Component.literal("unknown specialization: " + specId));
 			return 0;
 		}
+		com.dwurdy.lifepath.skill.SkillMilestoneService.grantReached(data);
 		CharacterManager.markDirty(target);
 		CharacterManager.saveCharacter(target);
 		CharacterManager.syncCharacter(target);
@@ -140,7 +141,7 @@ public final class SpecializationCommands {
 		LifepathMod.LOGGER.info("admin action: {} cleared {} ({}) specialization (was {})",
 				source.getTextName(), target.getName().getString(), target.getUUID(), previous);
 		source.sendSuccess(() -> Component.literal("cleared " + target.getName().getString()
-				+ " specialization (was " + previous + ") — picker re-opened;"
+				+ " specialization (was " + previous + "): picker re-opened;"
 				+ " granted levels/aptitudes/floors stay baked (grants are not revoked)"),
 				true);
 		return Command.SINGLE_SUCCESS;

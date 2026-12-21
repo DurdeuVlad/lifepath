@@ -19,6 +19,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -27,6 +30,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
@@ -297,13 +301,22 @@ public final class NeoforgePlatform implements PlatformServices {
 	 * NeoForge's {@code BlockEvent.BreakEvent} fires pre-break (cancelable)
 	 * where Fabric's {@code PlayerBlockBreakEvents.AFTER} is post-break.
 	 * Recorded parity gap for #136 — listeners must not mutate block state.
+	 * LOWEST so land-claim mods cancel first: a refused break pays no XP and
+	 * starts no vein.
 	 */
 	@Override
 	public void onBlockBreak(BlockBreakListener listener) {
-		NeoForge.EVENT_BUS.addListener(BlockEvent.BreakEvent.class,
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockEvent.BreakEvent.class,
 				event -> listener.onBlockBreak(event.getPlayer().level(),
 						event.getPlayer(), event.getPos(), event.getState(),
 						event.getLevel().getBlockEntity(event.getPos())));
+	}
+
+	@Override
+	public boolean mayBreakBlock(ServerPlayer player, ServerLevel level, BlockPos pos,
+			BlockState state) {
+		return !net.neoforged.neoforge.common.CommonHooks.fireBlockBreak(level,
+				player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled();
 	}
 
 	@Override
@@ -339,7 +352,7 @@ public final class NeoforgePlatform implements PlatformServices {
 
 	@Override
 	public void onEntityKilledOther(EntityKillListener listener) {
-		NeoForge.EVENT_BUS.addListener(LivingDeathEvent.class, event -> {
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingDeathEvent.class, event -> {
 			var killer = event.getSource() == null ? null : event.getSource().getEntity();
 			if (killer == null || !(event.getEntity().level() instanceof net.minecraft.server.level.ServerLevel level)) {
 				return;

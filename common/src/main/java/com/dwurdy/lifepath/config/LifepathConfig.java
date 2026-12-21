@@ -53,6 +53,20 @@ public final class LifepathConfig {
 	private static volatile Map<ResourceLocation, Map<String, Object>> VALUES = Map.of();
 	private static Path configDir;
 
+	/** {@code general.toml} key choosing the rule set; see {@link #resolveProfile}. */
+	public static final String PROFILE = "profile";
+	/** Bookkeeping key: the profile the files on disk were last written for. */
+	static final String PROFILE_APPLIED = "profile_applied";
+	public static final String STANDARD = "standard";
+	public static final String HARDCORE = "hardcore";
+
+	/** The active profile, and whether its keys must overwrite what is on disk. */
+	private record ProfileState(String name, boolean rewrite) {
+		boolean hardcore() {
+			return HARDCORE.equals(name);
+		}
+	}
+
 	private LifepathConfig() {
 	}
 
@@ -71,13 +85,14 @@ public final class LifepathConfig {
 	/** Loads all defined files from {@code dir}. Exposed for tests and the reload lifecycle. */
 	public static synchronized void loadAll(Path dir) {
 		configDir = dir;
+		ProfileState profile = resolveProfile(dir);
 		Map<ResourceLocation, Map<String, Object>> snapshot = new HashMap<>();
 		for (Map.Entry<ResourceLocation, ConfigSpec> file : SPECS.entrySet()) {
 			try {
-				snapshot.put(file.getKey(), Map.copyOf(loadFile(dir, file.getKey(), file.getValue())));
+				snapshot.put(file.getKey(), Map.copyOf(loadFile(dir, file.getKey(), file.getValue(), profile)));
 			} catch (Exception e) {
 				LifepathMod.LOGGER.error("config file {} failed to load; using defaults", file.getKey(), e);
-				snapshot.put(file.getKey(), Map.copyOf(defaultsOf(file.getValue())));
+				snapshot.put(file.getKey(), Map.copyOf(defaultsOf(file.getValue(), profile)));
 			}
 		}
 		VALUES = Map.copyOf(snapshot);
@@ -145,13 +160,59 @@ public final class LifepathConfig {
 		return get(fileId, key);
 	}
 
-	private static Map<String, Object> loadFile(Path dir, ResourceLocation fileId, ConfigSpec spec) {
+	/**
+	 * Decides which rule set the files are for.
+	 * <ul>
+	 *   <li>No {@code general.toml}: a new install, so {@code standard}.</li>
+	 *   <li>{@code general.toml} without a {@code profile} key: written by a
+	 *       version before profiles existed (1.1.x). Those rules are today's
+	 *       {@code hardcore}, so an update never changes a running world.</li>
+	 *   <li>{@code profile} differs from {@code profile_applied}: the owner
+	 *       switched it, so every profile-dependent key is rewritten.</li>
+	 * </ul>
+	 */
+	private static ProfileState resolveProfile(Path dir) {
+		ConfigSpec general = SPECS.get(GENERAL);
+		Path path = dir.resolve(GENERAL.getPath() + ".toml");
+		if (general == null || !general.contains(PROFILE) || !Files.exists(path)) {
+			return new ProfileState(STANDARD, false);
+		}
+		CommentedConfig cfg;
+		try (var reader = Files.newBufferedReader(path)) {
+			cfg = new TomlParser().parse(reader);
+		} catch (ParsingException | IOException e) {
+			// loadFile quarantines and reports it; the other files keep their values.
+			return new ProfileState(STANDARD, false);
+		}
+		Object wanted = cfg.get(PROFILE);
+		Object applied = cfg.get(PROFILE_APPLIED);
+		if (wanted == null) {
+			LifepathMod.LOGGER.info("config from an older version found; keeping its rules as"
+					+ " profile = \"{}\". Set profile = \"{}\" in {} for the pack-friendly rules.",
+					HARDCORE, STANDARD, path.getFileName());
+			return new ProfileState(HARDCORE, false);
+		}
+		if (!isProfile(wanted)) {
+			String kept = isProfile(applied) ? (String) applied : STANDARD;
+			LifepathMod.LOGGER.warn("config {}: unknown profile '{}', keeping '{}'",
+					path.getFileName(), wanted, kept);
+			return new ProfileState(kept, false);
+		}
+		return new ProfileState((String) wanted, isProfile(applied) && !wanted.equals(applied));
+	}
+
+	public static boolean isProfile(Object value) {
+		return STANDARD.equals(value) || HARDCORE.equals(value);
+	}
+
+	private static Map<String, Object> loadFile(Path dir, ResourceLocation fileId, ConfigSpec spec,
+			ProfileState profile) {
 		Path path = dir.resolve(fileId.getPath() + ".toml");
 		try {
 			Files.createDirectories(path.getParent());
 		} catch (IOException e) {
 			LifepathMod.LOGGER.error("cannot create config dir {}", path.getParent(), e);
-			return defaultsOf(spec);
+			return defaultsOf(spec, profile);
 		}
 
 		CommentedConfig cfg = TomlFormat.newConfig();
@@ -169,18 +230,25 @@ public final class LifepathConfig {
 		Map<String, Object> values = new HashMap<>();
 		boolean dirty = false;
 		for (ConfigSpec.Entry entry : spec.entries()) {
+			Object fallback = entry.defaultFor(profile.hardcore());
+			boolean forced = profile.rewrite() && entry.profiled();
+			if (fileId.equals(GENERAL) && (entry.key().equals(PROFILE)
+					|| entry.key().equals(PROFILE_APPLIED))) {
+				fallback = profile.name();
+				forced = true;
+			}
 			Object raw = cfg.get(entry.key());
 			Object value;
-			if (raw == null) {
-				value = entry.defaultValue();
+			if (raw == null || forced && !fallback.equals(raw)) {
+				value = fallback;
 				cfg.set(entry.key(), value);
 				dirty = true;
 			} else {
 				value = coerce(raw, entry.defaultValue());
 				if (!isValid(value, entry)) {
 					LifepathMod.LOGGER.warn("config {}: key '{}' has invalid value {}, resetting to {}",
-							path.getFileName(), entry.key(), raw, entry.defaultValue());
-					value = entry.defaultValue();
+							path.getFileName(), entry.key(), raw, fallback);
+					value = fallback;
 					cfg.set(entry.key(), value);
 					dirty = true;
 				}
@@ -284,10 +352,10 @@ public final class LifepathConfig {
 		}
 	}
 
-	private static Map<String, Object> defaultsOf(ConfigSpec spec) {
+	private static Map<String, Object> defaultsOf(ConfigSpec spec, ProfileState profile) {
 		Map<String, Object> values = new HashMap<>();
 		for (ConfigSpec.Entry entry : spec.entries()) {
-			values.put(entry.key(), entry.defaultValue());
+			values.put(entry.key(), entry.defaultFor(profile.hardcore()));
 		}
 		return values;
 	}

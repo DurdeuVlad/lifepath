@@ -1,6 +1,6 @@
 {
 	"display_name": "Rotting Touch",
-	"description": "Your strikes carry the grave's decay — what you hit begins to wither. (12s cooldown)",
+	"description": "Your strikes carry the grave's decay: what you hit begins to wither. (12s cooldown)",
 	"icon": "minecraft:textures/item/rotten_flesh.png",
 	"trigger": {
 		"type": "damage_dealt"

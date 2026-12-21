@@ -1,6 +1,6 @@
 {
 	"display_name": "Rebirth Frailty",
-	"description": "Fresh from the pyre — small, slow, and weak until your true form returns.",
+	"description": "Fresh from the pyre: small, slow, and weak until your true form returns.",
 	"icon": "ability/phoenix_rebirth_frailty",
 	"trigger": {
 		"type": "passive",

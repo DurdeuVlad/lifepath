@@ -87,4 +87,38 @@ class SkillsSummaryPayloadTest {
 		assertEquals(card, SkillsSummaryPayload.PACKET_CODEC.decode(buf)
 				.skills().get(0));
 	}
+
+	private static SkillCard card(String id, int level) {
+		return new SkillCard("lifepath:" + id,
+				new SkillCard.Display(Component.literal(id), Component.empty(),
+						"novice", "B", Component.empty(), ""),
+				new SkillCard.Progress(level, 0.0, 45.0, 45.0, 0, 0L),
+				new SkillCard.Details(10, "", List.of(), List.of(), List.of(),
+						List.of(), List.of()));
+	}
+
+	@Test
+	void updateCarriesOnlyChangedCardsAndMergesInPlace() {
+		var before = List.of(card("archery", 1), card("mining", 1), card("smithing", 1));
+		var now = new SkillsSummaryPayload(
+				List.of(card("archery", 1), card("mining", 2), card("smithing", 1)));
+
+		SkillsSummaryPayload update = now.since(before);
+		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
+				Unpooled.buffer(), RegistryAccess.EMPTY);
+		SkillsSummaryPayload.PACKET_CODEC.encode(buf, update);
+		SkillsSummaryPayload received = SkillsSummaryPayload.PACKET_CODEC.decode(buf);
+
+		assertEquals(List.of(card("mining", 2)), received.skills());
+		assertEquals(now.skills(), received.applyTo(before));
+	}
+
+	@Test
+	void updateFallsBackToTheFullListWhenSkillsWereAddedOrRemoved() {
+		var now = new SkillsSummaryPayload(List.of(card("archery", 1), card("mining", 2)));
+		assertEquals(now, now.since(null));
+		assertEquals(now, now.since(List.of(card("mining", 2))));
+		assertEquals(now, now.since(List.of(card("fishing", 1), card("mining", 2))));
+		assertEquals(now.skills(), now.applyTo(List.of(card("fishing", 1))));
+	}
 }

@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.ability;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -161,6 +162,44 @@ class ShippedAbilityIntegrityTest {
 			for (JsonElement e : arr) {
 				checkRefs(e, file, keys);
 			}
+		}
+	}
+
+	/**
+	 * Load-time cleanup drops unlock ids it does not recognise. Up to 1.1.2
+	 * that was every milestone perk, so each relog erased all of them.
+	 */
+	@Test
+	void milestonePerksSurviveARelogAndHeadStartsArePaid() throws Exception {
+		for (Path file : abilityFiles()) {
+			String name = file.getFileName().toString().replace(".json", "");
+			if (name.startsWith("skill_mining_")) {
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath", name);
+				LifepathContent.abilities().register(id, LifepathContent.decodeAbility(id,
+						AbilityDefinition.AbilityFile.CODEC.parse(JsonOps.INSTANCE,
+								JsonParser.parseString(Files.readString(file)))
+								.result().orElseThrow()));
+			}
+		}
+		var mining = com.dwurdy.lifepath.LifepathMod.id("mining");
+		var data = com.dwurdy.lifepath.character.PlayerCharacterData.createDefault();
+		data.setSkillProgress(mining, new com.dwurdy.lifepath.skill.SkillProgress(
+				1850.0, 20, 20, 0, com.dwurdy.lifepath.skill.Aptitude.A, 0L));
+		assertEquals(4, com.dwurdy.lifepath.skill.SkillMilestoneService.grantReached(data));
+		assertEquals(0, com.dwurdy.lifepath.skill.SkillMilestoneService.grantReached(data));
+
+		var held = java.util.List.copyOf(data.unlocks());
+		com.dwurdy.lifepath.character.persistence.CharacterPersistence.setContentIndex(
+				LifepathContent::exists);
+		try {
+			var reloaded = com.dwurdy.lifepath.character.persistence.CharacterPersistence
+					.deserialize(com.dwurdy.lifepath.character.persistence
+							.CharacterPersistence.serialize(data));
+			assertEquals(held, reloaded.unlocks());
+		} finally {
+			com.dwurdy.lifepath.character.persistence.CharacterPersistence
+					.setContentIndex(com.dwurdy.lifepath.character.ContentIndex.PERMISSIVE);
+			LifepathContent.abilities().clear();
 		}
 	}
 }

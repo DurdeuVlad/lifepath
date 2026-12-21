@@ -1,6 +1,6 @@
 {
 	"display_name": "Hold the Line",
-	"description": "Wounded soldiers harden — below three hearts you shrug off part of every blow.",
+	"description": "Wounded soldiers harden: below three hearts you shrug off part of every blow.",
 	"icon": "ability/hold_the_line",
 	"trigger": {
 		"type": "passive",

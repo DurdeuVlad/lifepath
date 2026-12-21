@@ -1,6 +1,6 @@
 {
 	"display_name": "Void Attunement",
-	"description": "The deep void calls — the End, the depths below the world, or true darkness sharpens you.",
+	"description": "The deep void calls: the End, the depths below the world, or true darkness sharpens you.",
 	"icon": "ability/enderian_void_attunement",
 	"trigger": {
 		"type": "passive",

@@ -1,6 +1,6 @@
 {
 	"display_name": "Flash Freeze",
-	"description": "Vent the cold in your veins — everything close snaps frozen. (90s cooldown)",
+	"description": "Vent the cold in your veins: everything close snaps frozen. (90s cooldown)",
 	"icon": "minecraft:textures/block/blue_ice.png",
 	"trigger": {
 		"type": "active"

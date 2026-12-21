@@ -1,6 +1,7 @@
 package com.dwurdy.lifepath.skill;
 
 import com.dwurdy.lifepath.character.CharacterManager;
+import com.dwurdy.lifepath.platform.Platform;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +27,11 @@ public final class MaterialGates {
 	private MaterialGates() {
 	}
 
+	/** Whether {@code gates.toml} lets crafting be gated at all. */
+	public static boolean enabled() {
+		return SkillGates.enabled("craft");
+	}
+
 	/** A failed gate: the skill the rule demands, and the level it requires. */
 	public record Denial(ResourceLocation skill, int requiredLevel) {
 	}
@@ -35,7 +41,7 @@ public final class MaterialGates {
 	 * or a blueprint may still license the craft. */
 	@Nullable
 	private static Denial requirementFor(ItemStack stack) {
-		if (stack.isEmpty()) {
+		if (stack.isEmpty() || !SkillGates.enabled("craft")) {
 			return null;
 		}
 		for (var rule : LifepathContent.outcomeRules().all().values()) {
@@ -45,7 +51,8 @@ public final class MaterialGates {
 			for (var gate : rule.materialGates().entrySet()) {
 				TagKey<Item> tag = TagKey.create(Registries.ITEM, gate.getKey());
 				if (stack.is(tag)) {
-					return new Denial(rule.skill(), gate.getValue());
+					return new Denial(rule.skill(),
+							SkillGates.scaledLevel(gate.getValue()));
 				}
 			}
 		}
@@ -58,6 +65,10 @@ public final class MaterialGates {
 	public static Denial denialFor(ServerPlayer player, ItemStack stack,
 			boolean blueprintLicensed) {
 		Denial requirement = requirementFor(stack);
+		// Machines have no skills; whether they may craft is the pack's call.
+		if (Platform.isInitialized() && Platform.get().isAutomation(player)) {
+			return null;
+		}
 		if (requirement == null || blueprintLicensed) {
 			return null;
 		}
@@ -83,7 +94,7 @@ public final class MaterialGates {
 	public static void notifyDenied(ServerPlayer player, Denial denial) {
 		long now = player.level().getGameTime();
 		Long last = denyMessageTicks.get(player.getUUID());
-		if (last != null && now - last < DENY_MESSAGE_COOLDOWN_TICKS) {
+		if (last != null && Math.abs(now - last) < DENY_MESSAGE_COOLDOWN_TICKS) {
 			return;
 		}
 		if (denyMessageTicks.size() > 256) {

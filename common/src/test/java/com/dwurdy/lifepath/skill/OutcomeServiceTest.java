@@ -256,4 +256,68 @@ class OutcomeServiceTest {
 	private static ResourceLocation rl(String ns, String path) {
 		return ResourceLocation.fromNamespaceAndPath(ns, path);
 	}
+
+	private static void skillsConfig(java.nio.file.Path dir, boolean penalties, String stamps)
+			throws Exception {
+		com.dwurdy.lifepath.config.LifepathConfig.resetForTests();
+		com.dwurdy.lifepath.config.LifepathConfig.define(LifepathMod.id("skills"),
+				com.dwurdy.lifepath.config.ConfigSpec.builder()
+						.define("outcome_scaling_enabled", true, "")
+						.define("outcome_penalties", penalties, "")
+						.define("quality_stamps", stamps, "")
+						.define("band_untrained", 0, "").define("band_novice", 1, "")
+						.define("band_apprentice", 20, "").define("band_skilled", 40, "")
+						.define("band_expert", 60, "").define("band_master", 80, "")
+						.define("band_legendary", 95, "")
+						.define("outcome_max_failure_chance", 0.5, "")
+						.define("outcome_min_count_mult", 0.25, "")
+						.define("outcome_max_count_mult", 2.0, "").build());
+		com.dwurdy.lifepath.config.LifepathConfig.loadAll(dir);
+	}
+
+	@Test
+	void withoutPenaltiesVanillaIsTheFloorAndRewardsStay(
+			@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+		register(rule(Map.of(
+				RankBands.RankBand.UNTRAINED, mods(0.6, 0.15, 0.5,
+						Optional.of("crude"), false),
+				RankBands.RankBand.MASTER, mods(1.25, 0.0, 0.5,
+						Optional.of("masterwork"), true))));
+		try {
+			skillsConfig(dir, false, "gear");
+			SkillXpService.setLevelCore(data, SMITHING, 0);
+			assertEquals(OutcomeService.Outcome.IDENTITY, OutcomeService.resolve(data,
+					SMITHING_ACTIVITY, rl("minecraft", "iron_sword"), Set.of()));
+
+			SkillXpService.setLevelCore(data, SMITHING, 85);
+			OutcomeService.Outcome high = OutcomeService.resolve(data,
+					SMITHING_ACTIVITY, rl("minecraft", "iron_sword"), Set.of());
+			assertEquals(1.25, high.countMult());
+			assertEquals("masterwork", high.qualityTier());
+		} finally {
+			com.dwurdy.lifepath.config.LifepathConfig.resetForTests();
+		}
+	}
+
+	@Test
+	void gearStampsLeaveStackableItemsMergeable(
+			@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+		var master = new OutcomeService.Outcome(1.0, 0.0, 0.5, "masterwork", true, 1.0, 0.0);
+		var random = net.minecraft.util.RandomSource.create(1);
+		try {
+			skillsConfig(dir, false, "gear");
+			var ore = new net.minecraft.world.item.ItemStack(
+					net.minecraft.world.item.Items.RAW_IRON, 3);
+			var sword = new net.minecraft.world.item.ItemStack(
+					net.minecraft.world.item.Items.IRON_SWORD);
+			OutcomeService.applyDrop("Ana", random, master, ore);
+			OutcomeService.applyDrop("Ana", random, master, sword);
+			assertTrue(net.minecraft.world.item.ItemStack.isSameItemSameComponents(ore,
+					new net.minecraft.world.item.ItemStack(
+							net.minecraft.world.item.Items.RAW_IRON)));
+			assertTrue(sword.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
+		} finally {
+			com.dwurdy.lifepath.config.LifepathConfig.resetForTests();
+		}
+	}
 }

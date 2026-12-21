@@ -1,6 +1,6 @@
 {
 	"display_name": "Compact Frame",
-	"description": "Built low to the ground — dwarves stand visibly shorter than most.",
+	"description": "Built low to the ground: dwarves stand visibly shorter than most.",
 	"icon": "ability/dwarf_compact_frame",
 	"trigger": {
 		"type": "passive",

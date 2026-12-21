@@ -2,7 +2,7 @@
 	"display_name": "Music",
 	"icon": "minecraft:textures/item/music_disc_cat.png",
 	"description": "Instruments, song, and melody.",
-	"improve_hint": "Play instruments and perform songs.",
+	"improve_hint": "Play note blocks, music discs, goat horns and instruments.",
 	"category": "knowledge",
 	"max_level": 100,
 	"milestones": [

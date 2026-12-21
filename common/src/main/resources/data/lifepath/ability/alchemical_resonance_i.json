@@ -1,6 +1,6 @@
 {
 	"display_name": "Alchemical Resonance I",
-	"description": "Standing over your own glassware, the vapors remember you — scrapes and bruises knit a little faster.",
+	"description": "Standing over your own glassware, the vapors remember you: scrapes and bruises knit a little faster.",
 	"icon": "minecraft:textures/item/potion.png",
 	"trigger": {
 		"type": "passive",

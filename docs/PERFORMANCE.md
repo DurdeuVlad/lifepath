@@ -76,7 +76,29 @@ approaches its budget.
 
 ## Deferred
 
-- Live-world scan cost (`getBlockState`/`getOtherEntities` under real chunk
-  data) — instrumentation is in place; needs a multiplayer session.
 - `ResourceUpdatePayload`/`FeedbackPayload` wire size — fixed-size codec
   records, negligible; instrumented count already exists via `sync.resource_update`.
+
+## Live server results (1.2.0)
+
+NeoForge 21.1.252 dedicated server, one test client.
+
+| Check | Result |
+|---|---|
+| Skill list sent on join | 159 KB, once |
+| Sent per skill gain | about 8 KB (was 159 KB in 1.1.2) |
+| `scan.block_nearby`, player with all 440 perks | 13 to 16 us per question (was 94 to 103 us) |
+| Passive sweep, player with all 440 perks (JFR, 60 s) | roughly 2 ms per second |
+| HeapHammer chunk churn, Lifepath only | 0.00 MB per cycle |
+| HeapHammer entity churn, Lifepath only | 0.01 MB per cycle |
+| HeapHammer chunk churn, with 27 mods | 0.02 MB per cycle |
+| HeapHammer entity churn, with 27 mods | 0.06 MB per cycle |
+| 50 players join, die, respawn and leave | no character data retained |
+
+`block_nearby` answers from one survey of the surroundings (radius 8) per
+player and tick. Questions with a larger radius still scan on their own, so
+keep datapack radii at 8 or below on `passive` abilities. Passive sweeps of
+different players run on different ticks.
+
+`debug_logging` writes a log line per evaluated ability. Use it to read the
+`[perf]` summary, not while measuring total tick time.

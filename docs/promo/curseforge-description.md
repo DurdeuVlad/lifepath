@@ -1,6 +1,6 @@
 ![Lifepath](https://media.forgecdn.net/attachments/2448/988/banner-png.png)
 
-**Lifepath gives every player a character: a species, a trade and 20 skills that grow only by doing the thing.** Mine to raise Mining, cook to raise Cooking, take hits to raise Defence. Mastery unlocks better gear, milestone perks and better crafting, and it fades slowly if you stop practicing.
+**Lifepath gives every player a character: a species, a trade and 20 skills that grow only by doing the thing.** Mine to raise Mining, cook to raise Cooking, take hits to raise Defence. Mastery brings milestone perks and better crafting. Works in singleplayer, on servers and in any modpack, with nothing else installed.
 
 Most skill mods add levels on top of a game you already play. Lifepath changes who your players are: a Dragonborn who shrugs off fire but suffers in the cold, a Dwarf who mines faster in the dark, an Anima who turns into a wolf, a Phoenix who comes back from death. On a server, players specialize, so players trade.
 
@@ -29,14 +29,27 @@ On top of a species, players can catch **conditions** and earn **attunements**:
 - **Lycanthropy** from a wolf's bite: power at night, a feral stage, full moon fury. An enchanted golden apple cures it.
 - **Attunements:** Air (release a phantom membrane), Earth (a rare reward for mining long enough) and Lightning (a lightning strike can bond you to the storm; after that lightning no longer hurts you).
 
+## Pick your rules
+
+| | Standard (default) | Hardcore |
+|---|---|---|
+| **Idea** | Skill only ever rewards you | Low skill also costs you |
+| **Level gates on gear, ores and crafting** | Off | On |
+| **Failed crafts, smaller yields, inventory weight** | Off | On |
+| **Skill XP** | 5x | 1x |
+
+One line in `config/lifepath/general.toml` switches between them, and every rule can also be set on its own.
+
 ## 20 skills, levelled by doing
 
 Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineering, Farming, Fishing, Foraging, Hunting, Husbandry, Mining, Music, Performance, Scholarship, Smithing, Treatment, Woodcutting.
 
 - **A milestone every 10 levels** on every skill, with a named perk. 440 skill perks in total.
-- **Gates every 10 levels:** ore tiers, armor, weapons, bows and tools need skill. Under-levelled ores mine slowly and under-levelled weapons hit at fist level. Diamond armor needs Defence 50. Gates never lock doors or chests.
+- **Every skill works in plain Minecraft.** Raise Treatment by healing pets, golems and friends, Diagnosis with a spyglass, Music with note blocks, discs and goat horns, Performance with fireworks or a crowd.
+- **Vein mining** from Mining 20: connected ores break together, 4 to 32 at once. Sneak to mine one block.
+- **Hardcore gates every 10 levels:** ore tiers, armor, weapons, bows and tools need skill. Under-levelled ores mine slowly and under-levelled weapons hit at fist level. Diamond armor needs Defence 50. Gates never lock doors or chests.
 - **A skills screen** with each skill's roadmap: what you have now, what the next milestone gives, and how to raise it.
-- **Quality crafting:** with Overgeared or Kaleidoscope Cookery installed, skill decides failure chance, output and quality tier, and experts sign their work.
+- **Quality crafting:** with Overgeared or Kaleidoscope Cookery installed, skill decides output and quality tier, and experts sign their work.
 
 ## Decay that respects your time
 
@@ -45,12 +58,15 @@ Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineer
 - Your specialization's skills have a floor they never drop below.
 - At level 100, surplus XP is banked and absorbs decay first.
 - A breadth tax makes off-trade mastery decay faster, so nobody maxes everything. Generalists pay half.
+- Don't like decay? Turn it off in `decay.toml`.
 
 ## For modpack makers and server owners
 
 - **37 optional integrations on NeoForge,** each active only when its mod is present: Create, Create Horsepower, Steam 'n' Rails, Farmer's Delight, Farmer's Respite, Kaleidoscope Cookery, Brewin' and Chewin', Butchery, Overgeared, TimberTales, First Aid, Icy's Better Horses, Naturalist, Hexalia, Vinery, Chipped, Map Atlases, Immersive Melodies, Cook's Collection, Romanian Delight, Woodworks and more. Their machines, crops, meals, instruments and tools feed the matching skills.
 - **Everything is a datapack:** species, specializations, skills, abilities, gates, XP sources, conditions, diets, morph forms and unlocks are JSON under `data/lifepath/`. Add a species without writing Java.
 - **Server-authoritative:** progress lives in the world, survives death and is safe on dedicated servers.
+- **Tested in a pack:** run on a NeoForge server beside 27 mods, including Create, Create Aeronautics, Vampirism, Better Combat, Lithium and ModernFix, with memory-leak runs that show no growth from Lifepath.
+- **Shipping level gates in your pack?** Include `config/lifepath/general.toml` with `profile = "hardcore"`. New installs start in standard.
 - **Config that can't crash you:** `config/lifepath/*.toml`, live reload with `/lifepath reload`, and a broken file falls back to defaults instead of crashing.
 - **Admin commands** for species, specialization, skills, conditions, attunements, unlocks, morphs and cooldowns.
 - **English and Romanian** translations.
@@ -66,7 +82,7 @@ Both are rebindable under Controls, Lifepath.
 
 - Minecraft **1.21.1**, Java 21
 - **NeoForge 21.1+** (primary), or **Fabric Loader 0.16.10+ with Fabric API 0.116.0+**
-- Install on the server and on every client.
+- Install the same version on the server and on every client.
 
 ## Links
 

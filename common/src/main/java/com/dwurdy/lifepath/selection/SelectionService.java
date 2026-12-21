@@ -18,6 +18,7 @@ import com.dwurdy.lifepath.network.s2c.SelectionCatalogPayload.Entry;
 import com.dwurdy.lifepath.platform.Platform;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import com.dwurdy.lifepath.skill.Aptitude;
+import com.dwurdy.lifepath.skill.SkillMilestoneService;
 import com.dwurdy.lifepath.specialization.SpecializationService;
 import com.dwurdy.lifepath.unlock.UnlockService;
 import java.util.ArrayList;
@@ -281,6 +282,7 @@ public final class SelectionService {
 			return;
 		}
 		SpecializationService.apply(data, specId);
+		SkillMilestoneService.grantReached(data);
 		CharacterManager.changed(player);
 		pushCatalog(player);
 	}

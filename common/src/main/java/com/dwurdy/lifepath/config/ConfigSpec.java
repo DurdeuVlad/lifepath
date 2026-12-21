@@ -25,12 +25,27 @@ public final class ConfigSpec {
 		return new Builder();
 	}
 
-	/** One declared config key. Validator runs on the coerced value. */
-	public record Entry(String key, Object defaultValue, Predicate<Object> validator, String comment) {
+	/**
+	 * One declared config key. Validator runs on the coerced value.
+	 * {@code hardcoreValue} is the key's value under the {@code hardcore}
+	 * profile, or null when the key does not depend on the profile.
+	 */
+	public record Entry(String key, Object defaultValue, Predicate<Object> validator, String comment,
+			@org.jetbrains.annotations.Nullable Object hardcoreValue) {
 		public Entry {
 			Objects.requireNonNull(key, "key");
 			Objects.requireNonNull(defaultValue, "defaultValue");
 			Objects.requireNonNull(validator, "validator");
+		}
+
+		/** Whether switching {@code general.toml profile} rewrites this key. */
+		public boolean profiled() {
+			return hardcoreValue != null;
+		}
+
+		/** The value a missing or invalid key gets under the active profile. */
+		public Object defaultFor(boolean hardcore) {
+			return hardcore && hardcoreValue != null ? hardcoreValue : defaultValue;
 		}
 	}
 
@@ -54,13 +69,26 @@ public final class ConfigSpec {
 		 * Declares a validated key. Values failing validation fall back to the default with a WARN.
 		 * Keys may not contain '.', which TOML would parse as a nested-table path.
 		 */
-		@SuppressWarnings("unchecked")
 		public <T> Builder define(String key, T defaultValue, Predicate<? super T> validator, String comment) {
+			return add(key, defaultValue, null, validator, comment);
+		}
+
+		/** Declares a key whose default depends on {@code general.toml profile}. */
+		public <T> Builder defineProfiled(String key, T standard, T hardcore,
+				Predicate<? super T> validator, String comment) {
+			Objects.requireNonNull(hardcore, "hardcore");
+			return add(key, standard, hardcore, validator, comment);
+		}
+
+		@SuppressWarnings("unchecked")
+		private <T> Builder add(String key, T defaultValue, T hardcoreValue,
+				Predicate<? super T> validator, String comment) {
 			Objects.requireNonNull(defaultValue, "defaultValue");
 			if (key.contains(".")) {
 				throw new IllegalArgumentException("config key must not contain '.': " + key);
 			}
-			if (entries.put(key, new Entry(key, defaultValue, value -> validator.test((T) value), comment)) != null) {
+			if (entries.put(key, new Entry(key, defaultValue, value -> validator.test((T) value), comment,
+					hardcoreValue)) != null) {
 				throw new IllegalArgumentException("duplicate config key: " + key);
 			}
 			return this;

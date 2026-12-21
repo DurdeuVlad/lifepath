@@ -51,7 +51,12 @@ public final class CharacterManager {
 
 	private static final Map<UUID, CachedCharacter> CACHE = new ConcurrentHashMap<>();
 	private static final Set<UUID> DIRTY = ConcurrentHashMap.newKeySet();
+	/** Players whose client is due a fresh snapshot at the next sync point. */
+	private static final Set<UUID> SYNC_PENDING = ConcurrentHashMap.newKeySet();
+	/** Coalescing window for {@link #changed}: one sync per player per window. */
+	private static final int SYNC_INTERVAL_TICKS = 10;
 	private static int ticksSinceFlush;
+	private static int ticksSinceSync;
 
 	private CharacterManager() {
 	}
@@ -66,10 +71,28 @@ public final class CharacterManager {
 	private static final class CachedCharacter {
 		private ServerPlayer owner;
 		private final PlayerCharacterData data;
+		/**
+		 * True once a real login claimed this entry. An entry some other code
+		 * path created for a UUID that is not logged in must never outrank
+		 * what is saved on disk (see {@link #initializeCharacter}).
+		 */
+		private boolean joined;
+		/** The last snapshot {@link #sync} sent; null = always send. */
+		private net.minecraft.nbt.Tag lastSent;
+		private com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload lastIdentity;
+		private java.util.List<com.dwurdy.lifepath.network.s2c
+				.SkillsSummaryPayload.SkillCard> lastCards;
 
 		private CachedCharacter(ServerPlayer owner, PlayerCharacterData data) {
 			this.owner = owner;
 			this.data = data;
+		}
+
+		/** A new entity or login starts from nothing the client can rely on. */
+		private void forgetSent() {
+			lastSent = null;
+			lastIdentity = null;
+			lastCards = null;
 		}
 	}
 
@@ -88,6 +111,7 @@ public final class CharacterManager {
 					return entry;
 				}
 				DIRTY.remove(uuid);
+				SYNC_PENDING.remove(uuid);
 				return null;
 			});
 		});
@@ -98,6 +122,7 @@ public final class CharacterManager {
 			// leak on disconnect).
 			CACHE.computeIfPresent(newPlayer.getUUID(), (uuid, entry) -> {
 				entry.owner = newPlayer;
+				entry.forgetSent();
 				return entry;
 			});
 			syncCharacter(newPlayer);
@@ -108,12 +133,18 @@ public final class CharacterManager {
 			if (++ticksSinceFlush >= flushIntervalTicks()) {
 				ticksSinceFlush = 0;
 				flushDirty(server);
+				evictOffline(server);
+			}
+			if (++ticksSinceSync >= SYNC_INTERVAL_TICKS) {
+				ticksSinceSync = 0;
+				flushPendingSyncs(server);
 			}
 		});
 		platform.onServerStopping(server -> {
 			flushDirty(server);
 			CACHE.clear();
 			DIRTY.clear();
+			SYNC_PENDING.clear();
 		});
 	}
 
@@ -123,13 +154,21 @@ public final class CharacterManager {
 	 * zombie session is still winding down), the EXISTING cached data is kept —
 	 * it may hold unflushed mutations that are fresher than what was just read
 	 * from disk — and ownership transfers to the new entity.
+	 *
+	 * <p>Only an entry a real login created is kept. Machines act through fake
+	 * players that carry their OWNER's UUID (Create deployers, ComputerCraft
+	 * turtles, claim mods); an entry left behind by one of those holds empty
+	 * defaults, and adopting it here would overwrite the owner's saved
+	 * progress the next time they log in.
 	 */
 	public static void initializeCharacter(ServerPlayer player) {
 		CACHE.compute(player.getUUID(), (uuid, entry) -> {
-			if (entry == null) {
-				return new CachedCharacter(player, CharacterAttachments.get(player));
+			if (entry == null || !entry.joined && entry.owner != player) {
+				entry = new CachedCharacter(player, CharacterAttachments.get(player));
 			}
 			entry.owner = player;
+			entry.joined = true;
+			entry.forgetSent();
 			return entry;
 		});
 		// Offline half of `/lifepath character resetall`: a marker in world
@@ -160,6 +199,10 @@ public final class CharacterManager {
 						.applyDecayWithFeedback(player, System.currentTimeMillis())) > 0) {
 			markDirty(player);
 		}
+		if (com.dwurdy.lifepath.skill.SkillMilestoneService
+				.grantReached(getCharacter(player)) > 0) {
+			markDirty(player);
+		}
 		syncCharacter(player);
 	}
 
@@ -169,24 +212,44 @@ public final class CharacterManager {
 	 * mutate it, then {@link #markDirty}. Call on the server thread only, and
 	 * only for players currently connected (an offline entity would leak a
 	 * cache entry with no eviction path).
+	 *
+	 * <p>Automation actors have no character: they get throwaway defaults that
+	 * are never cached, saved or synced. See {@link #initializeCharacter} for
+	 * why caching one is dangerous.
 	 */
 	public static PlayerCharacterData getCharacter(ServerPlayer player) {
+		if (isAutomation(player)) {
+			return PlayerCharacterData.createDefault();
+		}
 		return CACHE.computeIfAbsent(player.getUUID(),
 				uuid -> new CachedCharacter(player, CharacterAttachments.get(player))).data;
 	}
 
 	/** Flags the player's cached data as modified; persisted at the next flush point. */
 	public static void markDirty(ServerPlayer player) {
+		if (isAutomation(player)) {
+			return;
+		}
 		DIRTY.add(player.getUUID());
 	}
 
 	/**
-	 * Convenience for mutation call sites: marks dirty and re-syncs the client
-	 * in one call (synced fields changed ⇒ client must see them).
+	 * Convenience for mutation call sites: marks dirty and schedules a client
+	 * sync (synced fields changed ⇒ client must see them). Syncs are coalesced
+	 * to one per player per {@link #SYNC_INTERVAL_TICKS}: a snapshot is a full
+	 * copy of the character, and fast mining or a dozen passives would
+	 * otherwise send many of them every second.
 	 */
 	public static void changed(ServerPlayer player) {
+		if (isAutomation(player)) {
+			return;
+		}
 		markDirty(player);
-		syncCharacter(player);
+		SYNC_PENDING.add(player.getUUID());
+	}
+
+	private static boolean isAutomation(ServerPlayer player) {
+		return Platform.isInitialized() && Platform.get().isAutomation(player);
 	}
 
 	/**
@@ -202,32 +265,74 @@ public final class CharacterManager {
 		}
 	}
 
-	/** Sends a full bounded snapshot of the player's synced state to their client. */
+	/** Sends the syncs {@link #changed} queued, skipping any that changed nothing visible. */
+	private static void flushPendingSyncs(MinecraftServer server) {
+		if (SYNC_PENDING.isEmpty()) {
+			return;
+		}
+		var due = java.util.List.copyOf(SYNC_PENDING);
+		SYNC_PENDING.clear();
+		for (UUID uuid : due) {
+			ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+			if (player != null) {
+				sync(player, false);
+			}
+		}
+	}
+
+	/** Sends a full bounded snapshot of the player's synced state to their client, now. */
 	public static void syncCharacter(ServerPlayer player) {
+		if (isAutomation(player)) {
+			return;
+		}
+		SYNC_PENDING.remove(player.getUUID());
+		sync(player, true);
+	}
+
+	private static void sync(ServerPlayer player, boolean force) {
 		PlayerCharacterData data = getCharacter(player);
 		try {
 			PlayerCharacterData snapshot =
 					snapshotForSync(data, System.currentTimeMillis());
 			// M7-3: payload size in bytes rides the counters alongside the
 			// send timing so the report has both volume and cost per sync.
+			net.minecraft.nbt.Tag encoded = PlayerCharacterData.CODEC.encodeStart(
+					net.minecraft.nbt.NbtOps.INSTANCE, snapshot).result().orElse(null);
+			CachedCharacter entry = CACHE.get(player.getUUID());
+			if (entry != null) {
+				// Passives touch only server bookkeeping on most sweeps — the
+				// client already has this exact state.
+				if (!force && encoded != null && encoded.equals(entry.lastSent)) {
+					return;
+				}
+				entry.lastSent = encoded;
+			}
 			com.dwurdy.lifepath.perf.PerfCounters.record(
-					"sync.payload_bytes",
-					PlayerCharacterData.CODEC.encodeStart(
-							net.minecraft.nbt.NbtOps.INSTANCE, snapshot)
-							.result().map(net.minecraft.nbt.Tag::sizeInBytes)
-							.orElse(0));
+					"sync.payload_bytes", encoded == null ? 0 : encoded.sizeInBytes());
 			com.dwurdy.lifepath.perf.PerfCounters.time("sync.character",
 					() -> LifepathNetworking.sendTo(player,
 							new CharacterSyncPayload(snapshot)));
 			// M6-1: display strings ride the same funnel so identity text is
 			// fresh after join/respawn/dimension change/mutation.
-			com.dwurdy.lifepath.perf.PerfCounters.time("sync.identity",
-					() -> LifepathNetworking.sendTo(player, IdentitySummary.build(data)));
-			// M6-2: per-skill display cards ride the same funnel.
-			com.dwurdy.lifepath.perf.PerfCounters.time("sync.skills",
-					() -> LifepathNetworking.sendTo(player,
-							com.dwurdy.lifepath.skill.SkillSummary.build(data,
-									System.currentTimeMillis())));
+			var identity = IdentitySummary.build(data);
+			if (force || entry == null || !identity.equals(entry.lastIdentity)) {
+				com.dwurdy.lifepath.perf.PerfCounters.time("sync.identity",
+						() -> LifepathNetworking.sendTo(player, identity));
+			}
+			// M6-2: per-skill display cards ride the same funnel. The whole
+			// set is large, so routine updates send only the changed cards.
+			var cards = com.dwurdy.lifepath.skill.SkillSummary.build(data,
+					System.currentTimeMillis());
+			var update = force || entry == null
+					? cards : cards.since(entry.lastCards);
+			if (update.full() || !update.skills().isEmpty()) {
+				com.dwurdy.lifepath.perf.PerfCounters.time("sync.skills",
+						() -> LifepathNetworking.sendTo(player, update));
+			}
+			if (entry != null) {
+				entry.lastIdentity = identity;
+				entry.lastCards = cards.skills();
+			}
 			// M6-4: identity/condition deltas become feedback events — the
 			// funnel covers every mutation path, so no caller needs to
 			// remember to notify.
@@ -269,6 +374,13 @@ public final class CharacterManager {
 				saveCharacter(player);
 			}
 		}
+	}
+
+	/** Safety net: drops entries for UUIDs with no online player behind them. */
+	private static void evictOffline(MinecraftServer server) {
+		CACHE.keySet().removeIf(uuid ->
+				server.getPlayerList().getPlayer(uuid) == null);
+		DIRTY.retainAll(CACHE.keySet());
 	}
 
 	private static int flushIntervalTicks() {

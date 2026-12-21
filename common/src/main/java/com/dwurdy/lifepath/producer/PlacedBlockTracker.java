@@ -68,8 +68,11 @@ public final class PlacedBlockTracker {
 				});
 	}
 
-	/** Test hook: clears all tracked positions. Not for production use. */
-	public static synchronized void resetForTests() {
+	/**
+	 * Forgets everything. Called when a server stops: in singleplayer the next
+	 * world runs in the same process and must not inherit these positions.
+	 */
+	public static synchronized void clear() {
 		TRACKED.clear();
 	}
 }

@@ -1,6 +1,6 @@
 {
 	"display_name": "Fortune of the Mundane",
-	"description": "No destiny, no curse — luck simply finds you more often.",
+	"description": "No destiny, no curse: luck simply finds you more often.",
 	"icon": "minecraft:textures/item/rabbit_foot.png",
 	"trigger": {
 		"type": "passive",

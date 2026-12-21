@@ -2,5 +2,9 @@
 	"activity": "lifepath:treatment",
 	"skill": "lifepath:treatment",
 	"player_caused_only": true,
-	"base_xp": 0.3
+	"base_xp": 0.3,
+	"per_tag": {
+		"lifepath:cured": 6.0,
+		"lifepath:healed": 0.6
+	}
 }

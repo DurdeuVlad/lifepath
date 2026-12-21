@@ -2,7 +2,7 @@
 	"display_name": "Diagnosis",
 	"icon": "minecraft:textures/item/book.png",
 	"description": "Reading symptoms and identifying ailments.",
-	"improve_hint": "Examine patients and assess their conditions.",
+	"improve_hint": "Examine creatures through a spyglass, or use a medical mod's tools.",
 	"category": "knowledge",
 	"max_level": 100,
 	"milestones": [

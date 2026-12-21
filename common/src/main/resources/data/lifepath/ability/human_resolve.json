@@ -1,6 +1,6 @@
 {
 	"display_name": "Resolve",
-	"description": "Death's door is where humans shine — drop low and instinct surges you. (120s cooldown)",
+	"description": "Death's door is where humans shine: drop low and instinct surges you. (120s cooldown)",
 	"icon": "minecraft:textures/item/totem_of_undying.png",
 	"trigger": {
 		"type": "passive",

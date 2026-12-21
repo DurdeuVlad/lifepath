@@ -1,6 +1,6 @@
 {
 	"display_name": "Devour Iron",
-	"description": "Grind an iron nugget or ingot down into your frame — the only meal your body accepts. (10s cooldown)",
+	"description": "Grind an iron nugget or ingot down into your frame, the only meal your body accepts. (10s cooldown)",
 	"icon": "ability/automaton_devour_iron",
 	"trigger": {
 		"type": "active"

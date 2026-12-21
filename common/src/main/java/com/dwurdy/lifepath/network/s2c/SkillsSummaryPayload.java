@@ -20,8 +20,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * <p>Decay is conveyed as raw inputs ({@link Progress#protectedFloor()},
  * {@link Progress#graceEndsEpochMs()}) so the client can phrase it in plain
  * language ("Protected for 2 days") without exposing timers or red arrows.
+ *
+ * <p>All cards together weigh about 160 KB before compression, so only joins
+ * and other explicit syncs are {@code full}. Routine updates carry just the
+ * cards that changed; {@link #applyTo} merges them into what the client has.
  */
-public record SkillsSummaryPayload(List<SkillCard> skills)
+public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 		implements CustomPacketPayload {
 
 	/** One skill's display card. */
@@ -180,12 +184,52 @@ public record SkillsSummaryPayload(List<SkillCard> skills)
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, SkillsSummaryPayload> PACKET_CODEC =
 			StreamCodec.composite(
+					ByteBufCodecs.BOOL, SkillsSummaryPayload::full,
 					SkillCard.CODEC.apply(ByteBufCodecs.list()),
 					SkillsSummaryPayload::skills,
 					SkillsSummaryPayload::new);
 
+	/** A full list, the form {@code SkillSummary} builds. */
+	public SkillsSummaryPayload(List<SkillCard> skills) {
+		this(true, skills);
+	}
+
 	public static SkillsSummaryPayload empty() {
 		return new SkillsSummaryPayload(List.of());
+	}
+
+	/**
+	 * The smallest payload that turns {@code previous} into this one. Falls
+	 * back to the full list when the client has nothing yet or the set of
+	 * skills itself changed (datapack reload).
+	 */
+	public SkillsSummaryPayload since(List<SkillCard> previous) {
+		if (previous == null || previous.size() != skills.size()) {
+			return this;
+		}
+		List<SkillCard> changed = new java.util.ArrayList<>();
+		for (int i = 0; i < skills.size(); i++) {
+			SkillCard now = skills.get(i);
+			SkillCard before = previous.get(i);
+			if (!now.id().equals(before.id())) {
+				return this;
+			}
+			if (!now.equals(before)) {
+				changed.add(now);
+			}
+		}
+		return new SkillsSummaryPayload(false, changed);
+	}
+
+	/** Client side of {@link #since}: the complete list after this update. */
+	public List<SkillCard> applyTo(List<SkillCard> current) {
+		if (full) {
+			return skills;
+		}
+		java.util.Map<String, SkillCard> byId = new java.util.HashMap<>();
+		skills.forEach(card -> byId.put(card.id(), card));
+		return current.stream()
+				.map(card -> byId.getOrDefault(card.id(), card)).toList();
 	}
 
 	@Override

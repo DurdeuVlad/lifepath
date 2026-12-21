@@ -50,6 +50,13 @@ public final class NoopPlatformServices implements PlatformServices {
 	}
 
 	@Override
+	public boolean mayBreakBlock(ServerPlayer player,
+			net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+			net.minecraft.world.level.block.state.BlockState state) {
+		return true;
+	}
+
+	@Override
 	public Path configDir() {
 		return Path.of(System.getProperty("java.io.tmpdir"), "lifepath-test");
 	}

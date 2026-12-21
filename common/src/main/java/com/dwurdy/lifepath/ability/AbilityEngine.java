@@ -89,11 +89,13 @@ public final class AbilityEngine {
 						}
 						return;
 					}
-					if (ticks % interval != 0) {
-						return;
-					}
 					long now = System.currentTimeMillis();
 					for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+						// Each player sweeps on their own tick, so a full
+						// server spreads the cost instead of spiking once.
+						if (Math.floorMod(ticks + player.getUUID().hashCode(), interval) != 0) {
+							continue;
+						}
 						com.dwurdy.lifepath.perf.PerfCounters.time(
 								"ability.passive_sweep", () -> {
 									var data = CharacterManager.getCharacter(player);

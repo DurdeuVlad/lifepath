@@ -37,6 +37,74 @@ public final class BuiltinConditions {
 
 	private static boolean initialized;
 
+	/**
+	 * What surrounds the current player this tick: every block state within
+	 * {@link #SURVEY_RADIUS}, with its nearest squared distance. A veteran's
+	 * perks ask about fifty different "is there X within N blocks?" questions
+	 * per sweep; one look around answers all of them.
+	 */
+	private static final java.util.Map<BlockState, Double> SURVEY =
+			new java.util.IdentityHashMap<>();
+	/** Covers every shipped ability; larger datapack radii scan on their own. */
+	private static final int SURVEY_RADIUS = 8;
+	private static java.util.UUID surveyPlayer;
+	private static BlockPos surveyCenter;
+	private static long surveyTick;
+
+	private static boolean blockNearby(ServerPlayer player, String idOrTag, int radius) {
+		Predicate<BlockState> match = blockMatcher(idOrTag);
+		if (match == null) {
+			return false;
+		}
+		Level world = player.level();
+		BlockPos center = player.blockPosition();
+		if (radius > SURVEY_RADIUS) {
+			return scanForBlock(world, center, match, radius);
+		}
+		long tick = world.getGameTime();
+		if (tick != surveyTick || !player.getUUID().equals(surveyPlayer)
+				|| !center.equals(surveyCenter)) {
+			surveyTick = tick;
+			surveyPlayer = player.getUUID();
+			surveyCenter = center;
+			survey(world, center);
+		}
+		double limit = (radius + 0.5) * (radius + 0.5);
+		for (var seen : SURVEY.entrySet()) {
+			if (seen.getValue() < limit && match.test(seen.getKey())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void survey(Level world, BlockPos center) {
+		SURVEY.clear();
+		int r = SURVEY_RADIUS;
+		double limit = (r + 0.5) * (r + 0.5);
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -r, -r),
+				center.offset(r, r, r))) {
+			double distance = pos.distSqr(center);
+			// hasChunkAt guards against synchronous chunk loads on the server tick.
+			if (distance < limit && world.hasChunkAt(pos)) {
+				SURVEY.merge(world.getBlockState(pos), distance, Math::min);
+			}
+		}
+	}
+
+	private static boolean scanForBlock(Level world, BlockPos center,
+			Predicate<BlockState> match, int radius) {
+		// Cubic shells nearest-first, so a close match exits early.
+		for (BlockPos pos : BlockPos.withinManhattan(center, radius, radius, radius)) {
+			if (pos.closerThan(center, radius + 0.5)
+					&& world.hasChunkAt(pos)
+					&& match.test(world.getBlockState(pos))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Registers all M4-2 primitives. Idempotent; called by {@link AbilityVocabulary#init}. */
 	public static void init() {
 		if (initialized) {
@@ -74,24 +142,7 @@ public final class BuiltinConditions {
 			if (p == null || idOrTag == null) {
 				return false;
 			}
-			int radius = radius(params);
-			Predicate<BlockState> match = blockMatcher(idOrTag);
-			if (match == null) {
-				return false;
-			}
-			Level world = p.level();
-			BlockPos center = p.blockPosition();
-			// iterateOutwards = cubic shells nearest-first (early exit finds the
-			// closest match); isChunkLoaded guards against synchronous chunk
-			// loads on the server tick at scan fringes.
-			for (BlockPos pos : BlockPos.withinManhattan(center, radius, radius, radius)) {
-				if (pos.closerThan(center, radius + 0.5)
-						&& world.hasChunkAt(pos)
-						&& match.test(world.getBlockState(pos))) {
-					return true;
-				}
-			}
-			return false;
+			return blockNearby(p, idOrTag, radius(params));
 		}));
 		register("entity_nearby", (ctx, params) ->
 				com.dwurdy.lifepath.perf.PerfCounters.time(
@@ -456,9 +507,12 @@ public final class BuiltinConditions {
 	@Nullable
 	static Predicate<BlockState> blockMatcher(String idOrTag) {
 		if (idOrTag.startsWith("#")) {
-			ResourceLocation tag = ResourceLocation.tryParse(idOrTag.substring(1));
-			return tag == null ? null
-					: state -> state.is(TagKey.create(Registries.BLOCK, tag));
+			ResourceLocation id = ResourceLocation.tryParse(idOrTag.substring(1));
+			if (id == null) {
+				return null;
+			}
+			TagKey<net.minecraft.world.level.block.Block> tag = TagKey.create(Registries.BLOCK, id);
+			return state -> state.is(tag);
 		}
 		ResourceLocation id = ResourceLocation.tryParse(idOrTag);
 		var block = id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).orElse(null);

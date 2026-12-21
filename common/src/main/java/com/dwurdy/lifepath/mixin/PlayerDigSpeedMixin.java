@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * by {@link SkillGates#breakSpeedFactor} (0.35 when the held tool's skill
  * gate denies the player, 1.0 otherwise). Applied at RETURN so it runs on
  * both sides — the client predicts the same slowed progress the server
- * enforces, keeping the crack animation honest.
+ * enforces, keeping the crack animation honest. Fabric only: NeoForge
+ * bypasses this method and uses {@code BreakSpeedBridge} instead.
  */
 @Mixin(Player.class)
 public abstract class PlayerDigSpeedMixin {
