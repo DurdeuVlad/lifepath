@@ -73,3 +73,9 @@ Both are rebindable under Controls, Lifepath.
 - Source: [github.com/DurdeuVlad/lifepath](https://github.com/DurdeuVlad/lifepath)
 - Issues: [github.com/DurdeuVlad/lifepath/issues](https://github.com/DurdeuVlad/lifepath/issues)
 - License: LGPL-3.0
+
+***
+
+Found a bug, or have an idea for this mod? Tell us in the [Dwurdy Workshop Discord](https://discord.gg/JEEffxDDMW), where we maintain it. Developers, testers, 3D modellers and 2D artists are welcome, and any help is appreciated.
+
+We also maintain: [Create: Contour](https://www.curseforge.com/minecraft/mc-mods/create-contour), [Dawnmine](https://www.curseforge.com/minecraft/mc-mods/dawnmine), [Dungeon World](https://www.curseforge.com/minecraft/mc-mods/dungeon-world), [Dwurdy Sharks](https://www.curseforge.com/minecraft/mc-mods/dwurdy-sharks), [Gatehouse](https://www.curseforge.com/minecraft/mc-mods/gatehousemc), [HeapHammer](https://www.curseforge.com/minecraft/mc-mods/heaphammer), [ItemGraph](https://www.curseforge.com/minecraft/mc-mods/itemgraph), [Straja](https://www.curseforge.com/minecraft/mc-mods/straja).
