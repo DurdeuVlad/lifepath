@@ -15,10 +15,11 @@ fetch() { curl -fsSL --retry 4 --retry-all-errors -o "$1" "$2"; }
 if [ "$loader" = fabric ]; then
   maven=https://maven.fabricmc.net/net/fabricmc
   api=$(prop fabric_api_version)
+  loader_version=$(prop loader_version)
   fetch "$dir/installer.jar" "$maven/fabric-installer/1.0.1/fabric-installer-1.0.1.jar"
   fetch "$dir/mods/fabric-api.jar" "$maven/fabric-api/fabric-api/${api/+/%2B}/fabric-api-${api/+/%2B}.jar"
   (cd "$dir" && java -jar installer.jar server -mcversion "$mc" \
-    -loader "$(prop loader_version)" -downloadMinecraft)
+    -loader "$loader_version" -downloadMinecraft)
   launch=(java -Xmx2G -jar fabric-server-launch.jar nogui)
 else
   nf=$(prop neoforge_version)
