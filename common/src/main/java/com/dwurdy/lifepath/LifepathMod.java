@@ -14,6 +14,7 @@ import com.dwurdy.lifepath.registry.RegistryBootstrap;
 import com.dwurdy.lifepath.reload.ReloadManager;
 import com.dwurdy.lifepath.skill.DiminishingReturns;
 import com.dwurdy.lifepath.skill.SkillDecayService;
+import com.dwurdy.lifepath.skill.SkillGates;
 import com.dwurdy.lifepath.skill.SkillXpService;
 import com.dwurdy.lifepath.skill.XpSourceRouter;
 
@@ -48,6 +49,15 @@ public final class LifepathMod {
 		LOGGER.info("Lifepath initializing (version {}, data version {})", modVersion(), DATA_VERSION);
 
 		LifepathConfig.define(LifepathConfig.GENERAL, ConfigSpec.builder()
+				.define(LifepathConfig.PROFILE, LifepathConfig.STANDARD, LifepathConfig::isProfile,
+						"Rule set: \"standard\" or \"hardcore\". standard only ever rewards"
+								+ " skill and fits any modpack. hardcore adds penalties for low"
+								+ " skill: level gates on gear, ores and crafting, failed crafts,"
+								+ " smaller yields, inventory weight and slower XP. Changing this"
+								+ " rewrites every setting that differs between the two; edit"
+								+ " single settings afterwards to mix them.")
+				.define("profile_applied", LifepathConfig.STANDARD,
+						"Written by the mod, do not edit: the profile the files match now.")
 				.define("debug_logging", false,
 						"Enable verbose dev logging. The LIFEPATH_DEBUG env var also forces this on.")
 				.build());
@@ -73,7 +83,7 @@ public final class LifepathMod {
 						"First level of the Master band.")
 				.define("band_legendary", 95, value -> value > 0 && value <= 100,
 						"First level of the Legendary band.")
-				.define("global_xp_multiplier", 1.0,
+				.defineProfiled("global_xp_multiplier", 5.0, 1.0,
 						value -> value instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1000,
 						"Global XP multiplier applied by the lifepath:global_multiplier modifier."
 								+ " 0 disables all XP gain; sane values are 0.1–10.")
@@ -116,12 +126,38 @@ public final class LifepathMod {
 				.define("outcome_scaling_enabled", true,
 						"Master switch for M22 outcome scaling (outcome_rule datapack"
 								+ " domain). When false all outputs are vanilla.")
+				.defineProfiled("outcome_penalties", false, true, v -> true,
+						"When false, low skill never makes a result worse than vanilla:"
+								+ " no failed crafts, no reduced yields, no extra anvil cost"
+								+ " and no crude or poor quality. High-skill bonuses still apply.")
+				.defineProfiled("quality_stamps", "gear", "all",
+						v -> java.util.List.of("off", "gear", "all").contains(v),
+						"Which items carry a quality and crafter line: off, gear (only"
+								+ " items that don't stack) or all. With all, the same ore or"
+								+ " food from two players no longer stacks together.")
+				.define("vein_mining_enabled", true,
+						"Mining 20+ breaks connected ores together (4 to 32 by level)."
+								+ " Sneaking always mines a single block.")
 				.define("outcome_max_failure_chance", 0.5, v -> v >= 0 && v <= 1,
 						"Hard cap on a rule's failure_chance regardless of datapack value.")
 				.define("outcome_min_count_mult", 0.25, v -> v >= 0 && v <= 100,
 						"Floor for output_count_mult applied to produced stacks.")
 				.define("outcome_max_count_mult", 2.0, v -> v >= 0 && v <= 100,
 						"Ceiling for output_count_mult applied to produced stacks.")
+				.build());
+		LifepathConfig.define(SkillGates.CONFIG, ConfigSpec.builder()
+				.defineProfiled("enabled", false, true, v -> true,
+						"Level gates: gear, ores and crafts that need a skill level first."
+								+ " The levels are datapack data (gate/*.json, and"
+								+ " material_gates in outcome_rule/*.json).")
+				.define("break", true, "Gate block breaking (slower mining, never a full stop).")
+				.define("use", true, "Gate using and right-click-equipping items.")
+				.define("attack", true, "Gate weapon damage.")
+				.define("equip", true, "Gate armour slots.")
+				.define("interact", true, "Gate interacting with some animals.")
+				.define("craft", true, "Gate crafting and forging tiered gear.")
+				.define("level_multiplier", 1.0, v -> v >= 0 && v <= 2,
+						"Scales every required level. 0.5 halves them.")
 				.build());
 		LifepathConfig.define(SkillDecayService.DECAY_CONFIG, ConfigSpec.builder()
 				.define("enabled", true,
@@ -223,7 +259,7 @@ public final class LifepathMod {
 				.build());
 		LifepathConfig.define(com.dwurdy.lifepath.encumbrance.EncumbranceService.CONFIG,
 				ConfigSpec.builder()
-				.define("enabled", true,
+				.defineProfiled("enabled", false, true, v -> true,
 						"Encumbrance: inventory weight drives the lifepath:load resource bands (M9-3).")
 				.define("capacity", 400.0, v -> v > 0 && v <= 1.0e6,
 						"Base carry capacity before species/spec multipliers. "
@@ -288,7 +324,11 @@ public final class LifepathMod {
 		LifepathNetworking.registerS2C(
 				com.dwurdy.lifepath.network.s2c.ResourceUpdatePayload.ID,
 				com.dwurdy.lifepath.network.s2c.ResourceUpdatePayload.PACKET_CODEC);
+		LifepathNetworking.registerS2C(
+				com.dwurdy.lifepath.network.s2c.GateSyncPayload.ID,
+				com.dwurdy.lifepath.network.s2c.GateSyncPayload.PACKET_CODEC);
 		CharacterManager.init();
+		SkillGates.init();
 		SkillXpService.init();
 		SkillDecayService.init();
 		com.dwurdy.lifepath.skill.SkillMilestoneService.init();

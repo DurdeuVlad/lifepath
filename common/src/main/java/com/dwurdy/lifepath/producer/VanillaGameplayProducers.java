@@ -88,6 +88,12 @@ public final class VanillaGameplayProducers {
 		}
 		initialized = true;
 		Platform.get().onBlockBreak(VanillaGameplayProducers::onBlockBroken);
+		Platform.get().onPlayerDisconnect(player -> placedAtBreak.remove(player.getUUID()));
+		Platform.get().onServerStopped(server -> {
+			PlacedBlockTracker.clear();
+			placedAtBreak.clear();
+		});
+		VanillaCareProducers.init();
 		// M8-1: kill events feed the lifepath:combat activity (athletics etc.).
 		// The fired entity is the killer — same player-only boundary as
 		// block-break (a wolf/golem kill is not the player's exertion).
@@ -192,7 +198,8 @@ public final class VanillaGameplayProducers {
 	private static void onBlockBroken(net.minecraft.world.level.Level world,
 			net.minecraft.world.entity.player.Player player, BlockPos pos,
 			BlockState state, net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
-		if (!(player instanceof ServerPlayer serverPlayer) || isAutomation(player)) {
+		if (!(player instanceof ServerPlayer serverPlayer) || isAutomation(player)
+				|| VeinMiner.isBreaking()) {
 			return;
 		}
 		boolean wasPlayerPlaced = PlacedBlockTracker.consume(world, pos);
@@ -363,6 +370,22 @@ public final class VanillaGameplayProducers {
 				itemTags, output);
 	}
 
+	/** Tiered tools, weapons and armour — the tags xp_source/smithing pays by tier. */
+	private static final Set<ResourceLocation> SMITHING_TIERS = Set.of(
+			LifepathMod.id("smithing_tier_stone"), LifepathMod.id("smithing_tier_copper"),
+			LifepathMod.id("smithing_tier_iron"), LifepathMod.id("smithing_tier_gold"),
+			LifepathMod.id("smithing_tier_steel"), LifepathMod.id("smithing_tier_diamond"),
+			LifepathMod.id("smithing_tier_netherite"));
+
+	/**
+	 * With Overgeared the anvil is where gear is made and paid for; the grid
+	 * only assembles. Without it the crafting table IS the forge, and nothing
+	 * else a new player can reach trains Smithing.
+	 */
+	private static boolean forgeModPresent() {
+		return Platform.get().isModLoaded("overgeared");
+	}
+
 	/**
 	 * Crafting-table output, called by {@code mixin.CraftingResultSlotMixin}
 	 * when the player takes the result stack. The output item id + its tags are
@@ -381,6 +404,12 @@ public final class VanillaGameplayProducers {
 				serverPlayer, itemId, itemTags,
 				Map.of("count", Integer.toString(output.getCount())),
 				ActivityEvent.Cause.PLAYER));
+		if (itemTags.stream().anyMatch(SMITHING_TIERS::contains) && !forgeModPresent()) {
+			ActivityDispatcher.publish(com.dwurdy.lifepath.event.ActivityEvents.smithing(
+					serverPlayer, itemId, itemTags,
+					ResourceLocation.withDefaultNamespace("crafting_table"),
+					Map.of("count", Integer.toString(output.getCount()))));
+		}
 		// M22: outcome scaling mutates the taken stack (count/quality/failure).
 		com.dwurdy.lifepath.skill.OutcomeService.apply(serverPlayer,
 				com.dwurdy.lifepath.event.ActivityTypes.CRAFTING, itemId, itemTags, output);

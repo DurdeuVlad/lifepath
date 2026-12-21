@@ -48,7 +48,10 @@
 		"TamableAnimalMixin",
 		"BucketablePickupMixin",
 		"AxolotlBucketPickupMixin",
-		"BreedGoalAccessor"
+		"BreedGoalAccessor",
+		"PlayerCareMixin",
+		"PlayerListSaveMixin",
+		"ThrownPotionCareMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

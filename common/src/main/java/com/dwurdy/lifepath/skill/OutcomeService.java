@@ -84,16 +84,27 @@ public final class OutcomeService {
 		if (mods.equals(OutcomeRuleDefinition.BandModifiers.IDENTITY)) {
 			return Outcome.IDENTITY;
 		}
-		return new Outcome(
-				clamp(mods.outputCountMult(), "outcome_min_count_mult", 0.25,
-						"outcome_max_count_mult", 2.0),
-				Math.min(mods.failureChance(),
-						cfgDouble("outcome_max_failure_chance", 0.5)),
-				mods.failureCountMult(),
-				mods.qualityTier().orElse(null),
-				mods.signItems(),
-				mods.anvilCostMult(),
-				mods.junkUpgradeChance());
+		double count = clamp(mods.outputCountMult(), "outcome_min_count_mult", 0.25,
+				"outcome_max_count_mult", 2.0);
+		double failure = Math.min(mods.failureChance(),
+				cfgDouble("outcome_max_failure_chance", 0.5));
+		double anvil = mods.anvilCostMult();
+		String quality = mods.qualityTier().orElse(null);
+		if (!LifepathConfig.getOrDefault(SKILLS_CONFIG, "outcome_penalties", Boolean.TRUE)) {
+			// Rewards only: vanilla is the floor for every modifier.
+			count = Math.max(1.0, count);
+			failure = 0.0;
+			anvil = Math.min(1.0, anvil);
+			if ("crude".equals(quality) || "poor".equals(quality)) {
+				quality = null;
+			}
+			if (count == 1.0 && anvil == 1.0 && quality == null && !mods.signItems()
+					&& mods.junkUpgradeChance() == 0.0) {
+				return Outcome.IDENTITY;
+			}
+		}
+		return new Outcome(count, failure, mods.failureCountMult(), quality,
+				mods.signItems(), anvil, mods.junkUpgradeChance());
 	}
 
 	/**
@@ -223,6 +234,30 @@ public final class OutcomeService {
 
 	private static void stamp(String signerName, ItemStack stack,
 			@Nullable String quality, boolean sign) {
+		if (stampable(stack)) {
+			writeStamp(signerName, stack, quality, sign);
+		}
+		// Give the cosmetic tier real teeth via the dep's own quality
+		// component (Overgeared forging quality, KCookery food quality).
+		com.dwurdy.lifepath.compat.ExternalQualityBridge.apply(stack, quality);
+	}
+
+	/**
+	 * {@code quality_stamps}: a stamp is an item component, and stacks with
+	 * different components never merge. Stamping bulk materials splits every
+	 * chest into one pile per player and skill band, so by default only items
+	 * that cannot stack anyway are stamped.
+	 */
+	private static boolean stampable(ItemStack stack) {
+		return switch (LifepathConfig.getOrDefault(SKILLS_CONFIG, "quality_stamps", "all")) {
+			case "off" -> false;
+			case "gear" -> stack.getMaxStackSize() == 1;
+			default -> true;
+		};
+	}
+
+	private static void writeStamp(String signerName, ItemStack stack,
+			@Nullable String quality, boolean sign) {
 		if (quality != null) {
 			CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
 					.copyTag();
@@ -249,9 +284,6 @@ public final class OutcomeService {
 				return new ItemLore(lines);
 			});
 		}
-		// Give the cosmetic tier real teeth via the dep's own quality
-		// component (Overgeared forging quality, KCookery food quality).
-		com.dwurdy.lifepath.compat.ExternalQualityBridge.apply(stack, quality);
 	}
 
 	private static double clamp(double value, String minKey, double minDefault,

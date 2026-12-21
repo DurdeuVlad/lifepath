@@ -45,7 +45,8 @@ public abstract class OvergearedBlueprintWorkbenchMixin {
 			// blueprint_min_level licenses a bypass for that rule's own
 			// material gates — a rule without gates has nothing to license,
 			// so a stray value there must not block drafting.
-			if (min < 0 || rule.materialGates().isEmpty()) {
+			if (min < 0 || rule.materialGates().isEmpty()
+					|| !com.dwurdy.lifepath.skill.MaterialGates.enabled()) {
 				continue;
 			}
 			var progress = com.dwurdy.lifepath.skill.SkillService.progress(

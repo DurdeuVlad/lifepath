@@ -31,6 +31,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.packs.PackType;
@@ -176,6 +179,13 @@ public final class FabricPlatform implements PlatformServices {
 	@Override
 	public void onBlockBreak(BlockBreakListener listener) {
 		PlayerBlockBreakEvents.AFTER.register(listener::onBlockBreak);
+	}
+
+	@Override
+	public boolean mayBreakBlock(ServerPlayer player, ServerLevel level, BlockPos pos,
+			BlockState state) {
+		return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(
+				level, player, pos, state, level.getBlockEntity(pos));
 	}
 
 	@Override

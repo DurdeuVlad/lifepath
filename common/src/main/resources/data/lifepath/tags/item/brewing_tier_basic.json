@@ -1,7 +1,6 @@
 {
 	"replace": false,
 	"values": [
-		"minecraft:brewing_stand",
 		{
 			"id": "alchimiae:stone_mortar_and_pestle",
 			"required": false

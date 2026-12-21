@@ -39,6 +39,9 @@ public final class LifepathClient {
 				com.dwurdy.lifepath.network.s2c.HighlightEntitiesPayload.ID,
 				(payload, client) -> client.execute(() ->
 						ClientHighlights.add(payload.entityIds(), payload.durationTicks())));
+		clientPlatform.onS2C(com.dwurdy.lifepath.network.s2c.GateSyncPayload.ID,
+				(payload, client) -> client.execute(() ->
+						com.dwurdy.lifepath.skill.SkillGates.setClientGates(payload.gates())));
 		clientPlatform.onS2C(CharacterSyncPayload.ID, (payload, client) ->
 				client.execute(() -> ClientCharacterState.apply(payload)));
 		// M6-1: server-resolved identity strings for the character screen.
@@ -80,6 +83,7 @@ public final class LifepathClient {
 			ClientCharacterState.clear();
 			ClientAbilityState.clear();
 			ClientHighlights.clear();
+			com.dwurdy.lifepath.skill.SkillGates.setClientGates(java.util.List.of());
 			com.dwurdy.lifepath.client.selection.ClientSelectionState.clear();
 			com.dwurdy.lifepath.client.feedback.ClientFeedback.clear();
 			com.dwurdy.lifepath.client.morph.MorphDisguiseClient.clear();

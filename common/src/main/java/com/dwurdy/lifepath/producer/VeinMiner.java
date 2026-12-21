@@ -2,6 +2,7 @@ package com.dwurdy.lifepath.producer;
 
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.CharacterManager;
+import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.skill.SkillXpService;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -55,6 +56,13 @@ public final class VeinMiner {
 			TagKey.create(Registries.BLOCK, LifepathMod.id("vein_mineable"));
 	private static final ResourceLocation MINING = LifepathMod.id("mining");
 	private static final int MAX_SCAN = 512;
+	/** True while a vein is being broken: the break checks below re-enter us. */
+	private static boolean breaking;
+
+	/** Whether the current break event is one of ours, not the player's own. */
+	static boolean isBreaking() {
+		return breaking;
+	}
 
 	static int capForLevel(int level) {
 		if (level >= 80) return 32;
@@ -66,6 +74,11 @@ public final class VeinMiner {
 
 	public static void onBlockBroken(ServerPlayer player, ServerLevel level,
 			BlockPos origin, BlockState originState, boolean originWasPlayerPlaced) {
+		if (breaking || player.isSecondaryUseActive()
+				|| !LifepathConfig.getOrDefault(LifepathMod.id("skills"),
+						"vein_mining_enabled", Boolean.TRUE)) {
+			return;
+		}
 		if (originWasPlayerPlaced || !originState.is(VEIN_MINEABLE)
 				|| !player.hasCorrectToolForDrops(originState)) {
 			return;
@@ -83,9 +96,22 @@ public final class VeinMiner {
 		Block veinBlock = originState.getBlock();
 		ItemStack tool = player.getMainHandItem();
 		List<BlockPos> vein = collectVein(level, origin, veinBlock, cap);
+		breaking = true;
+		try {
+			breakVein(player, level, veinBlock, tool, vein);
+		} finally {
+			breaking = false;
+		}
+	}
+
+	private static void breakVein(ServerPlayer player, ServerLevel level,
+			Block veinBlock, ItemStack tool, List<BlockPos> vein) {
 		for (BlockPos pos : vein) {
 			BlockState veinState = level.getBlockState(pos);
-			if (!veinState.is(veinBlock) || PlacedBlockTracker.contains(level, pos)) {
+			if (!veinState.is(veinBlock) || PlacedBlockTracker.contains(level, pos)
+					|| !level.mayInteract(player, pos)
+					|| !com.dwurdy.lifepath.platform.Platform.get()
+							.mayBreakBlock(player, level, pos, veinState)) {
 				continue;
 			}
 			BlockEntity be = level.getBlockEntity(pos);

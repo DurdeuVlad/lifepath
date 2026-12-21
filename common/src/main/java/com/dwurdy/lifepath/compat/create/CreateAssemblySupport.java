@@ -82,7 +82,7 @@ public final class CreateAssemblySupport {
 				+ "|" + action;
 		long now = level.getGameTime();
 		Long last = RECENT.get(key);
-		if (last != null && now - last < DEBOUNCE_TICKS) {
+		if (last != null && Math.abs(now - last) < DEBOUNCE_TICKS) {
 			return;
 		}
 		if (RECENT.size() > 256) {

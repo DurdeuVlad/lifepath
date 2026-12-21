@@ -19,7 +19,7 @@ class PlacedBlockTrackerTest {
 
 	@BeforeEach
 	void setUp() {
-		PlacedBlockTracker.resetForTests();
+		PlacedBlockTracker.clear();
 	}
 
 	@Test
