@@ -30,7 +30,6 @@
 		"PlayerAdvancementTrackerMixin",
 		"ServerPlayerMixin",
 		"PlayerGameModeGateMixin",
-		"PlayerDigSpeedMixin",
 		"PlayerInteractGateMixin",
 		"ArmorSlotGateMixin",
 		"DispenserEquipGateMixin",

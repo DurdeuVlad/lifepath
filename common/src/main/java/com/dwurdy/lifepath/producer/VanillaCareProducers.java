@@ -120,7 +120,7 @@ public final class VanillaCareProducers {
 
 	private static LivingEntity lookedAt(ServerPlayer player) {
 		Vec3 eye = player.getEyePosition();
-		Vec3 reach = player.getViewVector(1.0f).scale(SPYGLASS_RANGE);
+		Vec3 reach = player.getLookAngle().scale(SPYGLASS_RANGE);
 		EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, eye.add(reach),
 				player.getBoundingBox().expandTowards(reach).inflate(1.0),
 				e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator()

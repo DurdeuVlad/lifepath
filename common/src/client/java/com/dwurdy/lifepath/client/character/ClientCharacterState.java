@@ -48,7 +48,7 @@ public final class ClientCharacterState {
 	/** Applies the server's per-skill display cards (M6-2). */
 	public static void applySkills(com.dwurdy.lifepath.network.s2c
 			.SkillsSummaryPayload payload) {
-		skills = payload.skills();
+		skills = payload.applyTo(skills);
 	}
 
 	/** Latest per-skill display cards — empty until first sync. */

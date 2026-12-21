@@ -79,10 +79,20 @@ public final class CharacterManager {
 		private boolean joined;
 		/** The last snapshot {@link #sync} sent; null = always send. */
 		private net.minecraft.nbt.Tag lastSent;
+		private com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload lastIdentity;
+		private java.util.List<com.dwurdy.lifepath.network.s2c
+				.SkillsSummaryPayload.SkillCard> lastCards;
 
 		private CachedCharacter(ServerPlayer owner, PlayerCharacterData data) {
 			this.owner = owner;
 			this.data = data;
+		}
+
+		/** A new entity or login starts from nothing the client can rely on. */
+		private void forgetSent() {
+			lastSent = null;
+			lastIdentity = null;
+			lastCards = null;
 		}
 	}
 
@@ -112,7 +122,7 @@ public final class CharacterManager {
 			// leak on disconnect).
 			CACHE.computeIfPresent(newPlayer.getUUID(), (uuid, entry) -> {
 				entry.owner = newPlayer;
-				entry.lastSent = null;
+				entry.forgetSent();
 				return entry;
 			});
 			syncCharacter(newPlayer);
@@ -158,7 +168,7 @@ public final class CharacterManager {
 			}
 			entry.owner = player;
 			entry.joined = true;
-			entry.lastSent = null;
+			entry.forgetSent();
 			return entry;
 		});
 		// Offline half of `/lifepath character resetall`: a marker in world
@@ -300,13 +310,25 @@ public final class CharacterManager {
 							new CharacterSyncPayload(snapshot)));
 			// M6-1: display strings ride the same funnel so identity text is
 			// fresh after join/respawn/dimension change/mutation.
-			com.dwurdy.lifepath.perf.PerfCounters.time("sync.identity",
-					() -> LifepathNetworking.sendTo(player, IdentitySummary.build(data)));
-			// M6-2: per-skill display cards ride the same funnel.
-			com.dwurdy.lifepath.perf.PerfCounters.time("sync.skills",
-					() -> LifepathNetworking.sendTo(player,
-							com.dwurdy.lifepath.skill.SkillSummary.build(data,
-									System.currentTimeMillis())));
+			var identity = IdentitySummary.build(data);
+			if (force || entry == null || !identity.equals(entry.lastIdentity)) {
+				com.dwurdy.lifepath.perf.PerfCounters.time("sync.identity",
+						() -> LifepathNetworking.sendTo(player, identity));
+			}
+			// M6-2: per-skill display cards ride the same funnel. The whole
+			// set is large, so routine updates send only the changed cards.
+			var cards = com.dwurdy.lifepath.skill.SkillSummary.build(data,
+					System.currentTimeMillis());
+			var update = force || entry == null
+					? cards : cards.since(entry.lastCards);
+			if (update.full() || !update.skills().isEmpty()) {
+				com.dwurdy.lifepath.perf.PerfCounters.time("sync.skills",
+						() -> LifepathNetworking.sendTo(player, update));
+			}
+			if (entry != null) {
+				entry.lastIdentity = identity;
+				entry.lastCards = cards.skills();
+			}
 			// M6-4: identity/condition deltas become feedback events — the
 			// funnel covers every mutation path, so no caller needs to
 			// remember to notify.

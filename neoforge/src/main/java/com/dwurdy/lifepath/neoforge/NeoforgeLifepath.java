@@ -22,6 +22,7 @@ public final class NeoforgeLifepath {
 		var platform = new NeoforgePlatform(modBus);
 		Platform.init(platform);
 		LifepathMod.init();
+		BreakSpeedBridge.register();
 		if (net.neoforged.fml.ModList.get().isLoaded("rightclickharvest")) {
 			RightClickHarvestBridge.register();
 		}
