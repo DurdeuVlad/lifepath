@@ -4,12 +4,18 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to re-publish to CurseForge (e.g. v1.1.2). Empty = build main."
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: ${{ github.event_name == 'push' || inputs.tag == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -107,46 +113,98 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # CurseForge uploads run only when the project exists and its id is
-      # configured — without `vars.CURSEFORGE_PROJECT_ID` these steps skip and
-      # the GitHub release flow is unaffected. See docs/RELEASE_ENGINEERING.md.
+      # configured; without `vars.CURSEFORGE_PROJECT_ID` these steps skip and
+      # the GitHub release flow is unaffected. tools/ci/curseforge_upload.py
+      # talks to the CurseForge upload API directly (mc-publish v3.3 stopped
+      # resolving game versions on v1.1.1). Re-runs skip files already there.
+      # See docs/RELEASE_ENGINEERING.md.
       - name: Publish NeoForge jar to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
-        uses: Kir-Antipov/mc-publish@v3.3
-        with:
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN }}
-          files: neoforge/build/libs/lifepath-*-neoforge.jar
-          name: Lifepath ${{ steps.meta.outputs.version }} for NeoForge (MC 1.21.1)
-          version: ${{ steps.meta.outputs.version }}
-          version-type: ${{ steps.meta.outputs.releasetype }}
-          changelog-file: CHANGELOG.md
-          loaders: neoforge
-          # CurseForge requires at least one version from the environment group
-          # (Client/Server), otherwise the upload fails with error 1021.
-          game-versions: |
-            1.21.1
-            Java 21
-            Client
-            Server
+        env:
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          V: ${{ steps.meta.outputs.version }}
+        run: >-
+          python3 tools/ci/curseforge_upload.py
+          --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
+          --jar "neoforge/build/libs/lifepath-$V-neoforge.jar"
+          --name "Lifepath $V for NeoForge (MC 1.21.1)"
+          --version "$V"
+          --release-type "${{ steps.meta.outputs.releasetype }}"
+          --game-versions "1.21.1,NeoForge,Client,Server,Java 21"
 
       - name: Publish Fabric jar to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
-        uses: Kir-Antipov/mc-publish@v3.3
-        with:
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN }}
-          files: fabric/build/libs/lifepath-*-fabric.jar
-          name: Lifepath ${{ steps.meta.outputs.version }} for Fabric (MC 1.21.1)
-          version: ${{ steps.meta.outputs.version }}
-          version-type: ${{ steps.meta.outputs.releasetype }}
-          changelog-file: CHANGELOG.md
-          loaders: fabric
-          # CurseForge requires at least one version from the environment group
-          # (Client/Server), otherwise the upload fails with error 1021.
-          game-versions: |
-            1.21.1
-            Java 21
-            Client
-            Server
-          dependencies: |
-            fabric-api(required)
+        env:
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          V: ${{ steps.meta.outputs.version }}
+        run: >-
+          python3 tools/ci/curseforge_upload.py
+          --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
+          --jar "fabric/build/libs/lifepath-$V-fabric.jar"
+          --name "Lifepath $V for Fabric (MC 1.21.1)"
+          --version "$V"
+          --release-type "${{ steps.meta.outputs.releasetype }}"
+          --game-versions "1.21.1,Fabric,Client,Server,Java 21"
+          --required-dependency fabric-api
+
+  # Manual retry: Actions > Release > Run workflow, with `tag` set to an
+  # existing release tag (e.g. v1.1.2). Uploads that release's own jars
+  # (byte-identical to the GitHub release, drafts included) to CurseForge.
+  # Leave `tag` empty for the old behaviour (build main, no GitHub release).
+  republish:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.tag != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the release's jars
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          V="${TAG#v}"
+          echo "V=$V" >> "$GITHUB_ENV"
+          case "$V" in *alpha*) t=alpha ;; *beta*) t=beta ;; *) t=release ;; esac
+          echo "RT=$t" >> "$GITHUB_ENV"
+          rel=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
+          if [ -z "$rel" ]; then echo "::error::no GitHub release for $TAG"; exit 1; fi
+          mkdir -p dl
+          for name in "lifepath-$V-neoforge.jar" "lifepath-$V-fabric.jar" checksums.txt; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$rel/assets?per_page=100" \
+              --jq ".[] | select(.name == \"$name\") | .id")
+            if [ -z "$id" ]; then echo "::error::release $TAG has no asset $name"; exit 1; fi
+            gh api -H "Accept: application/octet-stream" \
+              "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "dl/$name"
+          done
+          cd dl && grep -E "lifepath-$V-(neoforge|fabric)\.jar" checksums.txt \
+            | sed -E 's#  .*/#  #' | sha256sum --check -
+          # The changelog section comes from the tag, not main.
+          git -C .. fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          git -C .. show "$TAG:CHANGELOG.md" > CHANGELOG.md
+
+      - name: Publish NeoForge jar to CurseForge
+        env:
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+        run: >-
+          python3 tools/ci/curseforge_upload.py
+          --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
+          --jar "dl/lifepath-$V-neoforge.jar"
+          --name "Lifepath $V for NeoForge (MC 1.21.1)"
+          --version "$V" --release-type "$RT"
+          --changelog-file dl/CHANGELOG.md
+          --game-versions "1.21.1,NeoForge,Client,Server,Java 21"
+
+      - name: Publish Fabric jar to CurseForge
+        env:
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+        run: >-
+          python3 tools/ci/curseforge_upload.py
+          --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
+          --jar "dl/lifepath-$V-fabric.jar"
+          --name "Lifepath $V for Fabric (MC 1.21.1)"
+          --version "$V" --release-type "$RT"
+          --changelog-file dl/CHANGELOG.md
+          --game-versions "1.21.1,Fabric,Client,Server,Java 21"
+          --required-dependency fabric-api

@@ -59,13 +59,27 @@ git tag v1.0.0-beta.1 <commit> && git push origin v1.0.0-beta.1
 
 ### CurseForge publishing
 
-`release.yml` also publishes both loader jars to CurseForge via
-`Kir-Antipov/mc-publish@v3.3` — **one upload step per jar** so each file
-gets its own loader tag (NeoForge / Fabric), `1.21.1` + `Java 21` game
-versions, `CHANGELOG.md` as the file changelog, and a release type derived
-from the version string (`*alpha*` → alpha, `*beta*` → beta, else
-release). The Fabric file declares `fabric-api` as a required dependency.
-Sources jars are never uploaded.
+`release.yml` also publishes both loader jars to CurseForge with
+`tools/ci/curseforge_upload.py`, which calls the CurseForge upload API
+directly (standard-library Python, same approach as Straja's
+`tools/ci/publish.py`). **One upload per jar** so each file gets its own
+loader tag (NeoForge / Fabric) plus `1.21.1`, `Client`, `Server` and
+`Java 21`; this version's `CHANGELOG.md` section as the file changelog; and
+a release type derived from the version string (`*alpha*` → alpha,
+`*beta*` → beta, else release). The Fabric file declares `fabric-api` as a
+required dependency. Sources jars are never uploaded. A file already on
+CurseForge with the same name and hash is skipped, so re-runs are safe.
+
+`Kir-Antipov/mc-publish@v3.3` did this until v1.1.0; on v1.1.1 and v1.1.2
+it failed with "At least one game version should be specified", so it was
+replaced (2026-12-21). `build.yml` runs the script with `--dry-run` on every
+push and PR, so a broken game-version name or token shows up before a tag.
+
+**Retrying a failed CurseForge publish:** Actions → Release → Run workflow,
+`tag` = the release tag (e.g. `v1.1.2`). The `republish` job downloads that
+GitHub release's own jars (drafts included), checks them against
+`checksums.txt`, and uploads them, so CurseForge gets the exact GitHub bytes.
+Then publish the draft release by hand.
 
 The steps are gated on `vars.CURSEFORGE_PROJECT_ID` — with the variable
 unset they skip cleanly and the GitHub draft release still runs. One-time
@@ -81,9 +95,8 @@ setup:
    repo Settings → Variables → `CURSEFORGE_PROJECT_ID`.
 3. CurseForge authors dashboard → account → API tokens → create token →
    repo Settings → Secrets → `CURSEFORGE_API_TOKEN`.
-4. Next `v*` tag (or `workflow_dispatch` re-run of the release workflow)
-   uploads both jars automatically. The dispatch trigger exists precisely
-   for the retroactive first publish after secrets land.
+4. Next `v*` tag uploads both jars automatically. For a tag whose upload
+   failed, run the workflow by hand with its `tag` input (see above).
 
 Manual upload of future versions is no longer needed — only the initial
 project creation stays human.

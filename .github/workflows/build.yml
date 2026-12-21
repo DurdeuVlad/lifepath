@@ -56,6 +56,27 @@ jobs:
           done
           echo "all four loader artifacts present"
 
+      # Catches a broken CurseForge setup (game version names, token) before
+      # a release tag does. Resolves versions and checks for duplicates only;
+      # never uploads. Skipped where the token is unavailable (fork PRs).
+      - name: CurseForge upload dry run
+        env:
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: |
+          if [ -z "$CURSEFORGE_API_TOKEN" ] || [ -z "$PROJECT_ID" ]; then
+            echo "no CurseForge token or project id here; skipping"; exit 0
+          fi
+          V=$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          python3 tools/ci/curseforge_upload.py --dry-run --project-id "$PROJECT_ID" \
+            --jar "neoforge/build/libs/lifepath-$V-neoforge.jar" \
+            --name "Lifepath $V for NeoForge (MC 1.21.1)" --version "$V" --release-type release \
+            --game-versions "1.21.1,NeoForge,Client,Server,Java 21"
+          python3 tools/ci/curseforge_upload.py --dry-run --project-id "$PROJECT_ID" \
+            --jar "fabric/build/libs/lifepath-$V-fabric.jar" \
+            --name "Lifepath $V for Fabric (MC 1.21.1)" --version "$V" --release-type release \
+            --game-versions "1.21.1,Fabric,Client,Server,Java 21" --required-dependency fabric-api
+
       - name: Upload mod jars
         uses: actions/upload-artifact@v4
         with:
