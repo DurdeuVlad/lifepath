@@ -8,6 +8,13 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.1.2] - 2026-12-21
+
+New icons. No gameplay changes.
+
+- All 87 ability icons are redrawn as shaded pixel art. Each ability has its own shape in its species' colours, with a corner mark for what it does: up arrow for a buff, down arrow for a drawback, plus for healing, x for immunity. Seven abilities that showed another ability's icon (Devour Iron, Compact Frame, Frostbite, Wingbeat, Rebirth Frailty, True Wings, Sun Scorned) now show their own.
+- The 15 species icons are portraits (Goliath and Enderian were plain squares), and the 8 Wild Shape forms show animal faces instead of tinted spawn eggs (#231).
+
 ## [1.1.1] - 2026-11-29
 
 Hotfix.
