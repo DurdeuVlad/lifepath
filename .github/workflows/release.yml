@@ -78,8 +78,9 @@ jobs:
         id: meta
         run: |
           v="$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
+          # CurseForge search hides projects whose files are all Alpha, so alpha versions upload as Beta.
           case "$v" in
-            *alpha*) t=alpha ;;
+            *alpha*) t=beta ;;
             *beta*)  t=beta ;;
             *)       t=release ;;
           esac
@@ -165,7 +166,7 @@ jobs:
           set -euo pipefail
           V="${TAG#v}"
           echo "V=$V" >> "$GITHUB_ENV"
-          case "$V" in *alpha*) t=alpha ;; *beta*) t=beta ;; *) t=release ;; esac
+          case "$V" in *alpha*) t=beta ;; *beta*) t=beta ;; *) t=release ;; esac
           echo "RT=$t" >> "$GITHUB_ENV"
           rel=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
