@@ -66,6 +66,7 @@ Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineer
 - **Everything is a datapack:** species, specializations, skills, abilities, gates, XP sources, conditions, diets, morph forms and unlocks are JSON under `data/lifepath/`. Add a species without writing Java.
 - **Server-authoritative:** progress lives in the world, survives death and is safe on dedicated servers.
 - **Tested in a pack:** run on a NeoForge server beside 27 mods, including Create, Create Aeronautics, Vampirism, Better Combat, Lithium and ModernFix, with memory-leak runs that show no growth from Lifepath.
+- Modpacks: free to include in any modpack, public or private. No need to ask.
 - **Shipping level gates in your pack?** Include `config/lifepath/general.toml` with `profile = "hardcore"`. New installs start in standard.
 - **Config that can't crash you:** `config/lifepath/*.toml`, live reload with `/lifepath reload`, and a broken file falls back to defaults instead of crashing.
 - **Admin commands** for species, specialization, skills, conditions, attunements, unlocks, morphs and cooldowns.
