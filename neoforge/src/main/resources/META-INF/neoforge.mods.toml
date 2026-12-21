@@ -10,6 +10,7 @@ issueTrackerURL="https://github.com/DurdeuVlad/lifepath/issues"
 	authors="DurdeuVlad"
 	description='''Independent character progression framework: species, specializations, skills, aptitudes, decay, abilities.'''
 	logoFile="assets/lifepath/icon.png"
+	logoBlur=false
 
 # Mixin configs live in this module (loader wiring); the mixin classes live
 # in common/.
