@@ -1,7 +1,7 @@
 {
 	"display_name": "Sun Scorned",
 	"description": "Daylight under open sky sets you alight — shelter, shade and storms spare you.",
-	"icon": "ability/vampirism_sun_sickness",
+	"icon": "ability/undead_sun_burn",
 	"trigger": {
 		"type": "passive",
 		"interval_ticks": 40
