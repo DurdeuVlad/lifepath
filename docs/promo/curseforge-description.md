@@ -15,13 +15,13 @@ Most skill mods add levels on top of a game you already play. Lifepath changes w
 
 ## Species that change how you play
 
-- **Dragonborn:** fire can't hurt you and feeds your molten core; cold hurts twice as much. Your breath is a weapon.
+- **Dragonborn:** fire can't hurt you and feeds your molten core; cold hurts twice as much. Your breath is a cone of flame.
 - **Phoenix:** take to the air, set it on fire, and rise again after death, weakened for two minutes while the flame returns.
-- **Iceborn:** a body temperature meter. Frost keeps you sharp and heals you; heat and lava drag you down. Flash Freeze locks the mobs around you.
+- **Iceborn:** a body temperature meter. Frost keeps you sharp and heals you; heat and lava drag you down. Flash Freeze locks the mobs around you and turns water to ice under your feet.
 - **Anima:** shift into a wolf, fox, cat, rabbit, goat, panda, polar bear or sheep. Animals never hunt you.
 - **Goliath:** a bigger frame, harder hits and a war cry. Arrows find you more easily.
 - **Undead and Automaton:** different diets. Undead eat only necrotic flesh and walk among undead mobs unharmed; Automatons eat iron and don't drown, but water stiffens their joints.
-- **Hellborn, Sylvian, Dwarf, Enderian, Amphibian:** piglins treat Hellborn as kin, forests strengthen Sylvians, darkness speeds a Dwarf's hands, Enderians blink, Amphibians breathe underwater.
+- **Hellborn, Sylvian, Dwarf, Enderian, Amphibian:** piglins treat Hellborn as kin, forests strengthen Sylvians, darkness speeds a Dwarf's hands, Enderians blink where they look, Amphibians breathe underwater.
 
 On top of a species, players can catch **conditions** and earn **attunements**:
 
@@ -36,7 +36,7 @@ On top of a species, players can catch **conditions** and earn **attunements**:
 | **Idea** | Skill only ever rewards you | Low skill also costs you |
 | **Level gates on gear, ores and crafting** | Off | On |
 | **Failed crafts, smaller yields, inventory weight** | Off | On |
-| **Skill XP** | 5x | 1x |
+| **Skill XP** | 5x, with an extra boost for the first 20 levels | 1x |
 
 One line in `config/lifepath/general.toml` switches between them, and every rule can also be set on its own.
 
@@ -75,9 +75,10 @@ Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineer
 ## Controls
 
 - **O** opens the character screen (species, trade, conditions, abilities and the skills screen).
-- **G** uses your selected active ability.
+- **G** uses your active ability.
+- **H** switches to your next active ability, for species that have more than one.
 
-Both are rebindable under Controls, Lifepath.
+All are rebindable under Controls, Lifepath.
 
 ## Requirements
 

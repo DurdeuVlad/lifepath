@@ -32,6 +32,12 @@
 			"operation": "add_multiplied_total",
 			"value": -0.1,
 			"duration_ticks": 100
+		},
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:soul",
+			"count": 5,
+			"dy": 0.7
 		}
 	]
 }

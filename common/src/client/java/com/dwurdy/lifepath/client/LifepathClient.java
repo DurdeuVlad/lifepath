@@ -20,6 +20,7 @@ public final class LifepathClient {
 	/** Bound keys — read by screens for visible-hint footers (M6-4). */
 	public static KeyMapping abilityKey;
 	public static KeyMapping characterKey;
+	public static KeyMapping nextAbilityKey;
 
 	/**
 	 * Client bootstrap. Called by the loader's client entrypoint after
@@ -116,6 +117,9 @@ public final class LifepathClient {
 		abilityKey = clientPlatform.registerKeyMapping(new KeyMapping(
 				"key.lifepath.ability", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G,
 				"key.categories.lifepath"));
+		nextAbilityKey = clientPlatform.registerKeyMapping(new KeyMapping(
+				"key.lifepath.next_ability", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H,
+				"key.categories.lifepath"));
 		// M6-1: character screen key (default O — vanilla claims C for
 		// saveToolbarActivator, and O is the Origin-style convention players
 		// already know) — opens the read-only identity hub; the screen
@@ -126,6 +130,11 @@ public final class LifepathClient {
 		clientPlatform.onEndClientTick(client -> {
 			while (abilityKey.consumeClick()) {
 				ClientAbilityState.requestActivation();
+			}
+			while (nextAbilityKey.consumeClick()) {
+				if (client.player != null) {
+					ClientAbilityState.selectNext(client.player);
+				}
 			}
 			while (characterKey.consumeClick()) {
 				if (client.screen == null) {

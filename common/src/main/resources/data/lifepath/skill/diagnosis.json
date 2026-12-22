@@ -1,6 +1,6 @@
 {
 	"display_name": "Diagnosis",
-	"icon": "minecraft:textures/item/book.png",
+	"icon": "minecraft:textures/item/spyglass.png",
 	"description": "Reading symptoms and identifying ailments.",
 	"improve_hint": "Examine creatures through a spyglass, or use a medical mod's tools.",
 	"category": "knowledge",

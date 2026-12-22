@@ -99,11 +99,20 @@ class PhoenixSpeciesTest {
 		// Decode-time vocabulary validation: every node must be known.
 		assertTrue(AbilityVocabulary.unknownNodeTypes(def).isEmpty());
 		var all = def.conditions().all();
-		assertEquals(2, all.size());
+		assertEquals(1, all.size());
 		// The flame gate is the M17-3 "costs something" requirement.
-		var gate = all.get(1).raw();
+		var any = def.conditions().any();
+		assertEquals(2, any.size());
+		var gate = any.get(0).raw();
 		assertEquals(FLAME, ResourceLocation.parse(gate.get("resource").getAsString()));
 		assertTrue(gate.get("value").getAsDouble() > 0);
+		// Already flying, the wings hold far below the take-off threshold:
+		// one shared threshold would switch flight on and off around it.
+		var airborne = any.get(1).raw().getAsJsonArray("conditions");
+		assertEquals("lifepath:is_flying",
+				airborne.get(0).getAsJsonObject().get("type").getAsString());
+		assertTrue(airborne.get(1).getAsJsonObject().get("value").getAsDouble()
+				< gate.get("value").getAsDouble() / 2);
 		// And the grant itself is the refreshed-marker kind.
 		assertEquals(LifepathMod.id("grant_flight"), def.actions().get(0).type());
 	}

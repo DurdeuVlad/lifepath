@@ -8,6 +8,7 @@
 		"lifepath:temperature"
 	],
 	"passive_abilities": [
+		"lifepath:iceborn_settle",
 		"lifepath:iceborn_cold_biome",
 		"lifepath:iceborn_ice_nearby",
 		"lifepath:iceborn_arid_heat",
@@ -23,7 +24,8 @@
 	"strengths": [
 		"Frost and ice keep you sharp and quick to mend",
 		"Your strikes freeze and slow enemies",
-		"Freeze a crowd solid at a word"
+		"Freeze a crowd solid at a word",
+		"Your flash freeze makes ice to walk on"
 	],
 	"weaknesses": [
 		"Heat, fire and lava drag you toward sluggish weakness"

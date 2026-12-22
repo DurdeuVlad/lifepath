@@ -1,7 +1,9 @@
 package com.dwurdy.lifepath.client.feedback;
 
+import com.dwurdy.lifepath.client.LifepathClient;
 import com.dwurdy.lifepath.client.character.ClientCharacterState;
 import com.dwurdy.lifepath.network.s2c.FeedbackPayload;
+import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -23,6 +25,10 @@ public final class ClientFeedback {
 	/** Cooldowns we have seen, for ready-transition detection. */
 	private static final Map<ResourceLocation, Long> SEEN_COOLDOWNS = new HashMap<>();
 
+	private static final int KEYS_HINT_DELAY_TICKS = 20;
+	/** Ticks until the keys hint shows; negative = none waiting. */
+	private static int keysHintTicks = -1;
+
 	private ClientFeedback() {
 	}
 
@@ -42,19 +48,32 @@ public final class ClientFeedback {
 		} else {
 			client.player.displayClientMessage(message, false);
 		}
-		// UX-P3: species assignment ends mandatory onboarding — name the two
-		// mod keys once, with the player's actual binds, else discovery of
-		// the Character screen relies on the controls menu alone.
-		if ("species_assigned".equals(payload.kind())
-				&& com.dwurdy.lifepath.client.LifepathClient.characterKey != null
-				&& com.dwurdy.lifepath.client.LifepathClient.abilityKey != null) {
-			client.player.displayClientMessage(Component.translatable(
-					"feedback.lifepath.keys_hint",
-					com.dwurdy.lifepath.client.LifepathClient.characterKey
-							.getTranslatedKeyMessage(),
-					com.dwurdy.lifepath.client.LifepathClient.abilityKey
-							.getTranslatedKeyMessage()), false);
+		if ("species_assigned".equals(payload.kind())) {
+			keysHintTicks = KEYS_HINT_DELAY_TICKS;
 		}
+	}
+
+	/**
+	 * UX-P3: species assignment ends mandatory onboarding, so name the mod's
+	 * keys once with the player's actual binds. Shown a moment later, when the
+	 * new species' abilities have synced: a species without an active ability
+	 * must not be told to press the ability key.
+	 */
+	private static void tickKeysHint(Minecraft client) {
+		if (keysHintTicks < 0 || client.player == null || --keysHintTicks >= 0) {
+			return;
+		}
+		if (LifepathClient.characterKey == null || LifepathClient.abilityKey == null) {
+			return;
+		}
+		Component character = LifepathClient.characterKey.getTranslatedKeyMessage();
+		boolean hasActive = ClientCharacterState.identity().abilities().values()
+				.stream().anyMatch(IdentitySummaryPayload.AbilityEntry::active);
+		client.player.displayClientMessage(hasActive
+				? Component.translatable("feedback.lifepath.keys_hint", character,
+						LifepathClient.abilityKey.getTranslatedKeyMessage())
+				: Component.translatable("feedback.lifepath.keys_hint_passive",
+						character), false);
 	}
 
 	/** Builds the localized message for a payload kind + args. */
@@ -94,6 +113,7 @@ public final class ClientFeedback {
 	 */
 	public static void tickReadyWatcher(Minecraft client,
 			KeyMapping abilityKey) {
+		tickKeysHint(client);
 		var snapshot = ClientCharacterState.snapshot();
 		long now = System.currentTimeMillis();
 		Map<ResourceLocation, Long> current = snapshot == null
@@ -110,14 +130,13 @@ public final class ClientFeedback {
 			}
 			if (e.getValue() <= now) {
 				it.remove();
-				if (client.player != null) {
-					var ability = ClientCharacterState.identity()
-							.abilities().get(e.getKey().toString());
-					Component name = ability != null
-							? ability.name()
-							: Component.literal(e.getKey().getPath());
+				var ability = ClientCharacterState.identity()
+						.abilities().get(e.getKey().toString());
+				// Only abilities the key can fire: "Frostbite ready, press G"
+				// would send the player to a passive.
+				if (client.player != null && ability != null && ability.active()) {
 					client.player.displayClientMessage(Component.translatable(
-							"feedback.lifepath.ability_ready", name,
+							"feedback.lifepath.ability_ready", ability.name(),
 							abilityKey.getTranslatedKeyMessage()), true);
 				}
 			}
@@ -134,5 +153,6 @@ public final class ClientFeedback {
 	/** Drops watcher state on disconnect/clear. */
 	public static void clear() {
 		SEEN_COOLDOWNS.clear();
+		keysHintTicks = -1;
 	}
 }

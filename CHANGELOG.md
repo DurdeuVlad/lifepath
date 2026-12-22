@@ -8,6 +8,68 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.3.0] - 2026-12-22
+
+Abilities you can see, aim and trust, and first levels within minutes.
+**Update the client and the server together.**
+
+### Fixed
+
+- **New Anima players never got to choose a specialization.** After picking an
+  animal form, the picker went back to the form page with every card marked
+  "Already chosen".
+- **An overheated Iceborn burned forever,** also after dying. Their temperature
+  now sinks back to a comfortable level by itself.
+- **Area attacks hurt your own pets** and ignored the PvP setting. Dragon
+  Breath, Immolate, Flare, Smite, Lightning Discharge, War Cry and Flash
+  Freeze now spare pets, teammates and players who are protected from PvP.
+  Kills with an ability count as yours, loot included.
+- Phoenix flight no longer cuts out every two seconds, and when the flame runs
+  out you glide down instead of falling.
+- Changing species clears the old species' meters, cooldowns and animal shape.
+  Old saves are cleaned up on the next join.
+- With Pehkui installed, Dwarves and Goliaths were resized twice.
+- The "ability ready" message no longer appears for passive abilities.
+
+### New
+
+- **The first levels come quickly.** Skill XP starts at 4 times the normal rate
+  at level 0 and fades to normal by level 20. Set `early_level_boost = 1.0` in
+  `skills.toml` to turn it off. The `hardcore` profile is unchanged.
+- **Abilities show what they do.** Dragon Breath is a cone of flame aimed where
+  you look, and the other active abilities got particles and sounds.
+- **Enderians blink where they look,** up to 14 blocks and stopping at walls.
+  With no room ahead they land on a random safe spot nearby.
+- **Flash Freeze turns the water around you to ice.**
+- **Press `H` to switch** to your next active ability.
+- Using an ability with nobody in range says so, and costs nothing.
+- New icons for Flash Freeze, Cool Blood, Void Step, the Flame meter, Athletics
+  and Smithing.
+
+### Easier to read
+
+- The character screen lists abilities first and shows only the highest tier of
+  each perk. `O` closes it, and Esc on the skills screen goes back to it.
+- The skills screen uses the full window height and has a scrollbar.
+- The species picker shows all details of the selected card.
+- Your own effects no longer fill the view with particles.
+- The welcome message mentions the ability key only if your species has an
+  active ability.
+
+### For datapack authors
+
+- Abilities: `cast_actions` and `needs_target`. Targets: `harmful` and
+  `cone_degrees`. Conditions: `all_of`. Actions: `radius` on `freeze_water`,
+  `forward` on `random_teleport`, `shape` on `spawn_particle`, `visible` on
+  `apply_effect`. See `docs/ABILITIES.md`.
+
+### Tested
+
+- Played in a real NeoForge client against a dedicated server.
+- NeoForge dedicated server beside 27 other mods, plus a HeapHammer leak run
+  and 40 player joins and leaves: nothing from Lifepath stays in memory.
+- Fabric and NeoForge servers start with the release jars on every build.
+
 ## [1.2.0] - 2026-12-22
 
 Safer saves, working perks, and a gentler default mode that fits any modpack.

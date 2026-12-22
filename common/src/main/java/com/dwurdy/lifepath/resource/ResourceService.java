@@ -256,7 +256,7 @@ public final class ResourceService {
 			var entry = BuiltInRegistries.MOB_EFFECT.getHolder(fx.effect()).orElse(null);
 			if (entry != null) {
 				player.addEffect(new MobEffectInstance(entry,
-						fx.durationTicks(), fx.amplifier()));
+						fx.durationTicks(), fx.amplifier(), true, false, true));
 			}
 		}
 	}

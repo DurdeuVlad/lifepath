@@ -115,7 +115,8 @@ public final class MorphCommands {
 		LifepathMod.LOGGER.info("admin action: {} set {} ({}) morph form to {}",
 				source.getTextName(), target.getName().getString(), target.getUUID(), formId);
 		source.sendSuccess(() -> Component.literal("set " + target.getName().getString()
-				+ " morph form to " + formId), true);
+				+ " morph form to " + formId
+				+ "; they take the shape when they use Wild Shape"), true);
 		return Command.SINGLE_SUCCESS;
 	}
 

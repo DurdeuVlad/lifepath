@@ -57,7 +57,7 @@ public final class SelectionService {
 
 	private static boolean initialized;
 	/** "What you get" lines per card — enough for strengths/weaknesses + signature. */
-	private static final int DETAIL_CAP = 6;
+	private static final int DETAIL_CAP = 24;
 
 	/** Wires join-push + C2S receivers. Idempotent; call after {@code CharacterManager.init()}. */
 	public static void init() {
@@ -254,13 +254,7 @@ public final class SelectionService {
 			});
 			return;
 		}
-		data.setSpeciesId(speciesId);
-		// A species swap retires the morph pick: the new species may not
-		// carry the toggle ability, and a stranded active shape could never
-		// demorph (the ability that flips it would be unowned).
-		MorphService.clearActiveMorph(player, data);
-		data.setMorph(null);
-		com.dwurdy.lifepath.species.SpeciesScaleService.apply(player);
+		com.dwurdy.lifepath.species.SpeciesService.change(player, data, speciesId);
 		// changed() syncs; the species_assigned feedback + description come
 		// from the sync diff — no bespoke chat needed here.
 		CharacterManager.changed(player);

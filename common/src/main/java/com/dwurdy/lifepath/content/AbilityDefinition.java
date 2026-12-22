@@ -34,7 +34,9 @@ public record AbilityDefinition(
 		Optional<Cooldown> cooldown,
 		List<ResourceInteraction> resourceInteractions,
 		Optional<ResourceLocation> icon,
-		Optional<String> description) {
+		Optional<String> description,
+		List<SpecNode> castActions,
+		boolean needsTarget) {
 
 	/** Back-compatible constructor for call sites predating {@code icon} (M12-1). */
 	public AbilityDefinition(ResourceLocation id, String displayName, boolean enabled,
@@ -43,7 +45,7 @@ public record AbilityDefinition(
 			Optional<Cooldown> cooldown, List<ResourceInteraction> resourceInteractions) {
 		this(id, displayName, enabled, trigger, conditions, target, actions,
 				cost, cooldown, resourceInteractions, Optional.empty(),
-				Optional.empty());
+				Optional.empty(), List.of(), true);
 	}
 
 	public static AbilityDefinition fromFile(ResourceLocation id, AbilityFile file) {
@@ -51,7 +53,7 @@ public record AbilityDefinition(
 				file.trigger(), file.conditions(), file.target(), file.actions(),
 				file.cost(), file.cooldown(), file.resourceInteractions(),
 				file.icon().map(raw -> IconRef.resolve("ability", id, raw)),
-				file.description());
+				file.description(), file.castActions(), file.needsTarget());
 	}
 
 	/** Trigger kinds — all four are load-bearing, see {@link Kind}. */
@@ -189,7 +191,9 @@ public record AbilityDefinition(
 			Optional<Cooldown> cooldown,
 			List<ResourceInteraction> resourceInteractions,
 			Optional<String> icon,
-			Optional<String> description) {
+			Optional<String> description,
+			List<SpecNode> castActions,
+			boolean needsTarget) {
 
 		public static final Codec<AbilityFile> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("display_name").forGetter(AbilityFile::displayName),
@@ -207,7 +211,11 @@ public record AbilityDefinition(
 						.forGetter(AbilityFile::resourceInteractions),
 				Codec.STRING.optionalFieldOf("icon").forGetter(AbilityFile::icon),
 				Codec.STRING.optionalFieldOf("description")
-						.forGetter(AbilityFile::description)
+						.forGetter(AbilityFile::description),
+				SpecNode.CODEC.listOf().optionalFieldOf("cast_actions", List.of())
+						.forGetter(AbilityFile::castActions),
+				Codec.BOOL.optionalFieldOf("needs_target", true)
+						.forGetter(AbilityFile::needsTarget)
 		).apply(i, AbilityFile::new));
 	}
 }

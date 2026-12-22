@@ -189,6 +189,15 @@ class SkillXpServiceTest {
 	}
 
 	@Test
+	void earlyLevelBoostFadesOutByLevelTwenty() {
+		assertEquals(4.0, SkillXpService.earlyLevelBoost(0, 4.0));
+		assertEquals(2.5, SkillXpService.earlyLevelBoost(10, 4.0));
+		assertEquals(1.0, SkillXpService.earlyLevelBoost(20, 4.0));
+		assertEquals(1.0, SkillXpService.earlyLevelBoost(80, 4.0));
+		assertEquals(1.0, SkillXpService.earlyLevelBoost(0, 1.0));
+	}
+
+	@Test
 	void xpOverflowSaturatesNotWipes() {
 		registerSkill(100);
 		registerCurve(5); // short curve: xp can far exceed every threshold while level stays 5

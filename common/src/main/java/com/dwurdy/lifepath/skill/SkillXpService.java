@@ -54,6 +54,8 @@ public final class SkillXpService {
 	private static final Map<ResourceLocation, XpModifier> MODIFIERS = new LinkedHashMap<>();
 	private static final ResourceLocation GLOBAL_MULTIPLIER = LifepathMod.id("global_multiplier");
 	private static final ResourceLocation SKILLS_CONFIG = LifepathMod.id("skills");
+	/** First level that gets no early boost; specializations start skills near it. */
+	private static final int EARLY_LEVELS = 20;
 	private static boolean initialized;
 
 	/** Registers the built-in config-multiplier modifier. Idempotent. */
@@ -65,6 +67,12 @@ public final class SkillXpService {
 		registerModifier(GLOBAL_MULTIPLIER, (ctx, amount) ->
 				amount * ((Number) LifepathConfig.getOrDefault(
 						SKILLS_CONFIG, "global_xp_multiplier", 1.0)).doubleValue());
+		// A beginner sees a level within minutes instead of hours; the boost
+		// fades to nothing, so the long climb keeps its pace.
+		registerModifier(LifepathMod.id("early_level_boost"), (ctx, amount) ->
+				amount * earlyLevelBoost(ctx.progress().level(),
+						((Number) LifepathConfig.getOrDefault(SKILLS_CONFIG,
+								"early_level_boost", 1.0)).doubleValue()));
 		// Per-skill multiplier: config key "<skill_path>_xp_multiplier" (unknown
 		// skills get 1.0 via getOrDefault). Runs after the global multiplier.
 		registerModifier(LifepathMod.id("per_skill_multiplier"), (ctx, amount) ->
@@ -85,6 +93,14 @@ public final class SkillXpService {
 		// Diminishing returns (M3-4): runs LAST so the spam discount applies to
 		// the fully-multiplied amount; records the action signature itself.
 		registerModifier(DiminishingReturns.MODIFIER_ID, DiminishingReturns::apply);
+	}
+
+	/** {@code boost} at level 0, falling evenly to 1 at {@link #EARLY_LEVELS}. */
+	static double earlyLevelBoost(int level, double boost) {
+		if (level >= EARLY_LEVELS) {
+			return 1.0;
+		}
+		return 1.0 + (boost - 1.0) * (EARLY_LEVELS - Math.max(0, level)) / EARLY_LEVELS;
 	}
 
 	/** Appends {@code modifier} to the pipeline; later registrations run later. */

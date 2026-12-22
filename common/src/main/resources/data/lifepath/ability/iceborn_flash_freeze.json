@@ -1,15 +1,35 @@
 {
 	"display_name": "Flash Freeze",
-	"description": "Vent the cold in your veins: everything close snaps frozen. (90s cooldown)",
-	"icon": "minecraft:textures/block/blue_ice.png",
+	"description": "Vent the cold in your veins: everything close freezes, and water turns to ice you can walk on. (90s cooldown)",
+	"icon": "ability/iceborn_flash_freeze",
 	"trigger": {
 		"type": "active"
 	},
 	"target": {
 		"type": "lifepath:entities_in_radius",
 		"radius": 4,
-		"living_only": true
+		"living_only": true,
+		"harmful": true
 	},
+	"cast_actions": [
+		{
+			"type": "lifepath:freeze_water",
+			"radius": 4
+		},
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:snowflake",
+			"shape": "ring",
+			"count": 48,
+			"speed": 0.25
+		},
+		{
+			"type": "lifepath:play_sound",
+			"sound": "minecraft:block.glass.break",
+			"volume": 1.0,
+			"pitch": 0.6
+		}
+	],
 	"actions": [
 		{
 			"type": "lifepath:freeze_ticks",
@@ -25,15 +45,10 @@
 			"type": "lifepath:spawn_particle",
 			"particle": "minecraft:snowflake",
 			"count": 30
-		},
-		{
-			"type": "lifepath:play_sound",
-			"sound": "minecraft:block.glass.break",
-			"volume": 1.0,
-			"pitch": 0.6
 		}
 	],
 	"cooldown": {
 		"seconds": 90
-	}
+	},
+	"needs_target": false
 }

@@ -168,7 +168,9 @@ public final class FeedbackService {
 			case ON_COOLDOWN -> "cooldown";
 			case CONDITIONS_FAILED -> "conditions";
 			case COST_UNMET -> "cost";
-			case NOT_OWNED, UNKNOWN_ABILITY -> "unavailable";
+			case NO_TARGETS -> "no_target";
+			case NOT_OWNED -> com.dwurdy.lifepath.network.c2s.ActivateAbilityPayload
+					.AUTO.equals(abilityId) ? "no_ability" : "unavailable";
 			default -> "unavailable";
 		};
 		long secs = com.dwurdy.lifepath.ability.CooldownService
@@ -179,7 +181,7 @@ public final class FeedbackService {
 		// show a plain label instead of leaking the wire id to the player.
 		Component name = com.dwurdy.lifepath.network.c2s
 				.ActivateAbilityPayload.AUTO.equals(abilityId)
-				? Component.literal("Ability")
+				? Component.translatable("feedback.lifepath.ability_label")
 				: IdentitySummary.displayNameComponent(abilityId);
 		send(player, "ability_denied", name, Component.literal(reason),
 				Component.literal(String.valueOf(secs)));

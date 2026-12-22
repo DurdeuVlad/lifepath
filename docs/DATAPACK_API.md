@@ -215,7 +215,8 @@ domains. `resources`/`passive_abilities`/`active_abilities` are id lists
 validated against `resource`/`ability`. `capacity_multiplier` scales
 encumbrance capacity (default `1.0`). `scale` (optional, `0.1`–`8.0`) sets
 the player's physical size through Pehkui's `pehkui:base` scale when that
-mod is installed — shipped defaults: dwarf `0.7`, goliath `1.4`. Applied on
+mod is installed. No shipped species sets it: dwarves and goliaths get their
+size from passive abilities, which work without Pehkui. Applied on
 species set, re-applied on join and respawn (the bridge also marks the
 value persistent so it survives death). Species without `scale` reset to
 `1.0`; without Pehkui the field is ignored entirely — no classes load, no

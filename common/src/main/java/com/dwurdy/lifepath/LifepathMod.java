@@ -87,6 +87,10 @@ public final class LifepathMod {
 						value -> value instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1000,
 						"Global XP multiplier applied by the lifepath:global_multiplier modifier."
 								+ " 0 disables all XP gain; sane values are 0.1–10.")
+				.defineProfiled("early_level_boost", 4.0, 1.0,
+						value -> value instanceof Number n && n.doubleValue() >= 1 && n.doubleValue() <= 100,
+						"XP multiplier at level 0. It fades out evenly until level 20, so the"
+								+ " first levels of every skill come quickly. 1 turns it off.")
 				.define("mining_xp_multiplier", 1.0, v -> v >= 0 && v <= 1000,
 						"Per-skill XP multiplier for lifepath:mining.")
 				.define("farming_xp_multiplier", 1.0, v -> v >= 0 && v <= 1000,

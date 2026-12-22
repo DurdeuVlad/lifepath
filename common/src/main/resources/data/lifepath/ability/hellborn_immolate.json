@@ -8,8 +8,22 @@
 	"target": {
 		"type": "lifepath:entities_in_radius",
 		"radius": 5,
-		"living_only": true
+		"living_only": true,
+		"harmful": true
 	},
+	"cast_actions": [
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:flame",
+			"shape": "ring",
+			"count": 48,
+			"speed": 0.3
+		},
+		{
+			"type": "lifepath:play_sound",
+			"sound": "minecraft:item.firecharge.use"
+		}
+	],
 	"actions": [
 		{
 			"type": "lifepath:ignite",

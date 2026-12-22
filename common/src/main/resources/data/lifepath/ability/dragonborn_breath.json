@@ -7,9 +7,32 @@
 	},
 	"target": {
 		"type": "lifepath:entities_in_radius",
-		"radius": 6,
-		"living_only": true
+		"radius": 7,
+		"living_only": true,
+		"harmful": true,
+		"cone_degrees": 70
 	},
+	"cast_actions": [
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:flame",
+			"shape": "cone",
+			"count": 70,
+			"speed": 0.45
+		},
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:smoke",
+			"shape": "cone",
+			"count": 15,
+			"speed": 0.3
+		},
+		{
+			"type": "lifepath:play_sound",
+			"sound": "minecraft:entity.ender_dragon.shoot",
+			"volume": 0.6
+		}
+	],
 	"actions": [
 		{
 			"type": "lifepath:ignite",

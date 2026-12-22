@@ -66,8 +66,9 @@ public final class LifepathHud {
 		String position = LifepathConfig.getString(LifepathConfig.CLIENT,
 				"hud_position");
 
-		int width = contentWidth(view, client);
-		int height = contentHeight(view);
+		// Drawn size: the anchor below must account for hud_scale.
+		int width = Math.round(contentWidth(view, client) * scale);
+		int height = Math.round(contentHeight(view) * scale);
 		int sw = context.guiWidth();
 		int sh = context.guiHeight();
 		int ax = switch (position) {

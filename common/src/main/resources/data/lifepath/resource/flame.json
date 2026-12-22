@@ -1,18 +1,24 @@
 {
 	"display_name": "Inner Flame",
-	"icon": "ability/phoenix_flare",
+	"icon": "resource/flame",
 	"min": 0,
 	"max": 100,
 	"default": 100,
 	"regen_per_second": 2.5,
 	"bands": [
 		{
-			"range": [0, 20],
+			"range": [
+				0,
+				20
+			],
 			"name": "Guttering",
 			"effects": []
 		},
 		{
-			"range": [20.001, 100],
+			"range": [
+				20.001,
+				100
+			],
 			"name": "Burning",
 			"effects": []
 		}

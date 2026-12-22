@@ -152,6 +152,11 @@ Pehkui 3.8.3**: `/scale get` read back `0.7` after `species set dwarf`,
 `1.4` for goliath, reset `1.0` for unscaled species, and `0.7` held through
 death→respawn.
 
+**Changed in 1.3.0**: the shipped `scale` values are gone. The dwarf and
+goliath frame passives already change size through the vanilla scale
+attribute, so with Pehkui installed the two multiplied. The field still works
+for datapacks.
+
 **Non-goals**: hitbox/gameplay-affecting scale beyond Pehkui's own
 mechanics; no scale for specs.
 

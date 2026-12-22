@@ -79,8 +79,8 @@ integrations with other mods are NeoForge only.
    contract: you can still train anything. That choice is one-time (admins
    can re-set via `/lifepath specialization set`).
 4. Go play. Skills level from play: watch them grow on the skills screen,
-   and press the ability key (default `G`) to fire an active ability;
-   click an ability row on the character screen to choose which.
+   and press the ability key (default `G`) to fire an active ability.
+   With two of them, `H` switches, or click one on the character screen.
 
 ## Compatibility
 
@@ -89,7 +89,7 @@ integrations with 37 mods (Create, Farmer's Delight, Overgeared, Kaleidoscope
 Cookery, Steam 'n' Rails and more), each active only when its mod is there.
 See [docs/COMPAT.md](docs/COMPAT.md).
 
-Version 1.2.0 was tested on a NeoForge dedicated server beside 27 mods,
+Version 1.3.0 was tested on a NeoForge dedicated server beside 27 mods,
 including Create, Create Aeronautics, Vampirism, Better Combat, Curios,
 Lithium and ModernFix. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the
 memory-leak and speed results.

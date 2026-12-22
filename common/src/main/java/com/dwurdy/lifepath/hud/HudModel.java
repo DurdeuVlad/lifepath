@@ -121,10 +121,10 @@ public final class HudModel {
 			String idStr = e.getKey().toString();
 			IdentitySummaryPayload.AbilityEntry ability =
 					identity.abilities().get(idStr);
-			Component label = ability != null ? ability.name()
-					: Component.literal(e.getKey().getPath());
-			rows.add(new CooldownRow(idStr, label, left,
-					ability != null ? ability.icon() : ""));
+			if (ability == null) {
+				continue; // not (or no longer) this character's ability
+			}
+			rows.add(new CooldownRow(idStr, ability.name(), left, ability.icon()));
 		}
 		rows.sort(Comparator.comparingDouble(CooldownRow::secondsLeft));
 		return rows.size() > MAX_COOLDOWN_ROWS

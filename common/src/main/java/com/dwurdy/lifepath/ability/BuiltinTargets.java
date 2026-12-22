@@ -10,6 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * AoE target resolvers (M4-3): {@code entities_in_radius} and
@@ -19,12 +22,33 @@ import net.minecraft.world.entity.LivingEntity;
  *
  * <p>Params: {@code radius} (required-ish, default 8 → clamped),
  * {@code entity} idOrTag filter + {@code living_only} (entity resolver),
+ * {@code harmful} (spares own pets, allies and PvP-protected players),
+ * {@code cone_degrees} (full opening angle along the look; needs sight),
  * {@code block} idOrTag filter (block resolver).
  */
 final class BuiltinTargets {
 	private BuiltinTargets() {}
 
 	private static boolean initialized;
+
+	/** Harmful abilities spare the caster's pets, allies and, with PvP off, players. */
+	private static boolean mayHarm(ServerPlayer self, Entity e) {
+		if (e instanceof Player other && !self.canHarmPlayer(other)) {
+			return false;
+		}
+		if (e instanceof OwnableEntity pet && self.getUUID().equals(pet.getOwnerUUID())) {
+			return false;
+		}
+		return !self.isAlliedTo(e);
+	}
+
+	/** In front of the player, inside the cone, and not behind a wall. */
+	private static boolean inCone(ServerPlayer self, Entity e, double minDot) {
+		var to = e.getBoundingBox().getCenter().subtract(self.getEyePosition());
+		// Point blank the angle is meaningless: a mob at your feet still counts.
+		return (to.lengthSqr() < 2.25 || self.getLookAngle().dot(to.normalize()) >= minDot)
+				&& self.hasLineOfSight(e);
+	}
 
 	static void init() {
 		if (initialized) {
@@ -44,11 +68,18 @@ final class BuiltinTargets {
 			boolean livingOnly = BuiltinConditions.bool(params, "living_only", true);
 			Predicate<Entity> type = entityMatcher(idOrTag);
 			double r2 = radius * radius;
+			boolean harmful = BuiltinConditions.bool(params, "harmful", false);
+			// Dot product against the look vector; no cone_degrees = all round.
+			double cone = BuiltinConditions.num(params, "cone_degrees", 360);
+			double minDot = cone >= 360 ? -2 : Math.cos(Math.toRadians(cone / 2));
 			List<TargetContext> out = new ArrayList<>();
 			for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(radius),
 					e -> !e.isSpectator()
-							&& (!livingOnly || e instanceof LivingEntity)
-							&& e.distanceToSqr(p) <= r2)) {
+							&& (!livingOnly || (e instanceof LivingEntity
+									&& !(e instanceof ArmorStand)))
+							&& e.distanceToSqr(p) <= r2
+							&& (!harmful || mayHarm(p, e))
+							&& (minDot <= -1 || inCone(p, e, minDot)))) {
 				if (type == null || type.test(e)) {
 					// Player targets carry their OWN model — resource/XP
 					// actions act per-target; non-players get null.
