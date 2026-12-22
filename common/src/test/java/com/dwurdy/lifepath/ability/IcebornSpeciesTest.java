@@ -116,7 +116,7 @@ class IcebornSpeciesTest {
 	@Test
 	void icebornAbilityFilesAllValidate() throws Exception {
 		List<AbilityDefinition> defs = loadIcebornAbilities();
-		assertEquals(9, defs.size(), "iceborn ships 8 passives + flash freeze (Beta 8 coolness pass)");
+		assertEquals(10, defs.size(), "iceborn ships 9 passives + flash freeze");
 		for (var def : defs) {
 			assertTrue(AbilityVocabulary.unknownNodeTypes(def).isEmpty(),
 					def.id() + " uses unknown spec nodes");
@@ -143,7 +143,7 @@ class IcebornSpeciesTest {
 				.result().orElseThrow(() -> new AssertionError("iceborn failed to parse"));
 		SpeciesDefinition def = SpeciesDefinition.fromFile(ICEBORN, parsed);
 		assertEquals(List.of(TEMPERATURE), def.resources());
-		assertEquals(8, def.passiveAbilities().size());
+		assertEquals(9, def.passiveAbilities().size());
 		assertTrue(def.passiveAbilities().contains(LifepathMod.id("iceborn_frostbite")),
 				"frostbite replaces frost walk as the combat passive");
 		assertEquals(List.of(LifepathMod.id("iceborn_flash_freeze")),
@@ -155,6 +155,28 @@ class IcebornSpeciesTest {
 		assertTrue(shipped.containsAll(def.passiveAbilities()),
 				"passive refs must resolve to shipped files");
 		assertTrue(shipped.containsAll(def.activeAbilities()));
+	}
+
+	@Test
+	void overheatedIcebornCoolsDownWithoutIce() throws Exception {
+		// Nothing resets on death, so a meter stuck at 100 would burn the
+		// player again after every respawn.
+		loadIcebornAbilities().stream()
+				.filter(d -> d.id().getPath().equals("iceborn_settle"))
+				.forEach(d -> LifepathContent.abilities().register(d.id(), d));
+		LifepathContent.species().register(ICEBORN, SpeciesDefinition.fromFile(ICEBORN,
+				SpeciesDefinition.SpeciesDefinitionFile.CODEC.parse(JsonOps.INSTANCE,
+						JsonParser.parseString(Files.readString(
+								SPECIES_DIR.resolve("iceborn.json"))))
+						.result().orElseThrow()));
+		data.setSpeciesId(ICEBORN);
+		data.setResource(TEMPERATURE, new PlayerCharacterData.ResourceState(100, 0, 100));
+		AbilityEngine.runPassiveSweep(data, null, 10_000L);
+		assertTrue(ResourceService.current(data, TEMPERATURE) < 100);
+		for (int i = 1; i < 200; i++) {
+			AbilityEngine.runPassiveSweep(data, null, 10_000L + i * 2_001L);
+		}
+		assertEquals(50, ResourceService.current(data, TEMPERATURE), 0.6);
 	}
 
 	@Test

@@ -8,7 +8,6 @@ import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
-import com.dwurdy.lifepath.morph.MorphService;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -98,13 +97,7 @@ public final class SpeciesCommands {
 			return 0;
 		}
 		PlayerCharacterData data = CharacterManager.getCharacter(target);
-		data.setSpeciesId(speciesId);
-		// Species swap retires the morph pick — a stranded active shape has
-		// no toggle ability left to demorph with. Same cleanup the GUI path
-		// (SelectionService.selectSpecies) performs.
-		MorphService.clearActiveMorph(target, data);
-		data.setMorph(null);
-		com.dwurdy.lifepath.species.SpeciesScaleService.apply(target);
+		com.dwurdy.lifepath.species.SpeciesService.change(target, data, speciesId);
 		CharacterManager.markDirty(target);
 		CharacterManager.saveCharacter(target);
 		CharacterManager.syncCharacter(target);

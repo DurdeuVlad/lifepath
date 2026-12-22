@@ -16,12 +16,28 @@
 					"op": "eq",
 					"stage": 0
 				}
-			},
+			}
+		],
+		"any": [
 			{
 				"type": "lifepath:resource_threshold",
 				"resource": "lifepath:flame",
 				"op": ">=",
 				"value": 20
+			},
+			{
+				"type": "lifepath:all_of",
+				"conditions": [
+					{
+						"type": "lifepath:is_flying"
+					},
+					{
+						"type": "lifepath:resource_threshold",
+						"resource": "lifepath:flame",
+						"op": ">=",
+						"value": 4
+					}
+				]
 			}
 		]
 	},

@@ -9,8 +9,22 @@
 		"type": "lifepath:entities_in_radius",
 		"entity": "#minecraft:undead",
 		"radius": 6,
-		"living_only": true
+		"living_only": true,
+		"harmful": true
 	},
+	"cast_actions": [
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:end_rod",
+			"shape": "ring",
+			"count": 32,
+			"speed": 0.3
+		},
+		{
+			"type": "lifepath:play_sound",
+			"sound": "minecraft:entity.lightning_bolt.thunder"
+		}
+	],
 	"actions": [
 		{
 			"type": "lifepath:damage",
@@ -21,10 +35,6 @@
 			"type": "lifepath:spawn_particle",
 			"particle": "minecraft:end_rod",
 			"count": 16
-		},
-		{
-			"type": "lifepath:play_sound",
-			"sound": "minecraft:entity.lightning_bolt.thunder"
 		}
 	],
 	"cooldown": {

@@ -14,6 +14,9 @@ The raw shots in `raw/` were taken in a dev client (`runClient`, NeoForge 1.21.1
 
 ## Bugs and rough edges seen while capturing
 
+All fixed in 1.2.0 and 1.3.0, except the greyed-out Config button in the Mods list:
+settings live in `config/lifepath/*.toml`.
+
 1. The mining gate did not fire at Mining 0 on diamond ore.
 2. The HUD cooldown row shows raw ids, and it stays after a species change.
 3. The selected active ability is not reset on a species change.

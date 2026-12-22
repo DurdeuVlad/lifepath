@@ -463,6 +463,19 @@ public final class BuiltinConditions {
 							.SereneSeasonsBridge.matches(
 									p.level(), p.blockPosition(), wanted);
 		});
+		// Groups nodes so an any[] entry can require several things at once.
+		register("all_of", (ctx, params) -> {
+			if (!(params.get("conditions") instanceof com.google.gson.JsonArray list)
+					|| list.isEmpty()) {
+				return false;
+			}
+			for (JsonElement el : list) {
+				if (!testNode(ctx, el)) {
+					return false;
+				}
+			}
+			return true;
+		});
 		// Origins-style negation: {"type":"lifepath:not","condition":{...node}}.
 		// Fail-closed — malformed or throwing inner counts as "inner true",
 		// so the not yields false and a defer can never wrongly suppress.
@@ -484,6 +497,18 @@ public final class BuiltinConditions {
 				return false;
 			}
 		});
+	}
+
+	/** One inline node; malformed or unknown nodes fail closed. */
+	private static boolean testNode(AbilityVocabulary.EvalContext ctx, JsonElement el) {
+		if (!(el instanceof JsonObject obj)) {
+			return false;
+		}
+		JsonElement type = obj.get("type");
+		ResourceLocation typeId = type != null && type.isJsonPrimitive()
+				? ResourceLocation.tryParse(type.getAsString()) : null;
+		var eval = typeId == null ? null : AbilityVocabulary.condition(typeId);
+		return eval != null && eval.test(ctx, obj);
 	}
 
 	private static void register(String name, AbilityVocabulary.ConditionEvaluator eval) {

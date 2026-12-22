@@ -74,7 +74,11 @@ final class BuiltinActions {
 			}
 			int duration = (int) num(params, "duration", 200);
 			int amplifier = (int) num(params, "amplifier", 0);
-			le.addEffect(new MobEffectInstance(entry, duration, amplifier));
+			// Swirls on yourself fill the first-person view, so effects on the
+			// caster keep only their icon. On others the swirl is the cue.
+			boolean visible = bool(params, "visible", le != ctx.self());
+			le.addEffect(new MobEffectInstance(entry, duration, amplifier,
+					!visible, visible, true));
 		});
 
 		register("remove_effect", (target, ctx, params) -> {
@@ -168,6 +172,11 @@ final class BuiltinActions {
 						case "drown" -> world.damageSources().drown();
 						default -> world.damageSources().generic();
 					};
+			if (ctx.self() != null && le != ctx.self()) {
+				// Name the caster: kills then drop XP and player-only loot,
+				// and the server's PvP rule applies to player victims.
+				ds = new DamageSource(ds.typeHolder(), ctx.self());
+			}
 			le.hurt(ds, amount);
 		});
 
@@ -224,6 +233,9 @@ final class BuiltinActions {
 			// Bounded so malformed data can't turn one cast into a chunk-load storm.
 			double range = Math.min(Math.max(num(params, "range", 8), 1), 64);
 			int attempts = Math.min(Math.max(1, (int) num(params, "attempts", 16)), 64);
+			if (bool(params, "forward", false) && stepForward(world, e, range)) {
+				return;
+			}
 			var rand = world.getRandom();
 			for (int i = 0; i < attempts; i++) {
 				double tx = e.getX() + (rand.nextDouble() - 0.5) * 2 * range;
@@ -234,13 +246,7 @@ final class BuiltinActions {
 				if (!isSafeSpot(world, pos)) {
 					continue;
 				}
-				double fy = pos.getY();
-				if (e instanceof ServerPlayer sp) {
-					sp.teleportTo(world, tx, fy, tz, sp.getYRot(), sp.getXRot());
-				} else {
-					e.teleportTo(world, tx, fy, tz,
-							java.util.Set.of(), e.getYRot(), e.getXRot());
-				}
+				teleport(world, e, tx, pos.getY(), tz);
 				return;
 			}
 		});
@@ -278,18 +284,21 @@ final class BuiltinActions {
 				return;
 			}
 			ServerLevel world = (ServerLevel) ctx.self().level();
-			if (!world.getBlockState(pos).is(Blocks.WATER)) {
+			boolean temporary = bool(params, "temporary", true);
+			int radius = Math.min((int) num(params, "radius", 0), 16);
+			if (radius <= 0) {
+				freezeWater(world, pos, temporary);
 				return;
 			}
-			boolean temporary = bool(params, "temporary", true);
-			if (temporary) {
-				// Same path as FrostWalker: frosted ice + a scheduled melt tick.
-				// (randomTick alone only melts under light — night ice would persist.)
-				world.setBlockAndUpdate(pos, Blocks.FROSTED_ICE.defaultBlockState());
-				world.scheduleTick(pos, Blocks.FROSTED_ICE,
-						60 + world.getRandom().nextInt(61));
-			} else {
-				world.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
+			// Surface mode: every open water top in the disc, at foot level
+			// or one below, so the caster can walk out on it.
+			for (BlockPos p : BlockPos.betweenClosed(pos.offset(-radius, -1, -radius),
+					pos.offset(radius, 0, radius))) {
+				int dx = p.getX() - pos.getX(), dz = p.getZ() - pos.getZ();
+				if (dx * dx + dz * dz <= radius * radius && world.hasChunkAt(p)
+						&& world.getBlockState(p.above()).isAir()) {
+					freezeWater(world, p.immutable(), temporary);
+				}
 			}
 		});
 
@@ -367,7 +376,7 @@ final class BuiltinActions {
 
 		register("play_sound", (target, ctx, params) -> {
 			ResourceLocation sound = id(params, "sound");
-			BlockPos pos = target.pos();
+			BlockPos pos = livePos(target);
 			if (sound == null || pos == null || ctx.self() == null) {
 				return;
 			}
@@ -414,7 +423,7 @@ final class BuiltinActions {
 
 		register("spawn_particle", (target, ctx, params) -> {
 			ResourceLocation particle = id(params, "particle");
-			BlockPos pos = target.pos();
+			BlockPos pos = livePos(target);
 			if (particle == null || pos == null || ctx.self() == null) {
 				return;
 			}
@@ -429,10 +438,110 @@ final class BuiltinActions {
 			double dx = num(params, "dx", 0.3), dy = num(params, "dy", 0.5),
 					dz = num(params, "dz", 0.3);
 			double speed = num(params, "speed", 0.02);
+			String shape = str(params, "shape");
+			if (shape != null && target.entity() != null) {
+				burst((ServerLevel) ctx.self().level(), target.entity(), effect,
+						shape, Math.min(Math.max(1, count), 200),
+						num(params, "speed", 0.3));
+				return;
+			}
 			((ServerLevel) ctx.self().level()).sendParticles(effect,
 					pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
 					Math.max(1, count), dx, dy, dz, speed);
 		});
+	}
+
+	/** Shortest forward step worth taking; anything nearer falls back to random. */
+	private static final double MIN_FORWARD_STEP = 3;
+
+	/**
+	 * Steps as far as {@code range} along the look, stopping before the first
+	 * wall. False when nothing in that direction is safe to stand on.
+	 */
+	private static boolean stepForward(ServerLevel world, Entity e, double range) {
+		var eye = e.getEyePosition();
+		var look = e.getLookAngle();
+		var hit = world.clip(new net.minecraft.world.level.ClipContext(eye,
+				eye.add(look.scale(range)),
+				net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.ANY, e));
+		for (double reach = eye.distanceTo(hit.getLocation()) - 0.5;
+				reach >= MIN_FORWARD_STEP; reach--) {
+			var at = eye.add(look.scale(reach));
+			// Aiming at the ground or a ledge: try level with it, then around.
+			for (int dy : new int[] {0, -1, 1}) {
+				BlockPos pos = BlockPos.containing(at).above(dy);
+				if (isSafeSpot(world, pos)) {
+					teleport(world, e, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static void teleport(ServerLevel world, Entity e, double x, double y, double z) {
+		if (e instanceof ServerPlayer sp) {
+			sp.teleportTo(world, x, y, z, sp.getYRot(), sp.getXRot());
+		} else {
+			e.teleportTo(world, x, y, z, java.util.Set.of(), e.getYRot(), e.getXRot());
+		}
+	}
+
+	/** Where the target is now: an earlier action may have moved it. */
+	private static BlockPos livePos(AbilityVocabulary.TargetContext target) {
+		return target.entity() != null ? target.entity().blockPosition() : target.pos();
+	}
+
+	/** Freezes one still, unoccupied water block; anything else is left alone. */
+	private static void freezeWater(ServerLevel world, BlockPos pos, boolean temporary) {
+		var state = world.getBlockState(pos);
+		if (!state.is(Blocks.WATER) || !state.getFluidState().isSource()) {
+			return;
+		}
+		var ice = (temporary ? Blocks.FROSTED_ICE : Blocks.ICE).defaultBlockState();
+		if (!world.isUnobstructed(ice, pos,
+				net.minecraft.world.phys.shapes.CollisionContext.empty())) {
+			return;
+		}
+		world.setBlockAndUpdate(pos, ice);
+		if (temporary) {
+			// Same path as FrostWalker: frosted ice + a scheduled melt tick.
+			// (randomTick alone only melts under light, so night ice would persist.)
+			world.scheduleTick(pos, Blocks.FROSTED_ICE,
+					60 + world.getRandom().nextInt(61));
+		}
+	}
+
+	/** Half-angle of the {@code cone} particle shape. */
+	private static final double CONE_SPREAD = Math.toRadians(25);
+
+	/**
+	 * Throws particles outward from an entity: {@code cone} along its look,
+	 * {@code ring} level with the ground in every direction. A count of zero
+	 * makes the client read the offsets as a velocity.
+	 */
+	private static void burst(ServerLevel world, Entity from, ParticleOptions effect,
+			String shape, int count, double speed) {
+		var rand = world.getRandom();
+		boolean cone = "cone".equals(shape);
+		var look = from.getLookAngle();
+		for (int i = 0; i < count; i++) {
+			net.minecraft.world.phys.Vec3 dir;
+			if (cone) {
+				double spread = Math.tan(CONE_SPREAD);
+				dir = look.add((rand.nextDouble() * 2 - 1) * spread,
+						(rand.nextDouble() * 2 - 1) * spread,
+						(rand.nextDouble() * 2 - 1) * spread).normalize();
+			} else {
+				double angle = Math.PI * 2 * i / count;
+				dir = new net.minecraft.world.phys.Vec3(Math.cos(angle), 0.05, Math.sin(angle));
+			}
+			double y = cone ? from.getEyeY() - 0.2 : from.getY() + 0.4;
+			double push = speed * (0.6 + rand.nextDouble() * 0.6);
+			world.sendParticles(effect, from.getX() + dir.x * 0.6, y + dir.y * 0.6,
+					from.getZ() + dir.z * 0.6, 0, dir.x, dir.y, dir.z, push);
+		}
 	}
 
 	/** Processes the attribute-modifier expiry queue — driven by the ability tick. */

@@ -107,7 +107,7 @@ ab('dwarf_subterranean', 'arch', 'stone', extra=lambda s: [s.p(x, y, 'amber') fo
 ab('earth_anchor', 'anchor', 'stone')
 ab('earth_stone_skin', 'hexplate', 'stone', mark='up', extra=lambda s: [s.p(x, y, 'brown') for x, y in ((4, 4), (5, 5), (6, 6), (7, 6), (8, 6), (9, 7), (10, 8), (6, 7), (5, 8), (5, 9))])
 # enderian: void purple
-ab('enderian_blink', 'swirl', 'void', ticks=True)
+ab('enderian_blink', 'swirl', 'voidlit', ticks=True)
 ab('enderian_pearl_blood', 'orb', 'void', 'cyan', mark='x')
 ab('enderian_void_attunement', 'eye', 'void', 'cyan', 'void')
 ab('enderian_water_burn', 'drop', 'water', crack=True, mark='down')
@@ -128,6 +128,8 @@ ab('iceborn_arid_heat', 'sun', 'ember', mark='down')
 ab('iceborn_cold_biome', 'mountain', 'snow', 'ice')
 ab('iceborn_coolant', 'block', 'ice', sparkle=True)
 ab('iceborn_frostbite', 'claw', 'ice', sparkle=True)
+ab('iceborn_flash_freeze', 'snowflake', 'ice', sparkle=True)
+ab('iceborn_settle', 'thermo', 'ice', mark='up')
 ab('iceborn_heat_sources', 'torch', 'brown', 'brown', 'ember', mark='down')
 ab('iceborn_ice_nearby', 'gem', 'ice', mark='up')
 ab('iceborn_lava_nearby', 'drop', 'ember', 'ember', mark='down')
@@ -172,6 +174,13 @@ ab('vampirism_drain', 'fangs', 'crimson', 'crimson', N='bone')
 ab('vampirism_night_eyes', 'eyes2', 'black', 'crimson', 'crimson')
 ab('vampirism_sun_sickness', 'sun', 'amber', mark='down', extra=lambda s: [s.rect(6, 6, 9, 9, 'crimson')])
 
+# Icons outside the ability folder: output path under textures/gui -> icon.
+OTHER = {
+    'skill/athletics': lambda: icon('boot', 'brown', 'stone', ticks=True),
+    'skill/smithing': lambda: icon('hammer', 'stone', 'brown', sparkle=True),
+    'resource/flame': lambda: icon('flame', 'crimson', 'ember', 'amber'),
+}
+
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, '..', '..', '..', 'common/src/main/resources/assets/lifepath/textures/gui/ability')
@@ -181,4 +190,5 @@ if __name__ == '__main__':
         sheet(imgs, os.path.join(d, 'abilities.png'), scale=5, cols=11)
     else:
         for n, img in imgs: img.save(os.path.join(out, n + '.png'))
+        for n, f in OTHER.items(): f().save(os.path.join(out, '..', n + '.png'))
         print('wrote', len(imgs))

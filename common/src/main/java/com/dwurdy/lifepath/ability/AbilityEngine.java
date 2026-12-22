@@ -58,6 +58,9 @@ public final class AbilityEngine {
 	 */
 	static final ResourceLocation FLIGHT_GRANT_ID = LifepathMod.id("engine/flight_grant");
 
+	/** Slow falling granted when flight lapses in the air. */
+	private static final int SOFT_LANDING_TICKS = 300;
+
 	/** Revocation cadence while the ability system is disabled (~1s). */
 	private static final int FLIGHT_RECONCILE_INTERVAL_TICKS = 20;
 
@@ -282,6 +285,12 @@ public final class AbilityEngine {
 		CharacterManager.markDirty(player);
 		var ab = player.getAbilities();
 		if (ab.mayfly) {
+			if (ab.flying) {
+				// Wings that give out mid-air let the player down gently.
+				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+						net.minecraft.world.effect.MobEffects.SLOW_FALLING,
+						SOFT_LANDING_TICKS, 0, true, false, true));
+			}
 			ab.mayfly = false;
 			ab.flying = false;
 			player.onUpdateAbilities();
@@ -459,7 +468,8 @@ public final class AbilityEngine {
 
 	/**
 	 * The evaluation pipeline: conditions (all-of then any-of) → cooldown →
-	 * cost → resolve targets → run actions per target → spend cost, stamp
+	 * cost → resolve targets → run cast actions once on the caster, then
+	 * actions per target → spend cost, stamp
 	 * cooldown, apply resource interactions. Vocabulary evaluators run behind
 	 * exception isolation — a buggy datapack spec node can never take the
 	 * server tick down (it logs and fails closed instead).
@@ -513,23 +523,15 @@ public final class AbilityEngine {
 					def.target().type(), e);
 			return debug(def, Outcome.NO_TARGETS);
 		}
-		if (targets == null || targets.isEmpty()) {
+		if (targets == null) {
+			targets = List.of();
+		}
+		if (targets.isEmpty() && def.needsTarget()) {
 			return debug(def, Outcome.NO_TARGETS);
 		}
+		runActions(def, def.castActions(), new TargetContext(self, data), ctx);
 		for (TargetContext t : targets) {
-			for (AbilityDefinition.SpecNode action : def.actions()) {
-				var exec = AbilityVocabulary.action(action.type());
-				if (exec == null) {
-					LifepathMod.LOGGER.debug("ability {} unknown action {}", def.id(), action.type());
-					continue;
-				}
-				try {
-					exec.run(t, ctx, action.raw());
-				} catch (Exception e) {
-					LifepathMod.LOGGER.error("ability {} action {} threw", def.id(),
-							action.type(), e);
-				}
-			}
+			runActions(def, def.actions(), t, ctx);
 			// AoE actions can mutate a PLAYER TARGET's model (resources/XP) —
 			// mark+sync theirs too; the caster's own changed() happens in the
 			// caller. Non-player/block targets carry no model.
@@ -556,6 +558,24 @@ public final class AbilityEngine {
 		});
 		applyResourceInteractions(data, self, def, interactionSeconds, now);
 		return Outcome.EXECUTED;
+	}
+
+	private static void runActions(AbilityDefinition def,
+			List<AbilityDefinition.SpecNode> actions, TargetContext target,
+			EvalContext ctx) {
+		for (AbilityDefinition.SpecNode action : actions) {
+			var exec = AbilityVocabulary.action(action.type());
+			if (exec == null) {
+				LifepathMod.LOGGER.debug("ability {} unknown action {}", def.id(), action.type());
+				continue;
+			}
+			try {
+				exec.run(target, ctx, action.raw());
+			} catch (Exception e) {
+				LifepathMod.LOGGER.error("ability {} action {} threw", def.id(),
+						action.type(), e);
+			}
+		}
 	}
 
 	/** Passive-only by contract: scales {@code per_second} by elapsed real time. */

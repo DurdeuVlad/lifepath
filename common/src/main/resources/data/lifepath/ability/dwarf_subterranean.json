@@ -35,7 +35,7 @@
 		{
 			"type": "lifepath:apply_effect",
 			"effect": "minecraft:night_vision",
-			"duration": 260,
+			"duration": 300,
 			"amplifier": 0
 		}
 	]

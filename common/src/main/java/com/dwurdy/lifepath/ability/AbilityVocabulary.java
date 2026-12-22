@@ -276,7 +276,8 @@ public final class AbilityVocabulary {
 		if (target(def.target().type()) == null) {
 			unknown.add(def.target().type());
 		}
-		for (var node : def.actions()) {
+		for (var node : com.google.common.collect.Iterables.concat(
+				def.castActions(), def.actions())) {
 			if (action(node.type()) == null) {
 				unknown.add(node.type());
 			}

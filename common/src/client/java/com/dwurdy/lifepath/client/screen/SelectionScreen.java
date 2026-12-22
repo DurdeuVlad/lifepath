@@ -10,6 +10,7 @@ import com.dwurdy.lifepath.network.c2s.SelectSpecializationPayload;
 import com.dwurdy.lifepath.network.c2s.SelectSpeciesPayload;
 import com.dwurdy.lifepath.network.s2c.SelectionCatalogPayload;
 import com.dwurdy.lifepath.network.s2c.SelectionCatalogPayload.Entry;
+import java.util.ArrayList;
 import java.util.List;
 import com.dwurdy.lifepath.platform.ClientOnly;
 import net.minecraft.client.gui.GuiGraphics;
@@ -68,6 +69,8 @@ public class SelectionScreen extends Screen {
 	private static final float CARD_BODY_SCALE = 0.7f;
 
 	private Step step;
+	/** This screen already sent an animal form; the identity sync may lag. */
+	private boolean formSent;
 	private int scroll;
 	private boolean scrollbarDrag;
 	/** Selected card id — resolved against the current catalog per frame so
@@ -131,7 +134,10 @@ public class SelectionScreen extends Screen {
 			confirmPending = false;
 			// init() ran before the fresh catalog landed — if the owed
 			// form pick only shows now, jump to the step the same way.
-			if (step != Step.MORPH_FORM && morphFormOwed()) {
+			// Not after this screen sent a form: the catalog answers before
+			// the identity sync does, and jumping back would strand the
+			// player on a grid of "Already chosen" cards.
+			if (step != Step.MORPH_FORM && !formSent && morphFormOwed()) {
 				step = Step.MORPH_FORM;
 				selectedId = null;
 				scroll = 0;
@@ -242,7 +248,9 @@ public class SelectionScreen extends Screen {
 								CARD_W - 10),
 						x + 5, y + CARD_H - 11, WARN);
 			}
-			if (hovered) {
+			// The picked card is explained in the panel below, which its own
+			// tooltip would cover.
+			if (hovered && !isSelected) {
 				hoveredDesc = e.description();
 				hoveredDetails = e.details();
 			}
@@ -321,9 +329,16 @@ public class SelectionScreen extends Screen {
 			}
 			if (sel.details().size() > 4) {
 				context.drawString(font, Component.translatable(
-						"text.lifepath.detail.more", sel.details().size() - 4),
+						"screen.lifepath.selection.more", sel.details().size() - 4),
 						left + 8, dy, DIM);
 				dy += 10;
+			}
+			if (mouseX >= left && mouseX < left + PANEL_W
+					&& mouseY >= footerTop && mouseY < dy) {
+				List<FormattedCharSequence> all = new ArrayList<>(
+						font.split(sel.description(), 240));
+				sel.details().forEach(d -> all.addAll(font.split(d, 240)));
+				context.renderTooltip(font, all, mouseX, mouseY);
 			}
 		}
 		if (step == Step.SPECIALIZATION) {
@@ -497,6 +512,7 @@ public class SelectionScreen extends Screen {
 			}
 		} else if (step == Step.MORPH_FORM) {
 			ClientPlatform.get().sendToServer(new SelectMorphFormPayload(id));
+			formSent = true;
 			boolean specPickable = ClientSelectionState.catalog().specializations()
 					.stream().anyMatch(e -> e.availability() == Entry.AVAILABLE);
 			if (specPickable) {

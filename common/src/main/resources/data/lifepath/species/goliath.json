@@ -15,8 +15,7 @@
 	"active_abilities": [
 		"lifepath:goliath_warcry"
 	],
-	"capacity_multiplier": 1.5
-,
+	"capacity_multiplier": 1.5,
 	"strengths": [
 		"Athletics aptitude never falls below B",
 		"Towering frame hits harder",
@@ -26,6 +25,5 @@
 	"weaknesses": [
 		"Arrows find you easier",
 		"Falls land harder"
-	],
-	"scale": 1.4
+	]
 }

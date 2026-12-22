@@ -375,6 +375,41 @@ class AbilityEngineTest {
 	}
 
 	@Test
+	void castActionsRunOnceHoweverManyTargets() {
+		AbilityVocabulary.registerTarget(LifepathMod.id("test_area"), (ctx, params) ->
+				List.of(new AbilityVocabulary.TargetContext(null, ctx.data()),
+						new AbilityVocabulary.TargetContext(null, ctx.data())));
+		registerAbility("""
+				{"display_name": "Breath", "trigger": {"type": "active"},
+				 "target": {"type": "lifepath:test_area"},
+				 "cast_actions": [{"type": "lifepath:test_fire"}], "actions": []}
+				""");
+		speciesWith(List.of(), List.of(ABILITY));
+		assertEquals(Outcome.EXECUTED,
+				AbilityEngine.tryActivate(characterOfSpecies(), null, ABILITY, 1_000L));
+		assertEquals(1, fired.get());
+	}
+
+	@Test
+	void castActionsNeedATargetUnlessTheAbilityOptsOut() {
+		AbilityVocabulary.registerTarget(LifepathMod.id("test_none"), (ctx, params) -> List.of());
+		speciesWith(List.of(), List.of(ABILITY));
+		String json = """
+				{"display_name": "Cast", "trigger": {"type": "active"},
+				 "target": {"type": "lifepath:test_none"}, "needs_target": %s,
+				 "cast_actions": [{"type": "lifepath:test_fire"}]}
+				""";
+		registerAbility(json.formatted("true"));
+		assertEquals(Outcome.NO_TARGETS,
+				AbilityEngine.tryActivate(characterOfSpecies(), null, ABILITY, 1_000L));
+		assertEquals(0, fired.get());
+		registerAbility(json.formatted("false"));
+		assertEquals(Outcome.EXECUTED,
+				AbilityEngine.tryActivate(characterOfSpecies(), null, ABILITY, 1_000L));
+		assertEquals(1, fired.get());
+	}
+
+	@Test
 	void noTargetsResolvedSkipsExecution() {
 		AbilityVocabulary.registerTarget(LifepathMod.id("test_none"), (ctx, params) -> List.of());
 		registerAbility("""

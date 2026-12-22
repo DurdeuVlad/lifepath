@@ -8,8 +8,23 @@
 	"target": {
 		"type": "lifepath:entities_in_radius",
 		"radius": 8,
-		"living_only": true
+		"living_only": true,
+		"harmful": true
 	},
+	"cast_actions": [
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:campfire_cosy_smoke",
+			"shape": "ring",
+			"count": 24,
+			"speed": 0.15
+		},
+		{
+			"type": "lifepath:play_sound",
+			"sound": "minecraft:entity.ravager.roar",
+			"volume": 0.8
+		}
+	],
 	"actions": [
 		{
 			"type": "lifepath:apply_effect",

@@ -22,7 +22,7 @@
 		{
 			"type": "lifepath:modify_resource",
 			"resource": "lifepath:temperature",
-			"delta": 1.2
+			"delta": 1.8
 		}
 	]
 }

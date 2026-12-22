@@ -327,14 +327,16 @@ public final class LifepathContent {
 		if (def.trigger().kind() == AbilityDefinition.Kind.DAMAGE_TAKEN) {
 			// Incoming-damage path consults only conditions + multiplier —
 			// running actions mid-damage() would recurse.
-			if (!def.actions().isEmpty() || def.cost().isPresent()
+			if (!def.actions().isEmpty() || !def.castActions().isEmpty()
+					|| def.cost().isPresent()
 					|| def.cooldown().isPresent()
 					|| !def.resourceInteractions().isEmpty()) {
 				LifepathMod.LOGGER.warn("ability {} damage_taken trigger ignores "
 						+ "actions/cost/cooldown/resource_interactions", id);
 			}
 		}
-		if (def.actions().isEmpty() && def.resourceInteractions().isEmpty()
+		if (def.actions().isEmpty() && def.castActions().isEmpty()
+				&& def.resourceInteractions().isEmpty()
 				&& def.trigger().kind() != AbilityDefinition.Kind.DAMAGE_TAKEN) {
 			LifepathMod.LOGGER.warn(
 					"ability {} has no actions — it can only mark cooldowns", id);
@@ -427,6 +429,7 @@ public final class LifepathContent {
 		all.addAll(def.conditions().all());
 		all.addAll(def.conditions().any());
 		all.add(def.target());
+		all.addAll(def.castActions());
 		all.addAll(def.actions());
 		return all;
 	}

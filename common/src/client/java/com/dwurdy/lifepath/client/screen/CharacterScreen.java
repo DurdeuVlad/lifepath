@@ -4,6 +4,7 @@ import com.dwurdy.lifepath.client.ability.ClientAbilityState;
 import com.dwurdy.lifepath.client.character.ClientCharacterState;
 import com.dwurdy.lifepath.client.icon.ClientIcons;
 import com.dwurdy.lifepath.character.IdentitySummary;
+import com.dwurdy.lifepath.hud.AbilityTiers;
 import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,9 +22,8 @@ import org.jetbrains.annotations.Nullable;
  * summary; it sends nothing and mutates nothing (there is no C2S channel for
  * character state).
  *
- * <p>Hierarchy (TIMELINE §1.3): identity first, then the actionable cards
- * (conditions/attunements/traits). Empty sections render explicit friendly
- * states rather than blank space.
+ * <p>Hierarchy (TIMELINE §1.3): identity first, then abilities, then the
+ * conditions, attunements and traits the character actually has.
  *
  * <p>M12-2: species/specialization render as icon + name hero rows and every
  * significant id (conditions/attunements/traits) carries its badge icon —
@@ -50,7 +50,7 @@ public class CharacterScreen extends Screen {
 	private final List<AbilityRow> abilityRows = new ArrayList<>();
 	/** Ability row under the cursor this frame — its tooltip renders after
 	 *  all content so the box always lands on top. */
-	private @Nullable IdentitySummaryPayload.AbilityEntry hoveredAbility;
+	private @Nullable AbilityTiers.Row hoveredAbility;
 	/** Body scroll offset — content taller than the viewport scrolls under
 	 *  the fixed title/key-hint chrome (Beta-10: the panel used to grow past
 	 *  the screen and push the Skills tab off the bottom). */
@@ -76,7 +76,7 @@ public class CharacterScreen extends Screen {
 		// M6-2: Skills entry point — the identity hub links to the skills list.
 		skillsButton = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
 				Component.translatable("screen.lifepath.character.skills_button"),
-				b -> minecraft.setScreen(new SkillsScreen()))
+				b -> minecraft.setScreen(new SkillsScreen(this)))
 				.bounds(width / 2 - 102,
 						panelTop() + panelHeight(
 								ClientCharacterState.identity()) + 6,
@@ -207,56 +207,29 @@ public class CharacterScreen extends Screen {
 						"screen.lifepath.character.focus", focusNames), DIM);
 			}
 		}
-		// M6-4 mandated line — a spec choice must never read as a lockout.
-		for (var wrapped : font.split(Component.translatable(
-				"screen.lifepath.character.spec_note"), panelW - 8)) {
-			context.drawString(font, wrapped, left + 6, y, DIM);
-			y += 10;
+		// Before the pick only: a spec choice must never read as a lockout.
+		if (core.specName().getString().isEmpty()) {
+			for (var wrapped : font.split(Component.translatable(
+					"screen.lifepath.character.spec_note"), panelW - 8)) {
+				context.drawString(font, wrapped, left + 6, y, DIM);
+				y += 10;
+			}
 		}
-
-		// --- Significant ids: conditions / attunements / traits ---
-		y = listSection(context, left, y + 4,
-				"screen.lifepath.character.conditions", "condition",
-				id.sections().getOrDefault(IdentitySummary.SECTION_CONDITIONS, List.of()));
-		y = listSection(context, left, y + 4,
-				"screen.lifepath.character.attunements", "attunement",
-				id.sections().getOrDefault(IdentitySummary.SECTION_ATTUNEMENTS, List.of()));
-		y = listSection(context, left, y + 4,
-				"screen.lifepath.character.traits", "trait",
-				id.sections().getOrDefault(IdentitySummary.SECTION_TRAITS, List.of()));
 
 		// --- Abilities: click an ACTIVE row to bind the ability key ---
 		abilityRows.clear();
 		hoveredAbility = null;
 		if (!id.abilities().isEmpty()) {
-			// A respec/species change can drop the bound ability — clear a
-			// stale pick so the key falls back to AUTO rather than failing
-			// silently. Guarded on non-empty: the pre-sync empty payload must
-			// never wipe a live selection.
 			ResourceLocation selected = ClientAbilityState.selected();
-			if (selected != null
-					&& !id.abilities().containsKey(selected.toString())) {
-				ClientAbilityState.clear();
-				selected = null;
-			}
 			y = section(context, left, y + 4,
 					Component.translatable("screen.lifepath.character.abilities"));
-			// Actives lead — they're the clickable rows — then passives; both
-			// groups keep the server's owned-set order within themselves.
-			List<IdentitySummaryPayload.AbilityEntry> ordered = new ArrayList<>();
-			for (var e : id.abilities().values()) {
-				if (e.active()) {
-					ordered.add(e);
-				}
-			}
-			for (var e : id.abilities().values()) {
-				if (!e.active()) {
-					ordered.add(e);
-				}
-			}
-			for (IdentitySummaryPayload.AbilityEntry e : ordered) {
-				boolean sel = selected != null
-						&& e.id().equals(selected.toString());
+			int abilityIndex = 0;
+			for (AbilityTiers.Row row : AbilityTiers.rows(id.abilities().values())) {
+				IdentitySummaryPayload.AbilityEntry e = row.entry();
+				// Nothing picked: the key fires the first active, so mark that.
+				boolean sel = e.active() && (selected == null ? abilityIndex == 0
+						: e.id().equals(selected.toString()));
+				abilityIndex++;
 				final int rowY = y;
 				ClientIcons.resolve("ability", e.icon())
 						.ifPresent(tex -> context.blit(tex, left + 6,
@@ -279,24 +252,29 @@ public class CharacterScreen extends Screen {
 				if (rowVisible && mouseX >= left && mouseX < left + panelW
 						&& mouseY >= rowY && mouseY < rowY + 11
 						&& mouseY >= bodyTop && mouseY < bodyBottom) {
-					hoveredAbility = e;
+					hoveredAbility = row;
 				}
 				y += 11;
 			}
-			if (selected == null
-					&& com.dwurdy.lifepath.client.LifepathClient
-							.abilityKey != null) {
+			if (showAbilitiesHint(id)) {
 				// Wrapped, not clipped — a truncated hint teaches nothing.
-				for (var wrapped : font.split(Component.translatable(
-						"screen.lifepath.character.abilities_hint",
-						com.dwurdy.lifepath.client.LifepathClient
-								.abilityKey.getTranslatedKeyMessage()),
-						panelW - 8)) {
-					context.drawString(font, wrapped, left + 6, y + 2, DIM);
+				for (var wrapped : font.split(abilitiesHint(), panelW - 8)) {
+					context.drawString(font, wrapped, left + 6, y, DIM);
 					y += 10;
 				}
 			}
 		}
+
+		// --- Significant ids: conditions / attunements / traits ---
+		y = listSection(context, left, y,
+				"screen.lifepath.character.conditions", "condition",
+				id.sections().getOrDefault(IdentitySummary.SECTION_CONDITIONS, List.of()));
+		y = listSection(context, left, y,
+				"screen.lifepath.character.attunements", "attunement",
+				id.sections().getOrDefault(IdentitySummary.SECTION_ATTUNEMENTS, List.of()));
+		y = listSection(context, left, y,
+				"screen.lifepath.character.traits", "trait",
+				id.sections().getOrDefault(IdentitySummary.SECTION_TRAITS, List.of()));
 
 		context.disableScissor();
 		// Scroll affordance — a 2px track + thumb on the panel edge, only
@@ -318,7 +296,8 @@ public class CharacterScreen extends Screen {
 
 		// M6-4: visible keybind hints — the ability key is never discoverable
 		// otherwise. Shows the ACTUAL bound key, not a hardcoded letter.
-		if (com.dwurdy.lifepath.client.LifepathClient.abilityKey != null) {
+		if (com.dwurdy.lifepath.client.LifepathClient.abilityKey != null
+				&& activeCount(id) > 0) {
 			context.drawCenteredString(font,
 					GuiText.fit(font, Component.translatable(
 							"screen.lifepath.character.key_hint",
@@ -342,7 +321,8 @@ public class CharacterScreen extends Screen {
 	/** Hover card for an owned ability: bold name, kind tag, wrapped
 	 *  description (empty for content that doesn't author one). */
 	private void renderAbilityTooltip(GuiGraphics context,
-			IdentitySummaryPayload.AbilityEntry e, int mouseX, int mouseY) {
+			AbilityTiers.Row row, int mouseX, int mouseY) {
+		IdentitySummaryPayload.AbilityEntry e = row.entry();
 		List<net.minecraft.util.FormattedCharSequence> lines = new ArrayList<>();
 		lines.add(e.name().copy().withStyle(ChatFormatting.BOLD)
 				.getVisualOrderText());
@@ -353,6 +333,11 @@ public class CharacterScreen extends Screen {
 		if (!e.description().getString().isEmpty()) {
 			lines.addAll(font.split(e.description(), 220));
 		}
+		if (row.tiers() > 1) {
+			lines.addAll(font.split(Component.translatable(
+					"screen.lifepath.character.ability_tiers", row.tiers() - 1)
+					.withStyle(ChatFormatting.GRAY), 220));
+		}
 		context.renderTooltip(font, lines, mouseX, mouseY);
 	}
 
@@ -360,7 +345,8 @@ public class CharacterScreen extends Screen {
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (button == 0) {
 			for (AbilityRow row : abilityRows) {
-				if (mouseX >= row.x() && mouseX < row.x() + row.w()
+				if (mouseY < panelTop() + viewHeight() - 16
+						&& mouseX >= row.x() && mouseX < row.x() + row.w()
 						&& mouseY >= row.y() && mouseY < row.y() + row.h()) {
 					ResourceLocation picked = ResourceLocation.tryParse(row.id());
 					if (picked != null) {
@@ -407,8 +393,10 @@ public class CharacterScreen extends Screen {
 		if (!core.specName().getString().isEmpty() && !id.specFocus().isEmpty()) {
 			h += 11;
 		}
-		h += 10 * font.split(Component.translatable(
-				"screen.lifepath.character.spec_note"), PANEL_W - 8).size();
+		if (core.specName().getString().isEmpty()) {
+			h += 10 * font.split(Component.translatable(
+					"screen.lifepath.character.spec_note"), PANEL_W - 8).size();
+		}
 		h += listHeight(id.sections().getOrDefault(
 				IdentitySummary.SECTION_CONDITIONS, List.of()));
 		h += listHeight(id.sections().getOrDefault(
@@ -416,26 +404,46 @@ public class CharacterScreen extends Screen {
 		h += listHeight(id.sections().getOrDefault(
 				IdentitySummary.SECTION_TRAITS, List.of()));
 		if (!id.abilities().isEmpty()) {
-			h += 4 + 11 + 11 * id.abilities().size();
-			// Mirrors the render condition exactly — including the keybind
-			// null-check — so the panel never carries dead space.
-			if (ClientAbilityState.selected() == null
-					&& com.dwurdy.lifepath.client.LifepathClient
-							.abilityKey != null) {
+			h += 4 + 11 + 11 * AbilityTiers.rows(id.abilities().values()).size();
+			if (showAbilitiesHint(id)) {
 				// Mirrors the wrapped hint above — the panel must grow
 				// with it or the key hint lands on the last rows.
-				h += 10 * font.split(Component.translatable(
-						"screen.lifepath.character.abilities_hint",
-						com.dwurdy.lifepath.client.LifepathClient
-								.abilityKey.getTranslatedKeyMessage()),
-						PANEL_W - 8).size();
+				h += 10 * font.split(abilitiesHint(), PANEL_W - 8).size();
 			}
 		}
-		return h + 24;                           // key hint + bottom pad
+		return h + 28;                           // key hint + bottom pad
+	}
+
+	/** The part of the panel that fits on screen; the rest scrolls. */
+	private int viewHeight() {
+		return Math.min(height - 44, panelHeight(ClientCharacterState.identity()));
+	}
+
+	private static long activeCount(IdentitySummaryPayload id) {
+		return id.abilities().values().stream()
+				.filter(IdentitySummaryPayload.AbilityEntry::active).count();
+	}
+
+	/** How to choose only matters while there is a choice. */
+	private static boolean showAbilitiesHint(IdentitySummaryPayload id) {
+		return activeCount(id) > 1
+				&& com.dwurdy.lifepath.client.LifepathClient.nextAbilityKey != null;
+	}
+
+	private static Component abilitiesHint() {
+		return Component.translatable("screen.lifepath.character.abilities_hint",
+				com.dwurdy.lifepath.client.LifepathClient.nextAbilityKey
+						.getTranslatedKeyMessage());
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		return GuiText.closesOnCharacterKey(this, keyCode, scanCode)
+				|| super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	private static int listHeight(List<?> entries) {
-		return 4 + 11 + 11 * Math.max(1, entries.size());
+		return entries.isEmpty() ? 0 : 4 + 11 + 11 * entries.size();
 	}
 
 	private int section(GuiGraphics context, int x, int y, Component label) {
@@ -451,11 +459,10 @@ public class CharacterScreen extends Screen {
 
 	private int listSection(GuiGraphics context, int x, int y, String key,
 			String domain, List<IdentitySummaryPayload.Entry> entries) {
-		y = section(context, x, y, Component.translatable(key));
 		if (entries.isEmpty()) {
-			return line(context, x, y,
-					Component.translatable("screen.lifepath.character.none"), DIM);
+			return y; // most characters have none: three "None" lines say nothing
 		}
+		y = section(context, x, y + 4, Component.translatable(key));
 		for (IdentitySummaryPayload.Entry e : entries) {
 			final int rowY = y;
 			// 9-arg overload: draw box 10x10 sampling the whole 16x16 sprite

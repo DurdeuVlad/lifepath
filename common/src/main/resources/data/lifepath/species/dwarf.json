@@ -16,8 +16,7 @@
 	"active_abilities": [
 		"lifepath:dwarf_stoneform"
 	],
-	"capacity_multiplier": 1.15
-,
+	"capacity_multiplier": 1.15,
 	"strengths": [
 		"Mining aptitude never falls below B",
 		"Cave-dark speeds hands; all damage lands lighter",
@@ -26,6 +25,5 @@
 	],
 	"weaknesses": [
 		"Water drags at you like a millstone"
-	],
-	"scale": 0.7
+	]
 }

@@ -8,8 +8,22 @@
 	"target": {
 		"type": "lifepath:entities_in_radius",
 		"radius": 4,
-		"living_only": true
+		"living_only": true,
+		"harmful": true
 	},
+	"cast_actions": [
+		{
+			"type": "lifepath:spawn_particle",
+			"particle": "minecraft:electric_spark",
+			"shape": "ring",
+			"count": 32,
+			"speed": 0.3
+		},
+		{
+			"type": "lifepath:play_sound",
+			"sound": "minecraft:entity.lightning_bolt.thunder"
+		}
+	],
 	"actions": [
 		{
 			"type": "lifepath:damage",
@@ -20,10 +34,6 @@
 			"type": "lifepath:spawn_particle",
 			"particle": "minecraft:electric_spark",
 			"count": 24
-		},
-		{
-			"type": "lifepath:play_sound",
-			"sound": "minecraft:entity.lightning_bolt.thunder"
 		}
 	],
 	"cooldown": {

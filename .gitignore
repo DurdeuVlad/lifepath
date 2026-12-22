@@ -39,6 +39,6 @@ fabric/run-client/
 fabric-server.log
 release/
 tools/bot/*.log
-tools/__pycache__/
+__pycache__/
 
 !docs/promo/out/

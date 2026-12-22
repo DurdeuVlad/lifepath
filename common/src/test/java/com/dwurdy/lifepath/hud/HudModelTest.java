@@ -123,7 +123,10 @@ class HudModelTest {
 				"lifepath:frost_nova", new IdentitySummaryPayload.AbilityEntry(
 						"lifepath:frost_nova", Component.literal("Frost Nova"),
 						"lifepath:textures/gui/ability/frost.png", true,
-						Component.empty())));
+						Component.empty()),
+				"lifepath:verdant_bloom", new IdentitySummaryPayload.AbilityEntry(
+						"lifepath:verdant_bloom", Component.literal("Verdant Bloom"),
+						"", true, Component.empty())));
 		HudModel.View v = HudModel.compute(id, data, Map.of(), 1_000L);
 		assertEquals(2, v.cooldowns().size());
 		assertEquals("Frost Nova", v.cooldowns().get(0).label().getString()); // 4s left first
@@ -131,8 +134,7 @@ class HudModelTest {
 		// M12-3: the row carries the ability's icon ref for the badge.
 		assertEquals("lifepath:textures/gui/ability/frost.png",
 				v.cooldowns().get(0).icon());
-		// unnamed ability falls back to its path, icon empty
-		assertEquals("verdant_bloom", v.cooldowns().get(1).label().getString());
+		assertEquals("Verdant Bloom", v.cooldowns().get(1).label().getString());
 		assertEquals("", v.cooldowns().get(1).icon());
 	}
 
@@ -146,13 +148,12 @@ class HudModelTest {
 	}
 
 	@Test
-	void emptyIdentityYieldsOnlyRawStates() {
+	void cooldownOfAnAbilityNoLongerOwnedIsHidden() {
 		PlayerCharacterData data = new PlayerCharacterData();
 		data.setCooldown(ABIL, 5_000L);
 		IdentitySummaryPayload empty = IdentitySummaryPayload.empty();
 		HudModel.View v = HudModel.compute(empty, data, Map.of(), 0);
-		assertEquals(1, v.cooldowns().size());
-		assertEquals("frost_nova", v.cooldowns().get(0).label().getString()); // id path
+		assertTrue(v.cooldowns().isEmpty());
 		assertTrue(v.resources().isEmpty());
 		assertTrue(v.states().isEmpty());
 	}

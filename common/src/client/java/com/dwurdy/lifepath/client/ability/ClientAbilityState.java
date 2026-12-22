@@ -48,6 +48,37 @@ public final class ClientAbilityState {
 		return true;
 	}
 
+	/**
+	 * Switch key: picks the next active ability and names it on the action
+	 * bar, so species with two of them never need the character screen mid-fight.
+	 */
+	public static void selectNext(net.minecraft.client.player.LocalPlayer player) {
+		var actives = ClientCharacterState.identity().abilities().values().stream()
+				.filter(com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload
+						.AbilityEntry::active).toList();
+		if (actives.isEmpty()) {
+			return;
+		}
+		int current = 0; // nothing picked = the key fires the first one
+		for (int i = 0; i < actives.size(); i++) {
+			if (selected != null && actives.get(i).id().equals(selected.toString())) {
+				current = i;
+			}
+		}
+		var next = actives.get((current + 1) % actives.size());
+		selected = ResourceLocation.tryParse(next.id());
+		player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+				"feedback.lifepath.ability_selected", next.name()), true);
+	}
+
+	/** A species change can take the picked ability away: fall back to AUTO. */
+	public static void forgetUnowned(
+			com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload identity) {
+		if (selected != null && !identity.abilities().containsKey(selected.toString())) {
+			selected = null;
+		}
+	}
+
 	/** Clears the selection — called on disconnect so ids don't cross servers. */
 	public static void clear() {
 		selected = null;

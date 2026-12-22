@@ -1,6 +1,6 @@
 {
 	"display_name": "Blacksmith",
-	"icon": "minecraft:textures/block/anvil.png",
+	"icon": "lifepath:textures/gui/skill/smithing.png",
 	"starting_skills": {
 		"lifepath:smithing": 20,
 		"lifepath:mining": 10,

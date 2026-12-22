@@ -30,6 +30,8 @@ override semantics apply: same-id files in later packs win.
 | `trigger` | yes | `{"type": "active"\|"passive"\|"event"\|"damage_taken"\|"damage_dealt"}`. `passive` honors `interval_ticks` (default 20, ignored on other kinds). `event` requires `events[]` (activity-type ids, e.g. `lifepath:mining`, `lifepath:resource_band_enter`). `damage_taken` evaluates synchronously inside the player's `damage()` call: passing conditions scale the incoming amount by `multiplier` (default 1.0), and `actions`/`cost`/`cooldown`/`resource_interactions` are ignored (warned at load). `damage_dealt` runs the FULL pipeline inside `Player.attack` after a landed hit — conditions see the struck entity and dealt amount through the damage context, `target` can be `lifepath:victim`, and `cooldown` gates the proc rate (`multiplier` is ignored). `events[]` on a non-event trigger warns and is ignored. `resource_interactions` likewise only apply under `passive`. |
 | `conditions` | no | `all[]` must ALL pass; `any[]` (if present) needs at least one pass. Empty = always true. |
 | `target` | yes | One spec node resolving the target set. |
+| `needs_target` | no, default `true` | `false` lets the ability run when the target set is empty: `cast_actions`, `cost` and `cooldown` still apply. With `true`, an empty set gives the "nobody in reach" message and costs nothing. |
+| `cast_actions` | no, default `[]` | Spec nodes run once on the caster, before the per-target `actions`. Use them for the sound and particles of a cast. |
 | `actions` | no, default `[]` | Spec nodes run per resolved target, in order. Empty warns on non-`damage_taken` triggers (cooldown-only ability). |
 | `cost` | no | `{resource, amount > 0}` — gated before target resolution, spent only when actions ran. Unmaterialized resources pay from their definition default. |
 | `cooldown` | no | `{seconds > 0}` — stamped on successful execution only; governed by `abilities.toml` multiplier + persistence threshold. |
@@ -89,6 +91,7 @@ reference and skipped by the content-ref scan.
 | `y_level` | `op`, `value` — compares the player's block-position Y |
 | `player_faction` | `faction` (id), `min_level`? — external faction membership via the TeamLapen bridge (Vampirism *and* Werewolves share it). Always false when the mod is absent or the bridge cut |
 | `season` | `seasons` (string list) — Serene Seasons soft-dep. Coarse `spring`/`summer`/`autumn`/`winter` cover all three sub-seasons; sub names `early_spring`…`late_winter` pin a third; tropical biomes expose `wet`/`dry` + `early_wet`…`late_dry`. False (warn once) when the mod is absent |
+| `all_of` | `conditions` (list of inline spec nodes): true when every one passes. Put it inside `any` to combine "A and B, or C" |
 | `not` | `condition` (an inline spec node) — negates one condition, Origins-style; a malformed or throwing inner node counts as true → the not yields false |
 
 ### Targets
@@ -97,7 +100,7 @@ reference and skipped by the content-ref scan.
 |---|---|
 | `self` | — |
 | `victim` | — — the entity the player struck; resolves only inside a `damage_dealt` eval |
-| `entities_in_radius` | `radius`, `entity` (id or `#tag`, optional), `living_only` (default true) |
+| `entities_in_radius` | `radius`, `entity` (id or `#tag`, optional), `living_only` (default true, armor stands never count), `harmful` (default false: `true` spares the caster's pets, allies and players that PvP rules protect), `cone_degrees`? (only entities within this full angle around the caster's look, with line of sight) |
 | `blocks_in_radius` | `radius`, `block` (id or `#tag`, **required** — absent resolves to nothing), `limit` (scan cap) |
 
 ### Actions
@@ -109,22 +112,22 @@ reference and skipped by the content-ref scan.
 | `modify_resource` | `resource`, `delta` or `set_to` |
 | `toggle_resource` | `resource` — flips a two-state resource to min ↔ max (Phantom form toggle, M9-4); no-op on unknown resources |
 | `debug_log` | `message` |
-| `apply_effect` | `effect`, `duration` (ticks), `amplifier` |
+| `apply_effect` | `effect`, `duration` (ticks), `amplifier`, `visible`? (swirl particles; off by default on the caster, the icon always shows) |
 | `remove_effect` | `effect` (id or `#tag`) |
 | `modify_attribute` | `attribute`, `operation` (`add_value`\|`add_multiplied_base`\|`add_multiplied_total`), `value`, `duration_ticks`? |
-| `damage` | `amount`, `source`? (`magic`\|`starve`\|`fall`\|`fire`\|`wither`\|`drown`, else player-attack) |
+| `damage` | `amount`, `source`? (`magic`\|`starve`\|`fall`\|`fire`\|`wither`\|`drown`, else player-attack). The caster is named as the attacker, so kills, loot and PvP rules count as theirs |
 | `heal` | `amount` |
 | `ignite` | `duration_ticks`? (default 80) — sets burning; never shortens an existing burn |
 | `freeze_ticks` | `ticks` — extends the entity's frost meter (shiver overlay → freeze damage past the vanilla threshold); never thaws, skips `canFreeze=false` targets |
-| `random_teleport` | `range`? (default 8, max 64), `attempts`? (default 16, max 64) — chorus-fruit blink to a random safe spot (never into walls, void, or liquid); no-op if every sample fails |
+| `random_teleport` | `range`? (default 8, max 64), `attempts`? (default 16, max 64): chorus-fruit blink to a random safe spot (never into walls, void, or liquid); no-op if every sample fails. `forward: true` steps along the look instead, up to `range` blocks and stopping at walls, and uses a random spot only when nothing ahead is safe |
 | `grow_blocks` | `growth_rolls` |
-| `freeze_water` | `temporary` (default true) |
+| `freeze_water` | `temporary` (default true), `radius`? (freezes the water surface around the target in a disc; source blocks with open space above) |
 | `highlight_entities` | `duration_ticks`, `visibility` (`self`\|`global`) |
 | `consume_item` | `item` (id or `#tag`), `count` — removes from every inventory slot `inventory_contains` counts (main + armor + offhand) |
 | `feed` | `nutrition` (half-shanks), `saturation_modifier` — nourishes a ServerPlayer target without an eat animation (non-food items like automaton iron); saturation gained = nutrition × modifier × 2 |
 | `grant_flight` | `duration_ticks`? (default 60, min 20) — refreshed `mayfly` grant; expiry persists in a schedule marker and the passive sweep revokes it once conditions stop refreshing. Pair with a second `is_flying`-gated passive carrying negative `resource_interactions` to make flight cost something (see `phoenix_wings`/`phoenix_flight_drain`) |
 | `play_sound` | `sound`, `volume`?, `pitch`? |
-| `spawn_particle` | `particle`, `count`?, `dx`/`dy`/`dz`?, `speed`? |
+| `spawn_particle` | `particle`, `count`?, `dx`/`dy`/`dz`?, `speed`?, `shape`? (`cone` sprays along the caster's look, `ring` spreads outward) |
 | `morph_toggle` | (none) — flips the character's picked `morph_form` disguise on/off; anima-only, needs a form chosen at species-select. Not composable — silently no-ops for characters without a form |
 
 ## Java extension contract

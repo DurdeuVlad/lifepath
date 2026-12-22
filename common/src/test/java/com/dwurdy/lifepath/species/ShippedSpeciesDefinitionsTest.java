@@ -99,11 +99,12 @@ class ShippedSpeciesDefinitionsTest {
 	@Test
 	void speciesScaleFieldIsOptionalAndDecodes() throws Exception {
 		// Compat A5: scale is opt-in — species without it parse with empty,
-		// dwarf/goliath pin the shipped small/large ends.
+		// and dwarf/goliath leave it out because their frame passives already
+		// scale the player: with Pehkui installed both would multiply.
 		SpeciesDefinition human = loadShipped("human");
 		assertTrue(human.scale().isEmpty(), "unscaled species carry no field");
-		assertEquals(0.7, loadShipped("dwarf").scale().orElseThrow(), 1e-6);
-		assertEquals(1.4, loadShipped("goliath").scale().orElseThrow(), 1e-6);
+		assertTrue(loadShipped("dwarf").scale().isEmpty());
+		assertTrue(loadShipped("goliath").scale().isEmpty());
 	}
 
 	@Test

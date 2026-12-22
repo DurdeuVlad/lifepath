@@ -19,6 +19,17 @@ final class GuiText {
 	private GuiText() {
 	}
 
+	/** The key that opens the character screens also closes them, like the inventory. */
+	static boolean closesOnCharacterKey(net.minecraft.client.gui.screens.Screen screen,
+			int keyCode, int scanCode) {
+		var key = com.dwurdy.lifepath.client.LifepathClient.characterKey;
+		if (key == null || !key.matches(keyCode, scanCode)) {
+			return false;
+		}
+		net.minecraft.client.Minecraft.getInstance().setScreen(null);
+		return true;
+	}
+
 	/** Clip a plain string to {@code maxWidth}, marking truncation. */
 	static String fit(Font font, String text, int maxWidth) {
 		if (font.width(text) <= maxWidth) {

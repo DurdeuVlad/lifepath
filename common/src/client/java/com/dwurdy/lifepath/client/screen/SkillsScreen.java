@@ -27,21 +27,56 @@ public class SkillsScreen extends Screen {
 	private static final int BAR_BG = 0xFF2A2A33;
 	private static final int BAR_FG = 0xFF55AA55;
 	private static final int ROW_H = 18;
-	private static final int ROWS_VISIBLE = 8;
+	/** Title band above the rows. */
+	private static final int HEAD_H = 20;
+	/** Room kept free around the panel for its edge and the hint below it. */
+	private static final int OUTSIDE_H = 44;
 
+	private final Screen parent;
 	private int scroll;
 
-	public SkillsScreen() {
+	public SkillsScreen(Screen parent) {
 		super(Component.translatable("screen.lifepath.skills.title"));
+		this.parent = parent;
+	}
+
+	/** As many rows as the window fits, so a big window shows every skill. */
+	private int rowsVisible() {
+		int fit = (height - OUTSIDE_H - HEAD_H) / ROW_H;
+		return Math.max(3, Math.min(fit, Math.max(8, ClientCharacterState.skills().size())));
+	}
+
+	private int panelHeight() {
+		return HEAD_H + rowsVisible() * ROW_H + 2;
+	}
+
+	private int panelTop() {
+		return Math.max(6, (height - panelHeight() - 14) / 2);
+	}
+
+	private int maxScroll() {
+		return Math.max(0, (ClientCharacterState.skills().size() - rowsVisible()) * ROW_H);
+	}
+
+	@Override
+	public void onClose() {
+		minecraft.setScreen(parent);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		return GuiText.closesOnCharacterKey(this, keyCode, scanCode)
+				|| super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
 		renderBackground(context, mouseX, mouseY, delta);
 		int left = width / 2 - 120;
-		int top = height / 2 - 90;
+		int top = panelTop();
 		int panelW = 240;
-		int panelH = ROWS_VISIBLE * ROW_H + 30;
+		int panelH = panelHeight();
+		scroll = Math.min(scroll, maxScroll());
 		context.fill(left - 4, top - 4, left + panelW + 4, top + panelH + 4, PANEL_EDGE);
 		context.fill(left - 3, top - 3, left + panelW + 3, top + panelH + 3, PANEL);
 
@@ -58,17 +93,18 @@ public class SkillsScreen extends Screen {
 			return;
 		}
 
-		context.enableScissor(left, top + 18, left + panelW, top + panelH);
+		context.enableScissor(left, top + HEAD_H - 2, left + panelW, top + panelH);
 		// Tooltips are captured while rows render but drawn after the scissor
 		// closes — renderTooltip draws immediately, so anything painted here
 		// would be clipped to the panel edge.
 		List<FormattedCharSequence> tooltip = null;
-		int y = top + 20 - scroll;
+		int y = top + HEAD_H - scroll;
 		for (int i = 0; i < skills.size(); i++) {
 			SkillCard c = skills.get(i);
 			if (y + ROW_H > top + 18 && y < top + panelH) {
 				boolean hovered = mouseX >= left && mouseX <= left + panelW
-						&& mouseY >= y && mouseY < y + ROW_H;
+						&& mouseY >= y && mouseY < y + ROW_H
+						&& mouseY >= top + HEAD_H - 2 && mouseY < top + panelH;
 				if (hovered) {
 					context.fill(left, y - 1, left + panelW, y + ROW_H - 1,
 							0x22FFFFFF);
@@ -144,6 +180,15 @@ public class SkillsScreen extends Screen {
 			y += ROW_H;
 		}
 		context.disableScissor();
+		if (maxScroll() > 0) {
+			int trackTop = top + HEAD_H, trackH = panelH - HEAD_H;
+			int thumbH = Math.max(10, trackH * rowsVisible() / skills.size());
+			int thumbY = trackTop + (trackH - thumbH) * scroll / maxScroll();
+			context.fill(left + panelW + 1, trackTop, left + panelW + 3,
+					trackTop + trackH, 0xFF2E2E36);
+			context.fill(left + panelW + 1, thumbY, left + panelW + 3,
+					thumbY + thumbH, 0xFF8A8A9A);
+		}
 		if (tooltip != null) {
 			context.renderTooltip(font, tooltip, mouseX, mouseY);
 		}
@@ -179,14 +224,14 @@ public class SkillsScreen extends Screen {
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		List<SkillCard> skills = ClientCharacterState.skills();
 		int left = width / 2 - 120;
-		int top = height / 2 - 90;
-		int y = top + 20 - scroll;
+		int top = panelTop();
+		int y = top + HEAD_H - scroll;
 		int idx = (int) ((mouseY - y) / ROW_H);
 		if (button == 0 && mouseX >= left && mouseX <= left + 240
 				&& idx >= 0 && idx < skills.size()) {
 			double rowTop = y + idx * ROW_H;
 			if (mouseY >= rowTop && mouseY < rowTop + ROW_H
-					&& mouseY >= top + 18) {
+					&& mouseY >= top + HEAD_H - 2 && mouseY < top + panelHeight()) {
 				minecraft.setScreen(new SkillDetailScreen(skills.get(idx), this));
 				return true;
 			}
@@ -197,9 +242,7 @@ public class SkillsScreen extends Screen {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY,
 			double horizontalAmount, double verticalAmount) {
-		List<SkillCard> skills = ClientCharacterState.skills();
-		int max = Math.max(0, skills.size() * ROW_H - ROWS_VISIBLE * ROW_H);
-		scroll = (int) Math.max(0, Math.min(max, scroll - verticalAmount * ROW_H));
+		scroll = (int) Math.max(0, Math.min(maxScroll(), scroll - verticalAmount * ROW_H));
 		return true;
 	}
 }

@@ -129,6 +129,8 @@ public final class CharacterPersistence {
 				}
 			}
 		}
+		// Saves from before 1.3.0 can carry meters of a species the character left.
+		com.dwurdy.lifepath.species.SpeciesService.dropForeignResources(data);
 		for (ResourceLocation id : new ArrayList<>(data.resources().keySet())) {
 			if (unknown("resource", id)) {
 				drop("resource", id);

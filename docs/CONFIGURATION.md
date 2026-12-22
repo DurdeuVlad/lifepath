@@ -33,6 +33,7 @@ differ between the two rule sets. Edit single settings afterwards to mix them.
 |---|---|---|
 | `gates.toml` `enabled` | `false` | `true` |
 | `skills.toml` `global_xp_multiplier` | `5.0` | `1.0` |
+| `skills.toml` `early_level_boost` | `4.0` | `1.0` |
 | `skills.toml` `outcome_penalties` | `false` | `true` |
 | `skills.toml` `quality_stamps` | `gear` | `all` |
 | `encumbrance.toml` `enabled` | `false` | `true` |
@@ -75,6 +76,7 @@ The required levels are datapack data: `gate/*.json`, and `material_gates` in
 | `band_master` | `80` | `0 < v ≤ 100` | "Master" starts. |
 | `band_legendary` | `95` | `0 < v ≤ 100` | "Legendary" starts. |
 | `global_xp_multiplier` | `5.0` (hardcore `1.0`) | `0 ≤ v ≤ 1000` | Multiplies all skill XP awards (the `lifepath:global_multiplier` modifier). |
+| `early_level_boost` | `4.0` (hardcore `1.0`) | `1 to 100` | XP multiplier at level 0. It fades out evenly until level 20, so the first levels of a skill come within minutes. `1` turns it off. |
 | `mining/farming/smithing/fishing/foraging/engineering_xp_multiplier` | `1.0` | `0 ≤ v ≤ 1000` | Per-skill XP multiplier: shipped keys cover these six original skills only; newer skills are governed by `global_xp_multiplier` and aptitude/species modifiers. |
 | `aptitude_{d,c,b,a,s}_xp_multiplier` | `0.70 / 0.90 / 1.00 / 1.25 / 1.50` | `0 ≤ v ≤ 100` | XP multiplier per aptitude grade. |
 | `aptitude_{d,c,b,a,s}_decay_multiplier` | `1.25 / 1.10 / 1.00 / 0.80 / 0.60` | `0 ≤ v ≤ 100` | Decay-rate multiplier per aptitude grade (lower grades decay faster). |

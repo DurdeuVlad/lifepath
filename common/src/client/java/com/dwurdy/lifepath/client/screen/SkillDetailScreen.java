@@ -478,6 +478,12 @@ public class SkillDetailScreen extends Screen {
 	}
 
 	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		return GuiText.closesOnCharacterKey(this, keyCode, scanCode)
+				|| super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
 	public void onClose() {
 		minecraft.setScreen(parent);
 	}

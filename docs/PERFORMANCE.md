@@ -79,6 +79,15 @@ approaches its budget.
 - `ResourceUpdatePayload`/`FeedbackPayload` wire size — fixed-size codec
   records, negligible; instrumented count already exists via `sync.resource_update`.
 
+## Live server results (1.3.0)
+
+Repeated on 2026-12-22 with the 1.3.0 NeoForge jar.
+
+- HeapHammer 1.2.4 `entities`, 6 cycles and 2 warmup, explicit GC, beside the
+  27 mods below: PASS, retained heap +0.44 MB over the run.
+- 40 joins and leaves, 10 players at a time, on Lifepath alone: a class
+  histogram afterwards shows no player and no Lifepath character in memory.
+
 ## Live server results (1.2.0)
 
 NeoForge 21.1.252 dedicated server, one test client.

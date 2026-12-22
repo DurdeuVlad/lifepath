@@ -250,6 +250,14 @@ public final class IdentitySummary {
 		if (form != null) {
 			return form.displayName();
 		}
+		var specialization = LifepathContent.specializations().get(id);
+		if (specialization != null) {
+			return specialization.displayName();
+		}
+		var resource = LifepathContent.resources().get(id);
+		if (resource != null) {
+			return resource.displayName();
+		}
 		return id.getPath();
 	}
 

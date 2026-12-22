@@ -61,6 +61,7 @@ public final class ClientCharacterState {
 	public static void applyIdentity(com.dwurdy.lifepath.network.s2c
 			.IdentitySummaryPayload payload) {
 		identity = payload;
+		com.dwurdy.lifepath.client.ability.ClientAbilityState.forgetUnowned(payload);
 	}
 
 	/** Latest identity summary — never null (empty until first sync). */
