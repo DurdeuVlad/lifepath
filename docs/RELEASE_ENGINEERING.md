@@ -32,9 +32,9 @@ command is what CI runs and what produced `1.0.0-beta.1`.
 
 `CHANGELOG.md` is **curated**, one `## <version> — <label>` section per
 release (beta entry documents what's-in/limitations/reporting/distribution).
-Written by hand at release time — not generated — because tester-facing notes
-need judgement about scope. CI release notes are auto-generated as a starting
-point; copy the curated section into the release body.
+Written by hand in `CHANGELOG.md`, because player-facing notes need judgement
+about scope. The release workflow copies that version's section to the GitHub
+release and to both CurseForge files, and fails when the section is missing.
 
 ## CI
 
@@ -48,7 +48,7 @@ merge blocker.
 `.github/workflows/release.yml` — pushing a `v*` tag fails fast unless the
 tag matches `version=` in `gradle.properties` (`v1.0.0-beta.1` ↔
 `1.0.0-beta.1`), then builds clean, writes `sha256` checksums, and creates
-a **draft** GitHub Release with the jars + checksums + generated notes
+a **draft** GitHub Release with the jars, checksums and the CHANGELOG.md section
 (`fail_on_unmatched_files` is on — a missing artifact fails the workflow
 instead of shipping an empty release). Draft (not published) so the
 curated changelog section is attached before anyone sees it. Tagging:

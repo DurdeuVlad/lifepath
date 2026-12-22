@@ -39,6 +39,9 @@ fabric/run-client/
 fabric-server.log
 release/
 tools/bot/*.log
+tools/bot/nfcmd/
+tools/bot/channels_extra.json
+tools/bot/setup_failed.bin
 __pycache__/
 
 !docs/promo/out/

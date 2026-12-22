@@ -88,22 +88,36 @@ jobs:
           echo "releasetype=$t" >> "$GITHUB_OUTPUT"
           echo "resolved: version=$v releasetype=$t"
 
+      # The release page shows the same text as CHANGELOG.md. This step also
+      # runs for a release made by hand in the web UI, so its text is kept.
+      - name: Release notes from the changelog
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v="${{ steps.meta.outputs.version }}"
+          awk -v head="## [$v]" 'index($0, "## [") == 1 { on = index($0, head) == 1; next } on' \
+            CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for $v"
+            exit 1
+          fi
+          {
+            echo "### Files"
+            echo
+            echo "| Loader | File | Requires |"
+            echo "|---|---|---|"
+            echo "| NeoForge 21.1+ (MC 1.21.1) | \`lifepath-$v-neoforge.jar\` | NeoForge only |"
+            echo "| Fabric 0.16.10+ (MC 1.21.1) | \`lifepath-$v-fabric.jar\` | Fabric API 0.116.0+ |"
+            echo
+            echo "\`checksums.txt\` covers every jar."
+          } >> release-notes.md
+
       - name: Draft release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          generate_release_notes: true
           fail_on_unmatched_files: true
-          body: |
-            **Lifepath ${{ github.ref_name }}** — multi-loader release. **NeoForge 1.21.1 is the primary loader**; Fabric 1.21.1 ships as secondary support.
-
-            | Loader | File | Requires |
-            |---|---|---|
-            | NeoForge 21.1+ (MC 1.21.1) | `lifepath-*-neoforge.jar` | NeoForge only |
-            | Fabric 0.16.10+ (MC 1.21.1) | `lifepath-*-fabric.jar` | Fabric API 0.116.0+ |
-
-            `checksums.txt` covers every jar.
+          body_path: release-notes.md
           files: |
             neoforge/build/libs/lifepath-*-neoforge.jar
             neoforge/build/libs/lifepath-*-neoforge-sources.jar
