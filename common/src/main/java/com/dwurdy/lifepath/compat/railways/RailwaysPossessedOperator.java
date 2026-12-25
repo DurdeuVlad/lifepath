@@ -14,10 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Steam 'n' Rails possessed-conductor operator seam (NeoForge-only, gated by
- * {@code lifepath.compat.railways.mixins.json}'s {@code requiredMods=
- * ["railways"]} — railways hard-depends on create, so the create adapter is
- * always present when this runs).
+ * Steam 'n' Rails possessed-conductor operator seam (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there).
  *
  * <p><b>The gap:</b> verified against Steam 'n' Rails 1.7.4 for 1.20.1 —
  * {@code ConductorEntity$RemoteControlGoal} drives trains through

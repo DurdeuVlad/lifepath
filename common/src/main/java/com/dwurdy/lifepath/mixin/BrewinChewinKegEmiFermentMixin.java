@@ -15,15 +15,15 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
  * Brewin' And Chewin' keg pours → alcohol XP, EMI fermenting-recipe path
- * (NeoForge-only, gated by the {@code lifepath.compat.brewinandchewin
- * .mixins.json} config's {@code requiredMods}). Verified against BnC 4.5.0
- * bytecode: {@code EMIFillFermentingRecipeServerboundPacket.handle(
- * ServerPlayer)} defers to a {@code lambda$handle$0} that empties the keg
- * tank into the player's containers via
- * {@code KegBlockEntity.extractInGui} (two call sites) and returns the
- * filled items to the player's inventory. Wrapped at the call sites where
- * the {@link ServerPlayer} is in scope; if a BnC update renames the lambda
- * this hook silently skips rather than failing. Attributed to the player.
+ * (Forge only, applied by {@code CompatMixinPlugin} when the mod is there).
+ * Verified on 1.21.1 against BnC 4.5.0 bytecode: {@code
+ * EMIFillFermentingRecipeServerboundPacket.handle( ServerPlayer)} defers to a
+ * {@code lambda$handle$0} that empties the keg tank into the player's
+ * containers via {@code KegBlockEntity.extractInGui} (two call sites) and
+ * returns the filled items to the player's inventory. Wrapped at the call
+ * sites where the {@link ServerPlayer} is in scope; if a BnC update renames
+ * the lambda this hook silently skips rather than failing. Attributed to the
+ * player.
  */
 @Pseudo
 @Mixin(targets = "umpaz.brewinandchewin.common.network.serverbound.EMIFillFermentingRecipeServerboundPacket$Handler",

@@ -10,18 +10,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Create mechanical-harvester cuts → attended-automation farming XP
- * (NeoForge-only, gated by the {@code lifepath.compat.create.mixins.json}
- * config's {@code requiredMods}). Verified against Create 6.0.10 bytecode:
- * {@code HarvesterMovementBehaviour.visitNewPosition} harvests through
- * {@code BlockHelper.destroyBlockAs(level, pos, null, tool, chance, drop)}
- * — a null player again, so the act is invisible to every player-gated
- * producer. Injecting immediately before that call site lands after
- * Create's own validity checks ({@code isValidCrop}/{@code isValidOther},
+ * Create mechanical-harvester cuts → attended-automation farming XP (Forge
+ * only, applied by {@code CompatMixinPlugin} when the mod is there). Verified
+ * on 1.21.1 against Create 6.0.10 bytecode: {@code
+ * HarvesterMovementBehaviour.visitNewPosition} harvests through {@code
+ * BlockHelper.destroyBlockAs(level, pos, null, tool, chance, drop)} — a null
+ * player again, so the act is invisible to every player-gated producer.
+ * Injecting immediately before that call site lands after Create's own
+ * validity checks ({@code isValidCrop}/{@code isValidOther},
  * air/NON_HARVESTABLE early-returns) while the pre-harvest block state is
- * still readable — the one point that is both committed and observable.
- * A TAIL hook would miss: the block is already replaced by the replanted or
- * air state by then, and plain {@code @At("TAIL")} also fires on the
+ * still readable — the one point that is both committed and observable. A
+ * TAIL hook would miss: the block is already replaced by the replanted or air
+ * state by then, and plain {@code @At("TAIL")} also fires on the
  * early-returns for invalid crops.
  */
 @Pseudo

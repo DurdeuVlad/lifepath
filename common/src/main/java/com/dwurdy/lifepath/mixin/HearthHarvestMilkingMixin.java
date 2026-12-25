@@ -13,9 +13,8 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hearth &amp; Harvest bottle-milking seam (LP-INT-2), gated by
- * {@code lifepath.compat.hearthandharvest.mixins.json}'s
- * {@code requiredMods}.
+ * Hearth &amp; Harvest bottle-milking seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>HH's {@code CowMilking}/{@code GoatMilking} NeoForge handlers milk
  * cows/goats with a glass bottle directly inside

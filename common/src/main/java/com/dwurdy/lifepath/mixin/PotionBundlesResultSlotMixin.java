@@ -10,14 +10,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * PotionBundles brewing-facet XP seam (NeoForge-only, gated by the {@code
- * lifepath.compat.potionbundles.mixins.json} config's {@code requiredMods}).
- * {@code PotionBundleRecipe} is a crafting-grid {@code CustomRecipe} — the
- * bundle take funnels through vanilla's {@code ResultSlot.onTake}, the same
- * place {@code CraftingResultSlotMixin} already pays CRAFTING. This second
- * hook on the same method adds the BREWING emit for stacks in the
- * {@code potionbundles} namespace only; everything else returns early.
- * No {@link org.spongepowered.asm.mixin.Pseudo} — the target is vanilla.
+ * PotionBundles brewing-facet XP seam (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). {@code PotionBundleRecipe} is a
+ * crafting-grid {@code CustomRecipe} — the bundle take funnels through
+ * vanilla's {@code ResultSlot.onTake}, the same place {@code
+ * CraftingResultSlotMixin} already pays CRAFTING. This second hook on the
+ * same method adds the BREWING emit for stacks in the {@code potionbundles}
+ * namespace only; everything else returns early. No {@link
+ * org.spongepowered.asm.mixin.Pseudo} — the target is vanilla.
  */
 @Mixin(ResultSlot.class)
 public abstract class PotionBundlesResultSlotMixin {

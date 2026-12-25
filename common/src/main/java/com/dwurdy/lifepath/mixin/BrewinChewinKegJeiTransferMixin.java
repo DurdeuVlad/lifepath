@@ -12,14 +12,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Brewin' And Chewin' keg pours → alcohol XP, JEI recipe-transfer path
- * (NeoForge-only, gated by the {@code lifepath.compat.brewinandchewin
- * .mixins.json} config's {@code requiredMods}). Verified against BnC 4.5.0
- * bytecode: {@code FermentingTransferServer.setItems(Player, ...)} drains
- * the keg tank into containers via {@code extractFromFluidTank} (two call
- * sites) and stows the produced stacks into the player's inventory. The
- * produced list is captured at the call site where the {@link Player} is in
- * scope. Attributed to that player.
+ * Brewin' And Chewin' keg pours → alcohol XP, JEI recipe-transfer path (Forge
+ * only, applied by {@code CompatMixinPlugin} when the mod is there). Verified
+ * on 1.21.1 against BnC 4.5.0 bytecode: {@code
+ * FermentingTransferServer.setItems(Player, ...)} drains the keg tank into
+ * containers via {@code extractFromFluidTank} (two call sites) and stows the
+ * produced stacks into the player's inventory. The produced list is captured
+ * at the call site where the {@link Player} is in scope. Attributed to that
+ * player.
  */
 @Pseudo
 @Mixin(targets = "umpaz.brewinandchewin.integration.jei.transfer.FermentingTransferServer",

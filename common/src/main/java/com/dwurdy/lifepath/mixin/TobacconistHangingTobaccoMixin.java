@@ -13,18 +13,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Tobacconist hanging-bundle break harvest → crafting XP (NeoForge-only,
- * gated by the {@code lifepath.compat.tobacconistmod.mixins.json} config's
- * {@code requiredMods}). Verified against tobacconistmod 4.0.0 bytecode:
- * {@code HangingTobaccoBlock} has no use-interaction — harvesting is a
- * plain block break. {@code playerWillDestroy(Level, BlockPos, BlockState,
- * Player)} is the last point the breaking player is in scope;
- * {@code onRemove} then runs {@code HangingTobaccoBlockEntity.dropContents},
- * which drops {@code getStoredLeaf()} unconditionally. The emit therefore
- * gates on the BE's {@code isFinished()} (finished bundles carry the cure
- * marker) and on a non-creative break — creative takes the
- * {@code discardContents} path and produces no drop. Attributed to the
- * breaker; non-player destruction never reaches this method.
+ * Tobacconist hanging-bundle break harvest → crafting XP (Forge only, applied
+ * by {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against tobacconistmod 4.0.0 bytecode: {@code HangingTobaccoBlock} has no
+ * use-interaction — harvesting is a plain block break. {@code
+ * playerWillDestroy(Level, BlockPos, BlockState, Player)} is the last point
+ * the breaking player is in scope; {@code onRemove} then runs {@code
+ * HangingTobaccoBlockEntity.dropContents}, which drops {@code
+ * getStoredLeaf()} unconditionally. The emit therefore gates on the BE's
+ * {@code isFinished()} (finished bundles carry the cure marker) and on a
+ * non-creative break — creative takes the {@code discardContents} path and
+ * produces no drop. Attributed to the breaker; non-player destruction never
+ * reaches this method.
  */
 @Pseudo
 @Mixin(targets = "com.diggydwarff.tobacconistmod.block.custom.HangingTobaccoBlock",

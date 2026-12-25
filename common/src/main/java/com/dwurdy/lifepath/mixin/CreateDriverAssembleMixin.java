@@ -19,20 +19,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Create contraption-driver "assemble now" clicks → engineering XP
- * (NeoForge-only, gated by the {@code lifepath.compat.create.mixins.json}
- * config's {@code requiredMods}). Verified against Create 6.0.10 bytecode:
- * every driver block implements the same
- * {@code useItemOn(stack, state, level, pos, player, hand, hit)} — the
+ * Create contraption-driver "assemble now" clicks → engineering XP (Forge
+ * only, applied by {@code CompatMixinPlugin} when the mod is there). Verified
+ * on 1.21.1 against Create 6.0.10 bytecode: every driver block implements the
+ * same {@code useItemOn(stack, state, level, pos, player, hand, hit)} — the
  * {@code mayBuild()}/{@code isShiftKeyDown()} (shift disassembles) and
- * non-empty-hand checks bail early with {@code FAIL} or
- * {@code PASS_TO_DEFAULT_BLOCK_INTERACTION} depending on the block, then
- * on the server the empty-hand path calls
- * {@code withBlockEntityDo(level, pos, be -> be.assembleNextTick = true)}
- * and returns {@code InteractionResult.SUCCESS}. One mixin over all
- * seven drivers covers every manual contraption assembly — mechanical,
- * windmill and clockwork bearings, piston, pulley, gantry carriage and
- * elevator pulley.
+ * non-empty-hand checks bail early with {@code FAIL} or {@code
+ * PASS_TO_DEFAULT_BLOCK_INTERACTION} depending on the block, then on the
+ * server the empty-hand path calls {@code withBlockEntityDo(level, pos, be ->
+ * be.assembleNextTick = true)} and returns {@code InteractionResult.SUCCESS}.
+ * One mixin over all seven drivers covers every manual contraption assembly —
+ * mechanical, windmill and clockwork bearings, piston, pulley, gantry
+ * carriage and elevator pulley.
  *
  * <p>{@code SUCCESS} is only reachable after Create's own gates passed, so
  * the RETURN check needs no mayBuild/shift re-check — the residual

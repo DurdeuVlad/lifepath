@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Naturalist egg-laying breed seam (LP-INT-2), gated by
- * {@code lifepath.compat.naturalist.mixins.json}'s {@code requiredMods}.
+ * Naturalist egg-laying breed seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code EggLayingBreedGoal.breed} replaces the whole
  * {@code spawnChildFromBreeding} body: it awards the vanilla bred-animal

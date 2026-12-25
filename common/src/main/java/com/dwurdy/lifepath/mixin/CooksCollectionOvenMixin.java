@@ -9,14 +9,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 
 /**
- * Cook's Collection oven takes → Cooking XP (NeoForge-only, gated by the
- * {@code lifepath.compat.cookscollection.mixins.json} config's
- * {@code requiredMods}). Verified against cookscollection 0.5.7 bytecode:
- * the result slot {@code ModResultSlot extends SlotItemHandler} overrides
- * {@code onTake}, and {@code OvenMenu.quickMoveStack} → {@code Slot.onTake}
- * covers shift-click — the same slot-seam shape as the Farmer's Delight
- * cooking pot, so it emits the same cooking-domain craft activity.
- * Attributed to whoever takes the meal.
+ * Cook's Collection oven takes → Cooking XP (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified on 1.21.1 against
+ * cookscollection 0.5.7 bytecode: the result slot {@code ModResultSlot
+ * extends SlotItemHandler} overrides {@code onTake}, and {@code
+ * OvenMenu.quickMoveStack} → {@code Slot.onTake} covers shift-click — the
+ * same slot-seam shape as the Farmer's Delight cooking pot, so it emits the
+ * same cooking-domain craft activity. Attributed to whoever takes the meal.
  */
 @Pseudo
 @Mixin(targets = "com.baisylia.cookscollection.screen.slot.ModResultSlot",

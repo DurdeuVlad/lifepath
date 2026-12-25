@@ -15,9 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Icy's Better Horses cart-interaction seam (LP-INT-2), gated by
- * {@code lifepath.compat.icys_better_horses.mixins.json}'s
- * {@code requiredMods}.
+ * Icy's Better Horses cart-interaction seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code HorseCartEntity.interactAt} is the player funnel for the
  * horse-cart entity: attaching/removing chests and ploughs, opening the

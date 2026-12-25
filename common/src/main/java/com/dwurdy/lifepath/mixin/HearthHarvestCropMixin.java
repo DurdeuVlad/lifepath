@@ -13,9 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hearth &amp; Harvest crop-harvest seam (LP-INT-2), gated by
- * {@code lifepath.compat.hearthandharvest.mixins.json}'s
- * {@code requiredMods}.
+ * Hearth &amp; Harvest crop-harvest seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>HH's tall/multiblock crops harvest on right-click through their own
  * {@code IHarvestable.harvestBlock} funnel — corn stalk

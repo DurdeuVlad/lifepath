@@ -17,17 +17,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Farmers Respite kettle container-pour → Brewing XP (NeoForge-only,
- * gated by the {@code lifepath.compat.farmersrespite.mixins.json} config's
- * {@code requiredMods}). Verified against farmersrespite 3.0.1 bytecode:
- * {@code KettleBlock.useItemOn} routes container interactions (cups,
- * bottles, jars) into {@code KettleBlockEntity.fluidExtract
- * (KettleBlockEntity, ItemStack, boolean)}, which either fills the held
- * container from the tank or drains the container in — the returned stack
- * is what the player receives. The emit fires only when the result is one
- * of the mod's registered drink items ({@code isKnownDrinkItem}), so
- * pouring tea/coffee/cider pays while dumping an ingredient or drawing
- * plain water earns nothing. Attributed to the interacting player.
+ * Farmers Respite kettle container-pour → Brewing XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against farmersrespite 3.0.1 bytecode: {@code KettleBlock.useItemOn} routes
+ * container interactions (cups, bottles, jars) into {@code
+ * KettleBlockEntity.fluidExtract (KettleBlockEntity, ItemStack, boolean)},
+ * which either fills the held container from the tank or drains the container
+ * in — the returned stack is what the player receives. The emit fires only
+ * when the result is one of the mod's registered drink items ({@code
+ * isKnownDrinkItem}), so pouring tea/coffee/cider pays while dumping an
+ * ingredient or drawing plain water earns nothing. Attributed to the
+ * interacting player.
  */
 @Pseudo
 @Mixin(targets = "umpaz.farmersrespite.common.block.KettleBlock", remap = false)

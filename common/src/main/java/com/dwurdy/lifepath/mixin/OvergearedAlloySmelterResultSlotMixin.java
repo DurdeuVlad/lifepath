@@ -12,13 +12,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Smithing XP for alloy-furnace take-outs (NeoForge-only,
- * {@code requiredMods=["overgeared"]}). {@code AlloySmelterMenu$1} is the
- * output slot — a NeoForge {@code SlotItemHandler} subclass with its own
- * {@code onTake} (awards the smelter's stored experience), so no vanilla
- * slot hook ever fires. This is the documented-but-missing half of the
- * adapter's "alloy furnace outputs taken from menus" coverage: alloyed
- * ingots (steel, etc.) now publish a smithing take with outcome scaling.
+ * Smithing XP for alloy-furnace take-outs (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). {@code AlloySmelterMenu$1} is
+ * the output slot — a NeoForge {@code SlotItemHandler} subclass with its own
+ * {@code onTake} (awards the smelter's stored experience), so no vanilla slot
+ * hook ever fires. This is the documented-but-missing half of the adapter's
+ * "alloy furnace outputs taken from menus" coverage: alloyed ingots (steel,
+ * etc.) now publish a smithing take with outcome scaling.
  */
 @Pseudo
 @Mixin(targets = "net.stirdrem.overgeared.screen.AlloySmelterMenu$1",

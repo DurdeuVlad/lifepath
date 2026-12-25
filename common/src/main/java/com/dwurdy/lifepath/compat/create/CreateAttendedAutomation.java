@@ -37,13 +37,12 @@ import net.minecraft.world.level.block.state.properties.Property;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Create "attended automation pays the operator" adapter (NeoForge-only,
- * gated by {@code lifepath.compat.create.mixins.json}'s
- * {@code requiredMods=["create"]}). Policy: unattended automation stays
- * NON_PLAYER — a machine act with no controller emits exactly what it did
- * before (nothing). When a player is actively driving a contraption, the
- * blocks the machine breaks or harvests are re-attributed to that player at
- * the normal producer rates/shapes.
+ * Create "attended automation pays the operator" adapter (Forge only, applied
+ * by {@code CompatMixinPlugin} when the mod is there). Policy: unattended
+ * automation stays NON_PLAYER — a machine act with no controller emits
+ * exactly what it did before (nothing). When a player is actively driving a
+ * contraption, the blocks the machine breaks or harvests are re-attributed to
+ * that player at the normal producer rates/shapes.
  *
  * <p><b>Why the emit boundary is inside Create, not {@code isAutomation}:</b>
  * verified against Create 6.0.10 bytecode — contraption actors destroy blocks

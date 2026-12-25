@@ -19,16 +19,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Kaleidoscope Tavern shaker pickups → alcohol XP (NeoForge-only, gated by the
- * {@code lifepath.compat.kaleidoscopetavern.mixins.json} config's
- * {@code requiredMods}). Verified against kaleidoscopetavern 1.2.0 bytecode:
- * the take-out is a pickup — {@code ShakerBlock.useItemOn} on an empty
- * main-hand drops the shaker block item (contents included) into the taker's
- * inventory and sets the block to air; the crafted cocktail lives in
- * {@code ShakerBlockEntity.getResult()}. Snapshot the result at HEAD only for
- * the pickup branch (main hand + empty held stack + server side), emit on a
- * {@code SUCCESS} return — ingredient inserts and client replays can't trip it.
- * Attributed to the taker.
+ * Kaleidoscope Tavern shaker pickups → alcohol XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against kaleidoscopetavern 1.2.0 bytecode: the take-out is a pickup —
+ * {@code ShakerBlock.useItemOn} on an empty main-hand drops the shaker block
+ * item (contents included) into the taker's inventory and sets the block to
+ * air; the crafted cocktail lives in {@code ShakerBlockEntity.getResult()}.
+ * Snapshot the result at HEAD only for the pickup branch (main hand + empty
+ * held stack + server side), emit on a {@code SUCCESS} return — ingredient
+ * inserts and client replays can't trip it. Attributed to the taker.
  */
 @Pseudo
 @Mixin(targets = "com.github.ysbbbbbb.kaleidoscopetavern.block.mixology.ShakerBlock",

@@ -17,14 +17,13 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
  * Brewin' And Chewin' keg pours → alcohol XP, recipe-book autofill path
- * (NeoForge-only, gated by the {@code lifepath.compat.brewinandchewin
- * .mixins.json} config's {@code requiredMods}). Verified against BnC 4.5.0
- * bytecode: {@code KegPlaceRecipe.handleRecipeClicked} empties the keg tank
- * into the player's containers via {@code KegBlockEntity.extractInGui}
- * (three call sites) while placing a fermenting recipe. The player isn't a
- * parameter — resolved reflectively through the inherited
- * {@code ServerPlaceRecipe.inventory} field. Attributed to the player whose
- * menu is open; unresolvable → no XP.
+ * (Forge only, applied by {@code CompatMixinPlugin} when the mod is there).
+ * Verified on 1.21.1 against BnC 4.5.0 bytecode: {@code
+ * KegPlaceRecipe.handleRecipeClicked} empties the keg tank into the player's
+ * containers via {@code KegBlockEntity.extractInGui} (three call sites) while
+ * placing a fermenting recipe. The player isn't a parameter — resolved
+ * reflectively through the inherited {@code ServerPlaceRecipe.inventory}
+ * field. Attributed to the player whose menu is open; unresolvable → no XP.
  */
 @Pseudo
 @Mixin(targets = "umpaz.brewinandchewin.common.block.entity.container.KegPlaceRecipe",

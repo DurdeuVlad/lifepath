@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Naturalist dragonfly feed seam (LP-INT-2), gated by
- * {@code lifepath.compat.naturalist.mixins.json}'s {@code requiredMods}.
+ * Naturalist dragonfly feed seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>The dragonfly is a {@code PathfinderMob}, not an {@code Animal} — its
  * chorus-fruit feed (which sets up the dragon's-breath cloud capture) never
@@ -30,7 +30,7 @@ public abstract class NaturalistDragonflyMixin {
 	@Inject(method = Srg.MOB_INTERACT, at = @At("TAIL"), require = 0)
 	private void lifepath$natDragonflyFed(Player player, InteractionHand hand,
 			CallbackInfoReturnable<InteractionResult> cir) {
-		// Verified against naturalist 2.0.4 bytecode: the feed branch is
+		// Verified on 1.21.1 against naturalist 2.0.4 bytecode: the feed branch is
 		// gated on Items.CHORUS_FRUIT. Other consumed interacts (glass-jar
 		// capture) are catches, not feeds — gate on the same item so the
 		// marker stays honest.

@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Naturalist bug-net seam (LP-INT-2), gated by
- * {@code lifepath.compat.naturalist.mixins.json}'s {@code requiredMods}.
+ * Naturalist bug-net seam (LP-INT-2), applied by {@code CompatMixinPlugin}
+ * when the mod is there.
  *
  * <p>{@code BugNetItem.interactLivingEntity} runs inside the item-side
  * {@code ItemStack.interactLivingEntity} funnel, which already emits

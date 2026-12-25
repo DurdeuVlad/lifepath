@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Naturalist clam pearl-take seam (LP-INT-2), gated by
- * {@code lifepath.compat.naturalist.mixins.json}'s {@code requiredMods}.
+ * Naturalist clam pearl-take seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>Naturalist's {@code Clam} is a {@code WaterAnimal} — not an
  * {@code Animal} — so the vanilla {@code mobInteract} seam never observes

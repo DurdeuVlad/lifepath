@@ -14,9 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Trotting Wagons event-side load/unload seams (LP-INT-2), gated by
- * {@code lifepath.compat.trotting_wagons.mixins.json}'s
- * {@code requiredMods}.
+ * Trotting Wagons event-side load/unload seams (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code CommonEvents.onEntityInteract} owns the mob-side half of wagon
  * handling — none of it passes through {@code AbstractWagon.tryMountMob}:

@@ -16,13 +16,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Brewin' And Chewin' keg pours → alcohol XP, in-world path (NeoForge-only,
- * gated by the {@code lifepath.compat.brewinandchewin.mixins.json} config's
- * {@code requiredMods}). Verified against BnC 4.5.0 bytecode:
- * {@code KegBlock.useItemOn} calls {@code KegBlockEntity.extractInWorld(
- * ItemStack, int, boolean)} and hands every produced stack to the interacting
- * player — the keg has no vanilla-style result slot, so the take is wrapped at
- * the call site where the player is still in scope. Attributed to the pourer.
+ * Brewin' And Chewin' keg pours → alcohol XP, in-world path (Forge only,
+ * applied by {@code CompatMixinPlugin} when the mod is there). Verified on
+ * 1.21.1 against BnC 4.5.0 bytecode: {@code KegBlock.useItemOn} calls {@code
+ * KegBlockEntity.extractInWorld( ItemStack, int, boolean)} and hands every
+ * produced stack to the interacting player — the keg has no vanilla-style
+ * result slot, so the take is wrapped at the call site where the player is
+ * still in scope. Attributed to the pourer.
  */
 @Pseudo
 @Mixin(targets = "umpaz.brewinandchewin.common.block.KegBlock", remap = false)

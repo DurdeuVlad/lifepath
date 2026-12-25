@@ -20,9 +20,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Create Horsepower harness seam (LP-INT-2), gated by
- * {@code lifepath.compat.createhorsepower.mixins.json}'s
- * {@code requiredMods}.
+ * Create Horsepower harness seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code HorseCrankBlock.useWithoutItem} verifies a nearby player-leashed
  * mob against config, then {@code LeadItem.bindPlayerMobs(player, level,

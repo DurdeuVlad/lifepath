@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Rescue XP seam for First Aid (New) — the "medic saves another player"
- * path, complementing the self-treatment hooks. Verified against firstaid
+ * path, complementing the self-treatment hooks. Verified on 1.21.1 against firstaid
  * 1.3.4 bytecode: every revive funnels through
  * {@code EventHandler.completeRescue(ServerPlayer, InteractionTarget)} —
  * the hold-to-rescue progress ticking in {@code tickRescueProgress} and the

@@ -11,9 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hearth &amp; Harvest cask take-out seam (LP-INT-2), gated by
- * {@code lifepath.compat.hearthandharvest.mixins.json}'s
- * {@code requiredMods}.
+ * Hearth &amp; Harvest cask take-out seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>The aging cask's result slot ({@code CaskResultSlot.onTake}) is the
  * single funnel for aged outputs (wine/cider). Same convention as the

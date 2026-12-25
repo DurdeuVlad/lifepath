@@ -12,16 +12,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Butchery knife-cutup XP seam (NeoForge-only, gated by the {@code
- * lifepath.compat.butchery.mixins.json} config's {@code requiredMods}).
- * Verified against butchery 5.2 bytecode: every carcass right-clicked with a
- * knife-tag item routes through one of 138 generated
- * {@code *cutupProcedure} classes. Each guards "clicked block == my carcass
- * variant" inside {@code execute}, then converts the block and damages the
- * knife — {@code ItemStack.hurtAndBreak(I, ServerLevel, ServerPlayer,
- * Consumer)} is the commit marker in all 138 (the five classes without the
- * private {@code execute(Event, ...)} delegate carry it in the public body
- * instead, so both overloads are injected).
+ * Butchery knife-cutup XP seam (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified on 1.21.1 against
+ * butchery 5.2 bytecode: every carcass right-clicked with a knife-tag item
+ * routes through one of 138 generated {@code *cutupProcedure} classes. Each
+ * guards "clicked block == my carcass variant" inside {@code execute}, then
+ * converts the block and damages the knife — {@code ItemStack.hurtAndBreak(I,
+ * ServerLevel, ServerPlayer, Consumer)} is the commit marker in all 138 (the
+ * five classes without the private {@code execute(Event, ...)} delegate carry
+ * it in the public body instead, so both overloads are injected).
  *
  * <p>The carcass subject is captured at HEAD because the success branch
  * rewrites it to the drained variant before the marker fires. The emit

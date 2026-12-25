@@ -17,9 +17,8 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Hearth &amp; Harvest trellis-planting seam (LP-INT-2), gated by
- * {@code lifepath.compat.hearthandharvest.mixins.json}'s
- * {@code requiredMods}.
+ * Hearth &amp; Harvest trellis-planting seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code TrellisBlock.useItemOn → applyPlant} folds a held plant item
  * (grape etc.) into the trellis's block-state {@code PLANT} property — no

@@ -12,9 +12,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Trotting Wagons mob-loading seam (LP-INT-2), gated by
- * {@code lifepath.compat.trotting_wagons.mixins.json}'s
- * {@code requiredMods}.
+ * Trotting Wagons mob-loading seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code AbstractWagon.tryMountMob} loads a nearby mob onto the wagon as
  * cargo — the only player-facing path that seats it ({@code interact}

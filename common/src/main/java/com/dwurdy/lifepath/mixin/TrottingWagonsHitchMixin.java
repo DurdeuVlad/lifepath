@@ -11,9 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Trotting Wagons hitch seam (LP-INT-2), gated by
- * {@code lifepath.compat.trotting_wagons.mixins.json}'s
- * {@code requiredMods}.
+ * Trotting Wagons hitch seam (LP-INT-2), applied by {@code CompatMixinPlugin}
+ * when the mod is there.
  *
  * <p>{@code AbstractWagon.interact → tryHitchHorse → hitchHorse(Mob, Side)}
  * is the single funnel for hitching a draft animal to a wagon — fired for

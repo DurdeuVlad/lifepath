@@ -14,18 +14,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Create train assembly at a station → engineering XP (NeoForge-only,
- * gated by the {@code lifepath.compat.create.mixins.json} config's
- * {@code requiredMods}). Verified against Create 6.0.10 bytecode:
- * {@code StationBlockEntity.assemble(UUID)} is the single server-side
- * assembly path — {@code StationEditPacket.applySettings} calls it with
- * the initiating player's {@code getUUID()} when its {@code tryAssemble}
- * flag is set. The method early-returns through a dozen validation and
- * {@code AssemblyException} paths; the one committed-success point is the
- * {@code Create.RAILWAYS.addTrain(train)} invoke near the tail (bytecode
- * ~1760), after the train is constructed, its station reservation made,
- * and its occupied signal blocks collected. Injecting there fires exactly
- * once per assembled train.
+ * Create train assembly at a station → engineering XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against Create 6.0.10 bytecode: {@code StationBlockEntity.assemble(UUID)}
+ * is the single server-side assembly path — {@code
+ * StationEditPacket.applySettings} calls it with the initiating player's
+ * {@code getUUID()} when its {@code tryAssemble} flag is set. The method
+ * early-returns through a dozen validation and {@code AssemblyException}
+ * paths; the one committed-success point is the {@code
+ * Create.RAILWAYS.addTrain(train)} invoke near the tail (bytecode ~1760),
+ * after the train is constructed, its station reservation made, and its
+ * occupied signal blocks collected. Injecting there fires exactly once per
+ * assembled train.
  *
  * <p>The UUID parameter is the initiating player — null-checked because
  * ComputerCraft's {@code StationPeripheral.assemble()} calls the same

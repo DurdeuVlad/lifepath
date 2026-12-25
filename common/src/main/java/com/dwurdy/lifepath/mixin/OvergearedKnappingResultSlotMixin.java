@@ -12,17 +12,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Smithing XP for rock-knapping take-outs (NeoForge-only, gated by
- * {@code lifepath.compat.overgeared.mixins.json}'s {@code requiredMods}).
- * The knapping menu's result slot is the anonymous
- * {@code RockKnappingMenu$2} — a plain {@code Slot} subclass whose
- * {@code onTake} calls {@code Slot.onTake} (a no-op), never
- * {@code ResultSlot.onTake}, so the vanilla crafting-take seam can't see
- * knapped heads/blades (including overgearedspartan's stone parts, whose
- * 22 knapping recipes run on this station). Both click and shift-click
- * funnel through this {@code onTake} ({@code quickMoveStack} delegates to
- * it). Emitted on the smithing lane so outcome bands can stamp forging
- * quality on the part.
+ * Smithing XP for rock-knapping take-outs (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). The knapping menu's result slot
+ * is the anonymous {@code RockKnappingMenu$2} — a plain {@code Slot} subclass
+ * whose {@code onTake} calls {@code Slot.onTake} (a no-op), never {@code
+ * ResultSlot.onTake}, so the vanilla crafting-take seam can't see knapped
+ * heads/blades (including overgearedspartan's stone parts, whose 22 knapping
+ * recipes run on this station). Both click and shift-click funnel through
+ * this {@code onTake} ({@code quickMoveStack} delegates to it). Emitted on
+ * the smithing lane so outcome bands can stamp forging quality on the part.
  */
 @Pseudo
 @Mixin(targets = "net.stirdrem.overgeared.screen.RockKnappingMenu$2",

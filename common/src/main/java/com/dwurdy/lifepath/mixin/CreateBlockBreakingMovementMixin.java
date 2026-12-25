@@ -10,17 +10,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Create contraption block-breaks → attended-automation XP (NeoForge-only,
- * gated by the {@code lifepath.compat.create.mixins.json} config's
- * {@code requiredMods}). Verified against Create 6.0.10 bytecode: mounted
- * drills, saws, ploughs, and rollers all destroy through
- * {@code BlockBreakingMovementBehaviour.destroyBlock(context, pos)} — one
- * call per block actually destroyed, including the roller's extra column
- * positions and never posted to {@code BlockEvent.BreakEvent} (Create passes
- * a null player to {@code BlockHelper.destroyBlockAs}). Injecting at HEAD of
- * the shared destroy path catches every break-capable actor in one hook —
- * the block state is still in the world at that point and the destroy
- * itself can no longer be cancelled.
+ * Create contraption block-breaks → attended-automation XP (Forge only,
+ * applied by {@code CompatMixinPlugin} when the mod is there). Verified on
+ * 1.21.1 against Create 6.0.10 bytecode: mounted drills, saws, ploughs, and
+ * rollers all destroy through {@code
+ * BlockBreakingMovementBehaviour.destroyBlock(context, pos)} — one call per
+ * block actually destroyed, including the roller's extra column positions and
+ * never posted to {@code BlockEvent.BreakEvent} (Create passes a null player
+ * to {@code BlockHelper.destroyBlockAs}). Injecting at HEAD of the shared
+ * destroy path catches every break-capable actor in one hook — the block
+ * state is still in the world at that point and the destroy itself can no
+ * longer be cancelled.
  *
  * <p>{@code onBlockBroken} was rejected as the seam: it fires once per
  * trigger block only (roller columns and saw tree-cuts bypass it), it

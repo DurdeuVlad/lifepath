@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Brewin' And Chewin' keg pours → alcohol XP, EMI pour-recipe path
- * (NeoForge-only, gated by the {@code lifepath.compat.brewinandchewin
- * .mixins.json} config's {@code requiredMods}). Verified against BnC 4.5.0
- * bytecode: {@code EMIFillPouringRecipeServerboundPacket.handle(ServerPlayer)}
- * defers to a {@code lambda$handle$0} that fills containers via
- * {@code KegBlockEntity.extractInGui} and stows the output into the keg menu's
+ * Brewin' And Chewin' keg pours → alcohol XP, EMI pour-recipe path (Forge
+ * only, applied by {@code CompatMixinPlugin} when the mod is there). Verified
+ * on 1.21.1 against BnC 4.5.0 bytecode: {@code
+ * EMIFillPouringRecipeServerboundPacket.handle(ServerPlayer)} defers to a
+ * {@code lambda$handle$0} that fills containers via {@code
+ * KegBlockEntity.extractInGui} and stows the output into the keg menu's
  * output slot or the player's inventory. Wrapped at the call site where the
  * {@link ServerPlayer} is in scope; if a BnC update renames the lambda this
  * hook silently skips rather than failing. Attributed to the pouring player.

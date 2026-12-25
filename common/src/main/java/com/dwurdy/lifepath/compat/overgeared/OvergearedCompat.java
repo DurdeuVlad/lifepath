@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <ul>
  *   <li>Smithing-anvil forging is covered by {@code mixin.OvergearedAnvilMixin}
- *       (NeoForge-only, {@code requiredMods}-gated): its block entity drops the
+ *       (Forge only, applied by {@code CompatMixinPlugin} when the mod is there): its block entity drops the
  *       result via {@code Containers.dropItemStack}, bypassing every vanilla
  *       slot/event path, so the mixin reads the owner + recipe result
  *       reflectively at completion and publishes canonical smithing activity.</li>

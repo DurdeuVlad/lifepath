@@ -12,15 +12,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Hexalia small-cauldron scooping → brewing activity (NeoForge-only, gated by
- * the {@code lifepath.compat.hexalia.mixins.json} config's
- * {@code requiredMods}). Verified against hexalia 1.3.7 bytecode: {@code
+ * Hexalia small-cauldron scooping → brewing activity (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against hexalia 1.3.7 bytecode: {@code
  * SmallCauldronContents.tryScoopBottle(ServerLevel, double, double, double,
  * Player, InteractionHand, ItemStack)} fills the held rustic bottle with a
- * copy of the private {@code mixtureResult} field, decrements {@code servings}
- * and {@code resetToEmpty()}s at zero — so the result snapshot is taken at
- * HEAD and the activity emitted only on RETURN-true. Attributed to the
- * scooping player.
+ * copy of the private {@code mixtureResult} field, decrements {@code
+ * servings} and {@code resetToEmpty()}s at zero — so the result snapshot is
+ * taken at HEAD and the activity emitted only on RETURN-true. Attributed to
+ * the scooping player.
  */
 @Pseudo
 @Mixin(targets = "net.astralya.hexalia.gameplay.smallcauldron.SmallCauldronContents",

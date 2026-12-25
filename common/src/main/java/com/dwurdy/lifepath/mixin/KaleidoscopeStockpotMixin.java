@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Kaleidoscope Cookery stockpot takes → Cooking XP (NeoForge-only, gated by
- * the {@code lifepath.compat.kaleidoscope.mixins.json} config's
- * {@code requiredMods}). Verified against KC 1.5.1 bytecode:
- * {@code StockpotBlockEntity.takeOutProduct(Level, LivingEntity, ItemStack)}
- * ladles the finished soup into the carrier; the dish is exposed beforehand via
- * {@code getResult()}. Attributed to the taker.
+ * Kaleidoscope Cookery stockpot takes → Cooking XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against KC 1.5.1 bytecode: {@code StockpotBlockEntity.takeOutProduct(Level,
+ * LivingEntity, ItemStack)} ladles the finished soup into the carrier; the
+ * dish is exposed beforehand via {@code getResult()}. Attributed to the
+ * taker.
  */
 @Pseudo
 @Mixin(targets = "com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.StockpotBlockEntity",

@@ -13,12 +13,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Kaleidoscope Cookery steamer takes → Cooking XP (NeoForge-only, gated by the
- * {@code lifepath.compat.kaleidoscope.mixins.json} config's
- * {@code requiredMods}). Verified against KC 1.5.1 bytecode:
- * {@code SteamerBlockEntity.takeFood(Level, LivingEntity)} removes one cooked
- * stack from {@code getItems()}; the removed delta is the dish. Attributed to
- * the taker.
+ * Kaleidoscope Cookery steamer takes → Cooking XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against KC 1.5.1 bytecode: {@code SteamerBlockEntity.takeFood(Level,
+ * LivingEntity)} removes one cooked stack from {@code getItems()}; the
+ * removed delta is the dish. Attributed to the taker.
  */
 @Pseudo
 @Mixin(targets = "com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.SteamerBlockEntity",

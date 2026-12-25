@@ -16,19 +16,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Tobacconist barrel take-outs → crafting XP (NeoForge-only, gated by the
- * {@code lifepath.compat.tobacconistmod.mixins.json} config's
- * {@code requiredMods}). Verified against tobacconistmod 4.0.0 bytecode:
- * {@code TobaccoBarrelBlock.useItemOn}/{@code useWithoutItem} both funnel
- * into the private {@code handleUse}, whose empty-hand branch calls
- * {@code TobaccoBarrelBlockEntity.removeStoredTobacco()} and hands the
- * stack to the player. The barrel also stores unprocessed leaf, so the
- * emit is gated on the mod's own quality markers —
- * {@code isFermented(ItemStack)} or {@code getAgedDays(ItemStack) > 0}
- * (both public statics on the block entity) — withdrawing tobacco that
- * never finished a process pays nothing. Hopper extraction rides
- * {@code extractTobaccoAutomated}/{@code IItemHandler}, not this path, so
- * automation earns nothing. Attributed to whoever takes the tobacco.
+ * Tobacconist barrel take-outs → crafting XP (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified on 1.21.1 against
+ * tobacconistmod 4.0.0 bytecode: {@code TobaccoBarrelBlock.useItemOn}/{@code
+ * useWithoutItem} both funnel into the private {@code handleUse}, whose
+ * empty-hand branch calls {@code
+ * TobaccoBarrelBlockEntity.removeStoredTobacco()} and hands the stack to the
+ * player. The barrel also stores unprocessed leaf, so the emit is gated on
+ * the mod's own quality markers — {@code isFermented(ItemStack)} or {@code
+ * getAgedDays(ItemStack) > 0} (both public statics on the block entity) —
+ * withdrawing tobacco that never finished a process pays nothing. Hopper
+ * extraction rides {@code extractTobaccoAutomated}/{@code IItemHandler}, not
+ * this path, so automation earns nothing. Attributed to whoever takes the
+ * tobacco.
  */
 @Pseudo
 @Mixin(targets = "com.diggydwarff.tobacconistmod.block.custom.TobaccoBarrelBlock",

@@ -23,15 +23,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Material-gate denial for all five Kaleidoscope Cookery stations
- * (NeoForge-only, gated by the {@code lifepath.compat.kaleidoscope.mixins.json}
- * config's {@code requiredMods}). Verified against KC 1.6.0 bytecode (class
- * bytes md5-identical on 1.5.1 except the chopping board, whose seam is
- * unchanged): every take is dispatched from the block's
- * {@code useItemOn(ItemStack, BlockState, Level, BlockPos, Player,
- * InteractionHand, BlockHitResult)} via a direct {@code invokeinterface} on
- * {@code IPot}/{@code IStockpot}/{@code ISteamer}/{@code IChoppingBoard}/
- * {@code IShawarmaSpit} — no Forge event fires on the path.
+ * Material-gate denial for all five Kaleidoscope Cookery stations (Forge
+ * only, applied by {@code CompatMixinPlugin} when the mod is there). Verified
+ * on 1.21.1 against KC 1.6.0 bytecode (class bytes md5-identical on 1.5.1
+ * except the chopping board, whose seam is unchanged): every take is
+ * dispatched from the block's {@code useItemOn(ItemStack, BlockState, Level,
+ * BlockPos, Player, InteractionHand, BlockHitResult)} via a direct {@code
+ * invokeinterface} on {@code IPot}/{@code IStockpot}/{@code ISteamer}/{@code
+ * IChoppingBoard}/ {@code IShawarmaSpit} — no Forge event fires on the path.
  *
  * <p>The gate runs at block level, ahead of the whole dispatch, rather than at
  * the BE take methods: a {@code false} take return there only falls through to

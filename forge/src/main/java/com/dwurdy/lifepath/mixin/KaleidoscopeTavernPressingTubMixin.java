@@ -17,15 +17,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Kaleidoscope Tavern pressing-tub fills → alcohol XP (NeoForge-only, gated by
- * the {@code lifepath.compat.kaleidoscopetavern.mixins.json} config's
- * {@code requiredMods}). Verified against kaleidoscopetavern 1.2.0 bytecode:
- * {@code PressingTubBlockEntity.getResult(LivingEntity, ItemStack)} drains
- * 1000&nbsp;mB of pressed fluid into the taker's held container via
- * {@code FluidUtils.fillItem}, which hands the filled container to the entity
- * and returns {@code true}. The produced stack is predicted at HEAD by
- * replaying {@code fillItem}'s simulate pass (probe copy → simulated transfer
- * → {@code getContainer()}). Lives in the neoforge source set for direct
+ * Kaleidoscope Tavern pressing-tub fills → alcohol XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against kaleidoscopetavern 1.2.0 bytecode: {@code
+ * PressingTubBlockEntity.getResult(LivingEntity, ItemStack)} drains
+ * 1000&nbsp;mB of pressed fluid into the taker's held container via {@code
+ * FluidUtils.fillItem}, which hands the filled container to the entity and
+ * returns {@code true}. The produced stack is predicted at HEAD by replaying
+ * {@code fillItem}'s simulate pass (probe copy → simulated transfer → {@code
+ * getContainer()}). Lives in the neoforge source set for direct
  * fluid-capability types; the mod's own {@code getFluid()} stays reflective
  * since kaleidoscopetavern is not a compile dependency. Attributed to the
  * taker; non-players earn nothing.

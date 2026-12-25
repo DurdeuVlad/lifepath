@@ -18,14 +18,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Overgeared forge completion → Smithing XP (NeoForge-only, gated by the
- * {@code lifepath.compat.overgeared.mixins.json} config's
- * {@code requiredMods}). Verified
- * against Overgeared's bytecode: {@code craftItem()} drops the forged result
- * straight into the world — it never passes a result slot, so no
- * {@code ItemCraftedEvent} exists to republish. Every concrete anvil tier
- * delegates to {@code AbstractSmithingAnvilBlockEntity.craftItem()}/
- * {@code craftItemWithBlueprint()}, so injecting here catches all of them.
+ * Overgeared forge completion → Smithing XP (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified against Overgeared's
+ * bytecode: {@code craftItem()} drops the forged result straight into the
+ * world — it never passes a result slot, so no {@code ItemCraftedEvent}
+ * exists to republish. Every concrete anvil tier delegates to {@code
+ * AbstractSmithingAnvilBlockEntity.craftItem()}/ {@code
+ * craftItemWithBlueprint()}, so injecting here catches all of them.
  *
  * <p>The target class is never referenced — the mixin applies via a string
  * target and reads {@code getOwnerUUID()}/{@code getCurrentRecipe()}/

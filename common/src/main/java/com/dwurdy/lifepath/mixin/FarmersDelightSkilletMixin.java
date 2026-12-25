@@ -19,12 +19,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Farmer's Delight skillet takes → Cooking XP (NeoForge-only,
- * {@code requiredMods}-gated). The skillet stores one stack while it cooks;
- * the next interaction pulls it out via {@code SkilletBlockEntity.removeItem()}
- * — a custom block-entity handoff, so again no vanilla event exists. We hook
- * the {@code removeItem} call inside {@code useItemOn} and read the still-
- * stored stack via the BE's public getter; whoever interacted gets the XP.
+ * Farmer's Delight skillet takes → Cooking XP (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). The skillet stores one stack
+ * while it cooks; the next interaction pulls it out via {@code
+ * SkilletBlockEntity.removeItem()} — a custom block-entity handoff, so again
+ * no vanilla event exists. We hook the {@code removeItem} call inside {@code
+ * useItemOn} and read the still- stored stack via the BE's public getter;
+ * whoever interacted gets the XP.
  */
 @Pseudo
 @Mixin(targets = "vectorwing.farmersdelight.common.block.SkilletBlock", remap = false)
