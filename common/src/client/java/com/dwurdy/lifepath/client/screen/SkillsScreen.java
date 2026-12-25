@@ -26,14 +26,17 @@ public class SkillsScreen extends Screen {
 	private static final int PANEL_EDGE = 0xFF3A3A44;
 	private static final int BAR_BG = 0xFF2A2A33;
 	private static final int BAR_FG = 0xFF55AA55;
-	private static final int ROW_H = 18;
+	private static final int ROW_H = 20;
+	private static final int ICON = 16;
 	/** Title band above the rows. */
 	private static final int HEAD_H = 20;
 	/** Room kept free around the panel for its edge and the hint below it. */
 	private static final int OUTSIDE_H = 44;
 
 	private final Screen parent;
-	private int scroll;
+	/** First visible skill. The list moves by whole rows, so no row is ever cut in half. */
+	private int firstRow;
+	private final WheelSteps wheel = new WheelSteps();
 
 	public SkillsScreen(Screen parent) {
 		super(Component.translatable("screen.lifepath.skills.title"));
@@ -54,8 +57,8 @@ public class SkillsScreen extends Screen {
 		return Math.max(6, (height - panelHeight() - 14) / 2);
 	}
 
-	private int maxScroll() {
-		return Math.max(0, (ClientCharacterState.skills().size() - rowsVisible()) * ROW_H);
+	private int maxFirstRow() {
+		return Math.max(0, ClientCharacterState.skills().size() - rowsVisible());
 	}
 
 	@Override
@@ -76,7 +79,7 @@ public class SkillsScreen extends Screen {
 		int top = panelTop();
 		int panelW = 240;
 		int panelH = panelHeight();
-		scroll = Math.min(scroll, maxScroll());
+		firstRow = Math.min(firstRow, maxFirstRow());
 		context.fill(left - 4, top - 4, left + panelW + 4, top + panelH + 4, PANEL_EDGE);
 		context.fill(left - 3, top - 3, left + panelW + 3, top + panelH + 3, PANEL);
 
@@ -93,103 +96,98 @@ public class SkillsScreen extends Screen {
 			return;
 		}
 
-		context.enableScissor(left, top + HEAD_H - 2, left + panelW, top + panelH);
-		// Tooltips are captured while rows render but drawn after the scissor
-		// closes — renderTooltip draws immediately, so anything painted here
-		// would be clipped to the panel edge.
+		// Tooltips are captured while rows render but drawn last, so later
+		// rows never paint over them.
 		List<FormattedCharSequence> tooltip = null;
-		int y = top + HEAD_H - scroll;
-		for (int i = 0; i < skills.size(); i++) {
+		int y = top + HEAD_H;
+		int lastRow = Math.min(skills.size(), firstRow + rowsVisible());
+		for (int i = firstRow; i < lastRow; i++) {
 			SkillCard c = skills.get(i);
-			if (y + ROW_H > top + 18 && y < top + panelH) {
-				boolean hovered = mouseX >= left && mouseX <= left + panelW
-						&& mouseY >= y && mouseY < y + ROW_H
-						&& mouseY >= top + HEAD_H - 2 && mouseY < top + panelH;
-				if (hovered) {
-					context.fill(left, y - 1, left + panelW, y + ROW_H - 1,
-							0x22FFFFFF);
-				}
-				// M12-2: skill icon leads the row (declared → placeholder →
-				// none); the name + level text stay — icons augment, never
-				// replace. The gutter is reserved even when the icon is
-				// absent so rows keep one aligned column.
-				final int iconRowY = y;
-				ClientIcons.resolve("skill", c.display().icon())
-						.ifPresent(tex -> context.blit(tex,
-								left + 6, iconRowY + 1, 0, 0, 16, 16, 16, 16));
-				// Name/rank clip at the XP bar's left edge, not the panel's —
-				// long translations must never draw under the bar.
-				int textW = panelW - 86 - 32;
-				context.drawString(font,
-						GuiText.fit(font, c.display().name(), textW),
-						left + 26, y, TEXT);
-				String levelText = Component.translatable(
-						"screen.lifepath.skills.level", c.progress().level())
-						.getString() + " · " + Component.translatable(
-								"lifepath.rank." + c.display().rankKey()).getString();
-				context.drawString(font, GuiText.fit(font, levelText, textW),
-						left + 26, y + 9, DIM);
+			boolean hovered = mouseX >= left && mouseX <= left + panelW
+					&& mouseY >= y && mouseY < y + ROW_H;
+			if (hovered) {
+				context.fill(left, y, left + panelW, y + ROW_H,
+						0x22FFFFFF);
+			}
+			// M12-2: skill icon leads the row (declared → placeholder →
+			// none); the name + level text stay — icons augment, never
+			// replace. The gutter is reserved even when the icon is
+			// absent so rows keep one aligned column.
+			final int iconRowY = y;
+			ClientIcons.resolve("skill", c.display().icon())
+					.ifPresent(tex -> context.blit(tex,
+							left + 6, iconRowY + 2, 0, 0, ICON, ICON, ICON, ICON));
+			// Name/rank clip at the XP bar's left edge, not the panel's —
+			// long translations must never draw under the bar.
+			int textW = panelW - 86 - 32;
+			context.drawString(font,
+					GuiText.fit(font, c.display().name(), textW),
+					left + 26, y + 1, TEXT);
+			String levelText = Component.translatable(
+					"screen.lifepath.skills.level", c.progress().level())
+					.getString() + " · " + Component.translatable(
+							"lifepath.rank." + c.display().rankKey()).getString();
+			context.drawString(font, GuiText.fit(font, levelText, textW),
+					left + 26, y + 11, DIM);
 
-				// Progress bar: xpIn/xpNeed (0-need = max level → full bar).
-				int barX = left + panelW - 86;
-				int barY = y + 4;
-				double frac = c.progress().xpNeed() <= 0 ? 1.0
-						: Math.min(1.0, c.progress().xpIn() / c.progress().xpNeed());
-				context.fill(barX, barY, barX + 80, barY + 5, BAR_BG);
-				context.fill(barX, barY, barX + (int) (80 * frac), barY + 5, BAR_FG);
-				if (mouseX >= barX && mouseX <= barX + 80
-						&& mouseY >= barY && mouseY < barY + 6) {
-					tooltip = List.of(Component.translatable(
-							"screen.lifepath.skills.xp",
-							(int) c.progress().xpIn(),
-							(int) c.progress().xpNeed()).getVisualOrderText());
-				} else if (hovered && mouseX < barX) {
-					// M16: hovering the name/level zone explains the skill —
-					// the description was already on the wire, never rendered.
-					tooltip = new ArrayList<>();
-					tooltip.add(c.display().name().getVisualOrderText());
-					if (!c.display().description().getString().isEmpty()) {
-						tooltip.addAll(font.split(c.display().description(), 200));
-					}
-					// "How to train it" — the flavor line alone left testers
-					// asking what a skill actually *does* (Beta 8 bug set).
-					if (!c.display().improveHint().getString().isEmpty()) {
-						tooltip.addAll(font.split(c.display().improveHint()
-								.copy().withStyle(ChatFormatting.GRAY), 200));
-					}
-					// M26: the odds at the current level — yield, quality,
-					// botch — the numbers players used to have to guess.
-					SkillCard.BandStat b = bandAt(c.details().bands(),
-							c.details().bandThresholds(),
-							c.progress().level());
-					if (b != null) {
-						tooltip.add(Component.translatable(
-								"screen.lifepath.skills.odds",
-								fmt(b.outputMult()),
-								b.qualityTier().isEmpty()
-										? Component.translatable(
-												"lifepath.quality.standard")
-										: Component.translatable(
-												"lifepath.quality."
-														+ b.qualityTier()),
-								(int) Math.round(b.failChance() * 100))
-								.getVisualOrderText());
-					}
+			// Progress bar: xpIn/xpNeed (0-need = max level → full bar).
+			int barX = left + panelW - 86;
+			int barY = y + 7;
+			double frac = c.progress().xpNeed() <= 0 ? 1.0
+					: Math.min(1.0, c.progress().xpIn() / c.progress().xpNeed());
+			context.fill(barX, barY, barX + 80, barY + 5, BAR_BG);
+			context.fill(barX, barY, barX + (int) (80 * frac), barY + 5, BAR_FG);
+			if (mouseX >= barX && mouseX <= barX + 80
+					&& mouseY >= barY && mouseY < barY + 6) {
+				tooltip = List.of(Component.translatable(
+						"screen.lifepath.skills.xp",
+						(int) c.progress().xpIn(),
+						(int) c.progress().xpNeed()).getVisualOrderText());
+			} else if (hovered && mouseX < barX) {
+				// M16: hovering the name/level zone explains the skill —
+				// the description was already on the wire, never rendered.
+				tooltip = new ArrayList<>();
+				tooltip.add(c.display().name().getVisualOrderText());
+				if (!c.display().description().getString().isEmpty()) {
+					tooltip.addAll(font.split(c.display().description(), 200));
+				}
+				// "How to train it" — the flavor line alone left testers
+				// asking what a skill actually *does* (Beta 8 bug set).
+				if (!c.display().improveHint().getString().isEmpty()) {
+					tooltip.addAll(font.split(c.display().improveHint()
+							.copy().withStyle(ChatFormatting.GRAY), 200));
+				}
+				// M26: the odds at the current level — yield, quality,
+				// botch — the numbers players used to have to guess.
+				SkillCard.BandStat b = bandAt(c.details().bands(),
+						c.details().bandThresholds(),
+						c.progress().level());
+				if (b != null) {
+					tooltip.add(Component.translatable(
+							"screen.lifepath.skills.odds",
+							fmt(b.outputMult()),
+							b.qualityTier().isEmpty()
+									? Component.translatable(
+											"lifepath.quality.standard")
+									: Component.translatable(
+											"lifepath.quality."
+													+ b.qualityTier()),
+							(int) Math.round(b.failChance() * 100))
+							.getVisualOrderText());
 				}
 			}
 			y += ROW_H;
 		}
-		context.disableScissor();
-		if (maxScroll() > 0) {
-			int trackTop = top + HEAD_H, trackH = panelH - HEAD_H;
+		if (maxFirstRow() > 0) {
+			int trackTop = top + HEAD_H, trackH = rowsVisible() * ROW_H;
 			int thumbH = Math.max(10, trackH * rowsVisible() / skills.size());
-			int thumbY = trackTop + (trackH - thumbH) * scroll / maxScroll();
+			int thumbY = trackTop + (trackH - thumbH) * firstRow / maxFirstRow();
 			context.fill(left + panelW + 1, trackTop, left + panelW + 3,
 					trackTop + trackH, 0xFF2E2E36);
 			context.fill(left + panelW + 1, thumbY, left + panelW + 3,
 					thumbY + thumbH, 0xFF8A8A9A);
 		}
-		if (tooltip != null) {
+		if (tooltip != null && !wheel.justMoved()) {
 			context.renderTooltip(font, tooltip, mouseX, mouseY);
 		}
 
@@ -225,13 +223,11 @@ public class SkillsScreen extends Screen {
 		List<SkillCard> skills = ClientCharacterState.skills();
 		int left = width / 2 - 120;
 		int top = panelTop();
-		int y = top + HEAD_H - scroll;
-		int idx = (int) ((mouseY - y) / ROW_H);
+		int rowsTop = top + HEAD_H;
 		if (button == 0 && mouseX >= left && mouseX <= left + 240
-				&& idx >= 0 && idx < skills.size()) {
-			double rowTop = y + idx * ROW_H;
-			if (mouseY >= rowTop && mouseY < rowTop + ROW_H
-					&& mouseY >= top + HEAD_H - 2 && mouseY < top + panelHeight()) {
+				&& mouseY >= rowsTop && mouseY < rowsTop + rowsVisible() * ROW_H) {
+			int idx = firstRow + (int) (mouseY - rowsTop) / ROW_H;
+			if (idx < skills.size()) {
 				minecraft.setScreen(new SkillDetailScreen(skills.get(idx), this));
 				return true;
 			}
@@ -242,7 +238,11 @@ public class SkillsScreen extends Screen {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY,
 			double horizontalAmount, double verticalAmount) {
-		scroll = (int) Math.max(0, Math.min(maxScroll(), scroll - verticalAmount * ROW_H));
+		if (maxFirstRow() == 0) {
+			return true;
+		}
+		firstRow = Math.max(0, Math.min(maxFirstRow(),
+				firstRow - wheel.steps(verticalAmount)));
 		return true;
 	}
 }

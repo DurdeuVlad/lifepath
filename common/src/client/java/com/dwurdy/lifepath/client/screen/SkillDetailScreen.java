@@ -26,10 +26,20 @@ public class SkillDetailScreen extends Screen {
 	private static final int BAR_BG = 0xFF2A2A33;
 	private static final int BAR_FG = 0xFF55AA55;
 	private static final int PANEL_W = 240;
+	/** Body band: rows show between the title above it and the back hint below it. */
+	private static final int BODY_TOP = 18;
+	private static final int BODY_BOTTOM = 14;
+	private static final int LINE_H = 10;
+	/** Text height with its shadow. */
+	private static final int TEXT_H = 9;
 
 	private final SkillCard card;
 	private final Screen parent;
 	private int scroll;
+	/** Screen edges of the body band, set every render pass. */
+	private int bodyTop;
+	private int bodyBottom;
+	private final WheelSteps wheel = new WheelSteps();
 
 	public SkillDetailScreen(SkillCard card, Screen parent) {
 		super(card.display().name());
@@ -48,8 +58,8 @@ public class SkillDetailScreen extends Screen {
 		int top = Math.max(8, height / 2 - panelH / 2);
 		context.fill(left - 4, top - 4, left + panelW + 4, top + panelH + 4, PANEL_EDGE);
 		context.fill(left - 3, top - 3, left + panelW + 3, top + panelH + 3, PANEL);
-		// M26: tooltips are captured while rows render but drawn after the
-		// scissor closes — same contract as SkillsScreen.
+		// M26: tooltips are captured while rows render but drawn last,
+		// same contract as SkillsScreen.
 		List<FormattedCharSequence> tooltip = null;
 
 		// M12-2: skill icon sits beside the centered title — zero vertical
@@ -62,10 +72,12 @@ public class SkillDetailScreen extends Screen {
 		context.drawCenteredString(font,
 				GuiText.fit(font, card.display().name(), panelW - 16),
 				width / 2, top + 4, ACCENT);
-		// The panel caps at height-16 but content doesn't shrink — clip the
-		// BODY region only (below the title band, above the back-hint) so
-		// scrolled rows can never paint over the chrome.
-		context.enableScissor(left - 4, top + 18, left + panelW + 4, top + panelH - 14);
+		// The panel caps at height-16 but content doesn't shrink. A row draws
+		// only when all of it is inside the body band, so scrolling never
+		// cuts text in half or paints over the title and the back hint.
+		bodyTop = top + BODY_TOP;
+		bodyBottom = top + panelH - BODY_BOTTOM;
+		scroll = Math.min(scroll, contentHeight() - panelH);
 		int y = top + 20 - scroll;
 
 		// Level + rank + aptitude.
@@ -80,9 +92,11 @@ public class SkillDetailScreen extends Screen {
 		int barY = y;
 		double frac = card.progress().xpNeed() <= 0 ? 1.0
 				: Math.min(1.0, card.progress().xpIn() / card.progress().xpNeed());
-		context.fill(left + 6, barY, left + panelW - 6, barY + 6, BAR_BG);
-		context.fill(left + 6, barY, left + 6 + (int) ((panelW - 12) * frac),
-				barY + 6, BAR_FG);
+		if (shows(barY, 6)) {
+			context.fill(left + 6, barY, left + panelW - 6, barY + 6, BAR_BG);
+			context.fill(left + 6, barY, left + 6 + (int) ((panelW - 12) * frac),
+					barY + 6, BAR_FG);
+		}
 		y += 9;
 		y = line(context, left, y, card.progress().xpNeed() <= 0
 				? Component.translatable("screen.lifepath.skill.maxed")
@@ -104,28 +118,10 @@ public class SkillDetailScreen extends Screen {
 			y = section(context, left, y + 4,
 					Component.translatable("screen.lifepath.skill.bonuses"));
 			for (IdentitySummaryPayload.Entry b : card.details().bonuses()) {
-				// Badge icon when the referenced def declares one (abilities
-				// are the common milestone effect); bullet when not — rows
-				// without art must not look broken.
-				var icon = ClientIcons.resolve("ability", b.icon());
-				if (icon.isPresent()) {
-					// 9-arg form: 8x8 box sampling the full 16x16 sprite.
-					context.blit(icon.get(), left + 6, y + 1,
-							8, 8, 0, 0, 16, 16, 16, 16);
-					context.drawString(font,
-							GuiText.fit(font, b.name(), panelW - 23),
-							left + 17, y + 1, TEXT);
-				} else {
-					context.drawString(font,
-							GuiText.fit(font,
-									Component.literal("· ").append(b.name()),
-									panelW - 12),
-							left + 6, y + 1, TEXT);
-				}
+				entryRow(context, left + 6, y, b, TEXT);
 				// Bonus rows carry the same Entry payload as the roadmap —
 				// hovering shows what the ability actually does.
-				if (mouseX >= left && mouseX <= left + panelW
-						&& mouseY >= y && mouseY < y + 10) {
+				if (hovers(mouseX, mouseY, left, y)) {
 					tooltip = entryTooltip(b);
 				}
 				y += 10;
@@ -148,22 +144,8 @@ public class SkillDetailScreen extends Screen {
 			// same rendering contract as the bonuses block above.
 			for (IdentitySummaryPayload.Entry effect : card.details()
 					.nextMilestoneEffects()) {
-				var icon = ClientIcons.resolve("ability", effect.icon());
-				if (icon.isPresent()) {
-					context.blit(icon.get(), left + 10, y + 1,
-							8, 8, 0, 0, 16, 16, 16, 16);
-					context.drawString(font,
-							GuiText.fit(font, effect.name(), panelW - 27),
-							left + 21, y + 1, DIM);
-				} else {
-					context.drawString(font,
-							GuiText.fit(font,
-									Component.literal("· ").append(effect.name()),
-									panelW - 16),
-							left + 10, y + 1, DIM);
-				}
-				if (mouseX >= left && mouseX <= left + panelW
-						&& mouseY >= y && mouseY < y + 10) {
+				entryRow(context, left + 10, y, effect, DIM);
+				if (hovers(mouseX, mouseY, left, y)) {
 					tooltip = entryTooltip(effect);
 				}
 				y += 10;
@@ -188,11 +170,9 @@ public class SkillDetailScreen extends Screen {
 						: Component.translatable(
 								"screen.lifepath.skill.milestone", row.level(),
 								Component.translatable(row.descKey()));
-				context.drawString(font,
-						GuiText.fit(font, label, panelW - 12), left + 6, y,
+				text(context, GuiText.fit(font, label, panelW - 12), left + 6, y,
 						color);
-				if (mouseX >= left && mouseX <= left + panelW
-						&& mouseY >= y && mouseY < y + 10) {
+				if (hovers(mouseX, mouseY, left, y)) {
 					tooltip = roadmapTooltip(row);
 				}
 				y += 10;
@@ -213,17 +193,25 @@ public class SkillDetailScreen extends Screen {
 						? Component.translatable("screen.lifepath.skill.no_hint")
 						: hint,
 				panelW - 12)) {
-			context.drawString(font, wrapped, left + 6, y, TEXT);
+			text(context, wrapped, left + 6, y, TEXT);
 			y += 10;
 		}
 
-		context.disableScissor();
-		// Chrome paints outside the clip — scrolled content scrolls under it.
+		int maxScroll = contentHeight() - panelH;
+		if (maxScroll > 0) {
+			int trackH = bodyBottom - bodyTop;
+			int thumbH = Math.max(10, trackH * panelH / contentHeight());
+			int thumbY = bodyTop + (trackH - thumbH) * scroll / maxScroll;
+			context.fill(left + panelW + 1, bodyTop, left + panelW + 3,
+					bodyBottom, 0xFF2E2E36);
+			context.fill(left + panelW + 1, thumbY, left + panelW + 3,
+					thumbY + thumbH, 0xFF8A8A9A);
+		}
 		context.drawCenteredString(font,
 				GuiText.fit(font, Component.translatable(
 						"screen.lifepath.skill.back_hint"), panelW - 16),
 				width / 2, top + panelH - 10, DIM);
-		if (tooltip != null) {
+		if (tooltip != null && !wheel.justMoved()) {
 			context.renderTooltip(font, tooltip, mouseX, mouseY);
 		}
 	}
@@ -257,7 +245,7 @@ public class SkillDetailScreen extends Screen {
 		h += 10 * font.split(hint.getString().isEmpty()
 				? Component.translatable("screen.lifepath.skill.no_hint")
 				: hint, PANEL_W - 12).size();
-		return h + 12;                     // back-hint row + bottom padding
+		return h + BODY_BOTTOM;            // back-hint row + bottom padding
 	}
 
 	private Component decayText(SkillCard.Progress p) {
@@ -456,14 +444,53 @@ public class SkillDetailScreen extends Screen {
 						.replaceAll("0+$", "").replaceAll("\\.$", "");
 	}
 
+	/** True when a row of this height is fully inside the body band. */
+	private boolean shows(int y, int h) {
+		return y >= bodyTop && y + h <= bodyBottom;
+	}
+
+	/** True when the mouse is over a row the player can actually see. */
+	private boolean hovers(int mouseX, int mouseY, int left, int y) {
+		return shows(y, LINE_H) && mouseX >= left && mouseX <= left + PANEL_W
+				&& mouseY >= y && mouseY < y + LINE_H;
+	}
+
+	private void text(GuiGraphics context, FormattedCharSequence text, int x,
+			int y, int color) {
+		if (shows(y, TEXT_H)) {
+			context.drawString(font, text, x, y, color);
+		}
+	}
+
+	/**
+	 * One bonus or milestone unlock: its badge icon when the entry declares
+	 * one, a bullet when not, so rows without art never look broken.
+	 */
+	private void entryRow(GuiGraphics context, int x, int y,
+			IdentitySummaryPayload.Entry entry, int color) {
+		int room = PANEL_W - 6 - x + (width / 2 - PANEL_W / 2);
+		var icon = ClientIcons.resolve("ability", entry.icon());
+		if (icon.isEmpty()) {
+			text(context, GuiText.fit(font,
+					Component.literal("· ").append(entry.name()), room),
+					x, y + 1, color);
+			return;
+		}
+		if (shows(y, LINE_H)) {
+			// 9-arg form: 8x8 box sampling the full 16x16 sprite.
+			context.blit(icon.get(), x, y + 1, 8, 8, 0, 0, 16, 16, 16, 16);
+		}
+		text(context, GuiText.fit(font, entry.name(), room - 11),
+				x + 11, y + 1, color);
+	}
+
 	private int section(GuiGraphics context, int x, int y, Component label) {
-		context.drawString(font, label, x, y, ACCENT);
+		text(context, label.getVisualOrderText(), x, y, ACCENT);
 		return y + 11;
 	}
 
 	private int line(GuiGraphics context, int x, int y, Component text, int color) {
-		context.drawString(font, GuiText.fit(font, text, PANEL_W - 8),
-				x + 6, y, color);
+		text(context, GuiText.fit(font, text, PANEL_W - 8), x + 6, y, color);
 		return y + 10;
 	}
 
@@ -473,7 +500,10 @@ public class SkillDetailScreen extends Screen {
 		// Content beyond the panel scrolls; the panel itself never moves.
 		int panelH = Math.min(height - 16, contentHeight());
 		int max = Math.max(0, contentHeight() - panelH);
-		scroll = Math.max(0, Math.min(max, scroll - (int) (verticalAmount * 12)));
+		if (max > 0) {
+			scroll = Math.max(0, Math.min(max,
+					scroll - wheel.steps(verticalAmount) * LINE_H));
+		}
 		return true;
 	}
 
