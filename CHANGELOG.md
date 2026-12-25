@@ -8,6 +8,24 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.3.1] - 2026-12-25
+
+Characters survive the move of a world from Minecraft 1.20.1 to 1.21.1. Only
+the server (or your single player game) needs this update: players with 1.3.0
+can still join.
+
+### Fixed
+
+- **Every player lost their whole character** when a Forge 1.20.1 world was
+  opened on 1.21.1: species, specialization, skills, conditions, attunements
+  and unlocks were gone, as if they had never played. Characters are now taken
+  over when a player joins for the first time.
+
+If your world already ran on 1.21.1 with Lifepath 1.3.0 or older: the character
+of a player who joined there was erased from their file, and this update cannot
+bring it back. Copy `playerdata` from a backup made on 1.20.1 for them. Players
+who have not joined since the move keep their character with this update.
+
 ## [1.3.0] - 2026-12-22
 
 Abilities you can see, aim and trust, and first levels within minutes.
