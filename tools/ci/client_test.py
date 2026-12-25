@@ -93,11 +93,23 @@ def screenshot(name):
     subprocess.run(["import", "-window", "root", f"client-{name}.png"], check=False)
 
 
+def screen_text(name):
+    """What a screenshot says, for the log."""
+    try:
+        found = subprocess.run(["tesseract", f"client-{name}.png", "-", "--psm", "11"],
+                capture_output=True, text=True, check=False).stdout
+    except FileNotFoundError:
+        return
+    print("     on screen:", " | ".join(found.split("\n\n"))[:600].replace("\n", " "), flush=True)
+
+
 def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name, detail, flush=True)
     if not ok:
         failures.append(name)
-        screenshot("fail-" + re.sub(r"\W+", "-", name))
+        shot = "fail-" + re.sub(r"\W+", "-", name)
+        screenshot(shot)
+        screen_text(shot)
 
 
 def digs_at(distance):
@@ -144,20 +156,30 @@ def main():
     while PLAYER not in run("list"):
         if time.time() > deadline:
             screenshot("fail-join")
+            screen_text("fail-join")
             sys.exit("::error::the client never joined the server")
         time.sleep(1)
     run("gamerule doMobSpawning false", "gamerule doDaylightCycle false", "time set noon",
         "kill @e[type=!player]")
     time.sleep(10)
     screenshot("joined")
-    # A new character: the species screen is open. Choosing by command and
-    # closing it leaves the player in the world.
+    screen_text("joined")
+    # A new character: the species screen is open. After choosing by command,
+    # Escape closes it.
     run(f"lifepath species set {PLAYER} lifepath:human",
         f"lifepath specialization set {PLAYER} lifepath:miner",
         f"gamemode survival {PLAYER}")
     time.sleep(1)
-    key("Escape")
-    time.sleep(1)
+    # A slow machine can still be opening the screen, so go by the result.
+    for _ in range(8):
+        key("Escape")
+        time.sleep(2)
+        if jump_height() > 1:
+            break
+    else:
+        screenshot("fail-control")
+        screen_text("fail-control")
+        sys.exit("::error::the keyboard never moved the player")
 
     check("block 7 away is out of reach", not digs_at(7))
     base(BLOCK_REACH, 8)

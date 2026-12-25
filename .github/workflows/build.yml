@@ -68,7 +68,7 @@ jobs:
       - name: Install what the client test needs
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq xvfb libgl1-mesa-dri libopenal1 imagemagick python3-xlib
+          sudo apt-get install -yq xvfb libgl1-mesa-dri libopenal1 imagemagick python3-xlib tesseract-ocr
 
       - name: Start a Fabric server with the built jar and play on it
         run: CLIENT_TEST=1 tools/ci/boot_server.sh fabric

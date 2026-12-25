@@ -75,6 +75,10 @@ if [ -n "${CLIENT_TEST:-}" ]; then
   Xvfb "$DISPLAY" -screen 0 1280x720x24 > /dev/null 2>&1 &
   xvfb=$!
   for _ in $(seq 50); do [ -S "/tmp/.X11-unix/X${DISPLAY#:}" ] && break; sleep 0.2; done
+  # A test display has no window manager to give the window focus.
+  mkdir -p "$repo/fabric/run-prod-client"
+  printf 'pauseOnLostFocus:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\n' \
+    > "$repo/fabric/run-prod-client/options.txt"
   # The jar as players run it, with the names Fabric uses, not a dev client.
   "$repo/gradlew" -p "$repo" :fabric:prodClient --console=plain > client.log 2>&1 &
   client=$!
