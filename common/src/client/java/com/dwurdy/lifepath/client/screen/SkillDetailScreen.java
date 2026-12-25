@@ -39,7 +39,7 @@ public class SkillDetailScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		renderBackground(context, mouseX, mouseY, delta);
+		renderBackground(context);
 		int left = width / 2 - 120;
 		int panelW = PANEL_W;
 		// Content-driven height: bonus rows, milestone-effect rows, and wrapped
@@ -469,7 +469,7 @@ public class SkillDetailScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY,
-			double horizontalAmount, double verticalAmount) {
+			double verticalAmount) {
 		// Content beyond the panel scrolls; the panel itself never moves.
 		int panelH = Math.min(height - 16, contentHeight());
 		int max = Math.max(0, contentHeight() - panelH);

@@ -13,16 +13,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Kaleidoscope Cookery shawarma-spit carves → Cooking XP (NeoForge-only, gated
- * by the {@code lifepath.compat.kaleidoscope.mixins.json} config's
- * {@code requiredMods}). Verified against KC 1.6.0 bytecode (class is
- * md5-identical on 1.5.1): {@code ShawarmaSpitBlockEntity.onTakeCookedItem(
- * Level, LivingEntity)} has no {@code getOutputs()} — the take hands a copy of
- * the public {@code cookedItem} field to the taker via private
- * {@code giveItem(...)} once {@code cookTime} reaches zero. Carving early
- * ({@code cookTime > 0}) instead returns the raw {@code cookingItem} — an
- * ingredient retrieval, not a craft output, so it earns nothing. Attributed to
- * the taker.
+ * Kaleidoscope Cookery shawarma-spit carves → Cooking XP (Forge only, applied
+ * by {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against KC 1.6.0 bytecode (class is md5-identical on 1.5.1): {@code
+ * ShawarmaSpitBlockEntity.onTakeCookedItem( Level, LivingEntity)} has no
+ * {@code getOutputs()} — the take hands a copy of the public {@code
+ * cookedItem} field to the taker via private {@code giveItem(...)} once
+ * {@code cookTime} reaches zero. Carving early ({@code cookTime > 0}) instead
+ * returns the raw {@code cookingItem} — an ingredient retrieval, not a craft
+ * output, so it earns nothing. Attributed to the taker.
  */
 @Pseudo
 @Mixin(targets = "com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.ShawarmaSpitBlockEntity",

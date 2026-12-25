@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.firstaid.FirstAidMedical;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Rescue XP seam for First Aid (New) — the "medic saves another player"
- * path, complementing the self-treatment hooks. Verified against firstaid
+ * path, complementing the self-treatment hooks. Verified on 1.21.1 against firstaid
  * 1.3.4 bytecode: every revive funnels through
  * {@code EventHandler.completeRescue(ServerPlayer, InteractionTarget)} —
  * the hold-to-rescue progress ticking in {@code tickRescueProgress} and the
@@ -45,7 +46,7 @@ public abstract class FirstAidRescueMixin {
 
 	@Inject(method = "completeRescue(Lnet/minecraft/server/level/ServerPlayer;Lichttt/mods/firstaid/common/EventHandler$InteractionTarget;)V",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/server/level/ServerPlayer;displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V"),
+					target = "Lnet/minecraft/server/level/ServerPlayer;" + Srg.DISPLAY_CLIENT_MESSAGE + "(Lnet/minecraft/network/chat/Component;Z)V"),
 			remap = false, require = 0)
 	private static void lifepath$onRescue(ServerPlayer rescuer,
 			@Coerce Object target, CallbackInfo ci) {
@@ -66,7 +67,7 @@ public abstract class FirstAidRescueMixin {
 
 	@Inject(method = "attemptSelfDefibrillator(Lnet/minecraft/server/level/ServerPlayer;)V",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/server/level/ServerPlayer;displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V"),
+					target = "Lnet/minecraft/server/level/ServerPlayer;" + Srg.DISPLAY_CLIENT_MESSAGE + "(Lnet/minecraft/network/chat/Component;Z)V"),
 			remap = false, require = 0)
 	private static void lifepath$onSelfDefib(ServerPlayer player, CallbackInfo ci) {
 		try {

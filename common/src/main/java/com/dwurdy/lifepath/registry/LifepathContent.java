@@ -487,7 +487,7 @@ public final class LifepathContent {
 			for (var band : def.bands()) {
 				for (var fx : band.effects()) {
 					var entry = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
-							.getHolder(fx.effect());
+							.getOptional(fx.effect());
 					if (entry.isEmpty()) {
 						throw new IllegalArgumentException("resource " + id
 								+ " band effect names unknown status effect "
@@ -495,7 +495,7 @@ public final class LifepathContent {
 					}
 					// Instant effects re-fire onApplied every sweep — they
 					// cannot be "sustained" and would pulse each interval.
-					if (entry.get().value().isInstantenous()) {
+					if (entry.get().isInstantenous()) {
 						throw new IllegalArgumentException("resource " + id
 								+ " band effect " + fx.effect()
 								+ " is instant — sustained effects require a "
@@ -541,12 +541,12 @@ public final class LifepathContent {
 		MorphFormDefinition def = MorphFormDefinition.fromFile(id, file);
 		try {
 			var entity = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-					.getHolder(def.entityType());
+					.getOptional(def.entityType());
 			if (entity.isEmpty()) {
 				throw new IllegalArgumentException("morph_form " + id
 						+ " names unknown entity_type " + def.entityType());
 			}
-			var category = entity.get().value().getCategory();
+			var category = entity.get().getCategory();
 			switch (category) {
 				case CREATURE, AMBIENT -> { }
 				default -> LifepathMod.LOGGER.warn("morph_form {} entity {} has "
@@ -554,15 +554,15 @@ public final class LifepathContent {
 						id, def.entityType(), category);
 			}
 			for (ResourceLocation attribute : def.stats().keySet()) {
-				if (net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
-						.getHolder(attribute).isEmpty()) {
+				if (com.dwurdy.lifepath.attribute.ModAttributes
+						.find(attribute) == null) {
 					throw new IllegalArgumentException("morph_form " + id
 							+ " stats name unknown attribute " + attribute);
 				}
 			}
 			ResourceLocation maxHealth = net.minecraft.core.registries.BuiltInRegistries
 					.ATTRIBUTE.getKey(net.minecraft.world.entity.ai.attributes
-							.Attributes.MAX_HEALTH.value());
+							.Attributes.MAX_HEALTH);
 			Double health = maxHealth == null ? null : def.stats().get(maxHealth);
 			if (health != null && health <= 0.0) {
 				throw new IllegalArgumentException("morph_form " + id + " stats set "
@@ -630,8 +630,10 @@ public final class LifepathContent {
 		for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
 			try {
 				F parsed = fileCodec.parse(JsonOps.INSTANCE, file.getValue())
-						.getOrThrow(err -> new IllegalArgumentException(
-								"invalid " + directory + " file " + file.getKey() + ": " + err));
+						.getOrThrow(false, err -> {
+							throw new IllegalArgumentException("invalid " + directory
+									+ " file " + file.getKey() + ": " + err);
+						});
 				registry.register(file.getKey(), decoder.decode(file.getKey(), parsed));
 				loaded++;
 			} catch (Exception e) {
@@ -646,7 +648,7 @@ public final class LifepathContent {
 	static ResourceLocation entryId(ResourceLocation fileId, String directory) {
 		String path = fileId.getPath();
 		String stripped = path.substring(directory.length() + 1, path.length() - ".json".length());
-		return ResourceLocation.fromNamespaceAndPath(fileId.getNamespace(), stripped);
+		return new ResourceLocation(fileId.getNamespace(), stripped);
 	}
 
 	/** The most recent validation pass's report (startup or reload — same path). */

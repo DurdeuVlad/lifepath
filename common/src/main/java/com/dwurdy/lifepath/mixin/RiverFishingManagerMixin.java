@@ -20,12 +20,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * RiverFishing catches → {@code lifepath:fishing} activity (NeoForge-only,
- * gated by the {@code lifepath.compat.riverfishing.mixins.json} config's
- * {@code requiredMods}). Verified against
- * riverfishing-neoforge-1.0.0+1.21.1 bytecode: RiverFishing runs a fully
- * bespoke session engine — its rods never touch {@code FishingHook} or loot
- * tables, so the vanilla bobber mixin sees nothing.
+ * RiverFishing catches → {@code lifepath:fishing} activity (Forge only,
+ * applied by {@code CompatMixinPlugin} when the mod is there). Verified on
+ * 1.21.1 against riverfishing-neoforge-1.0.0+1.21.1 bytecode: RiverFishing
+ * runs a fully bespoke session engine — its rods never touch {@code
+ * FishingHook} or loot tables, so the vanilla bobber mixin sees nothing.
  *
  * <p>The canonical take point {@code private static giveFish(ServerPlayer,
  * ResourceLocation speciesId, int, int, boolean, boolean, boolean, BlockPos,
@@ -73,12 +72,8 @@ public abstract class RiverFishingManagerMixin {
 	@Unique
 	private static boolean lifepath$isIllegalCatch(ItemStack fish) {
 		try {
-			var data = fish.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-			if (data == null) {
-				return false;
-			}
-			net.minecraft.nbt.CompoundTag tag = data.copyTag();
-			return tag.contains("Legal") && !tag.getBoolean("Legal");
+			net.minecraft.nbt.CompoundTag tag = fish.getTag();
+			return tag != null && tag.contains("Legal") && !tag.getBoolean("Legal");
 		} catch (Throwable t) {
 			return false;
 		}

@@ -3,12 +3,11 @@ package com.dwurdy.lifepath.network.s2c;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
 import java.util.List;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * S2C one-shot player-feedback event (M6-4). {@code kind} selects the
@@ -28,10 +27,10 @@ public record FeedbackPayload(String kind, List<Component> args) implements Cust
 	public static final CustomPacketPayload.Type<FeedbackPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("feedback"));
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, FeedbackPayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, FeedbackPayload> PACKET_CODEC =
 			StreamCodec.composite(
 					ByteBufCodecs.STRING_UTF8, FeedbackPayload::kind,
-					ComponentSerialization.TRUSTED_STREAM_CODEC
+					ByteBufCodecs.COMPONENT
 							.apply(ByteBufCodecs.list()),
 							FeedbackPayload::args,
 					FeedbackPayload::new);

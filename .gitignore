@@ -36,6 +36,8 @@ trinity_pilot.db*
 # Local run dirs / logs / release artifacts
 run-client/
 fabric/run-client/
+fabric/run-prod-client/
+
 fabric-server.log
 release/
 tools/bot/*.log

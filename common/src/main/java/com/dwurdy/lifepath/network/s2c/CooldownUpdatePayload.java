@@ -2,10 +2,10 @@ package com.dwurdy.lifepath.network.s2c;
 
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -22,9 +22,9 @@ public record CooldownUpdatePayload(ResourceLocation abilityId, long expiryEpoch
 	public static final CustomPacketPayload.Type<CooldownUpdatePayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("sync/cooldown"));
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, CooldownUpdatePayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, CooldownUpdatePayload> PACKET_CODEC =
 			StreamCodec.composite(
-					ResourceLocation.STREAM_CODEC, CooldownUpdatePayload::abilityId,
+					ByteBufCodecs.RESOURCE_LOCATION, CooldownUpdatePayload::abilityId,
 					ByteBufCodecs.VAR_LONG, CooldownUpdatePayload::expiryEpochMs,
 					CooldownUpdatePayload::new);
 

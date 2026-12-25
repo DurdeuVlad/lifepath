@@ -16,20 +16,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
- * Tobacconist drying-rack take-outs → crafting XP (NeoForge-only, gated by
- * the {@code lifepath.compat.tobacconistmod.mixins.json} config's
- * {@code requiredMods}). Verified against tobacconistmod 4.0.0 bytecode:
- * {@code TobaccoDryingRackBlock.useItemOn}/{@code useWithoutItem} both
- * funnel into the private {@code handleUse}, whose empty-hand branch calls
- * {@code TobaccoDryingRackBlockEntity.removeAllLeaves()} and hands the
- * stack to the player. {@code removeAllLeaves} also returns the unprocessed
- * leaf when the rack is emptied early, so the emit is gated on the rack's
- * own {@code isFinished()} (stored leaf carries the {@code CureType}
- * marker) — taking back a still-drying leaf pays nothing. The private
- * {@code handleUse} is inherited by {@code IndustrialDryingRackBlock}, so
- * one wrap covers both racks; hopper extraction rides
- * {@code IItemHandler}, not this path, so automation earns nothing.
- * Attributed to whoever takes the leaves.
+ * Tobacconist drying-rack take-outs → crafting XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against tobacconistmod 4.0.0 bytecode: {@code
+ * TobaccoDryingRackBlock.useItemOn}/{@code useWithoutItem} both funnel into
+ * the private {@code handleUse}, whose empty-hand branch calls {@code
+ * TobaccoDryingRackBlockEntity.removeAllLeaves()} and hands the stack to the
+ * player. {@code removeAllLeaves} also returns the unprocessed leaf when the
+ * rack is emptied early, so the emit is gated on the rack's own {@code
+ * isFinished()} (stored leaf carries the {@code CureType} marker) — taking
+ * back a still-drying leaf pays nothing. The private {@code handleUse} is
+ * inherited by {@code IndustrialDryingRackBlock}, so one wrap covers both
+ * racks; hopper extraction rides {@code IItemHandler}, not this path, so
+ * automation earns nothing. Attributed to whoever takes the leaves.
  */
 @Pseudo
 @Mixin(targets = "com.diggydwarff.tobacconistmod.block.custom.TobaccoDryingRackBlock",

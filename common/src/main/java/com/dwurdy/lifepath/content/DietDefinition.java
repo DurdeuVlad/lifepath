@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -43,9 +44,9 @@ public record DietDefinition(ResourceLocation id, List<IdTagRef> allowed,
 			int nutrition, float saturationModifier) {
 		public static final Codec<DietFile> CODEC = RecordCodecBuilder.create(i -> i.group(
 				IdTagRef.CODEC.listOf().fieldOf("allowed").forGetter(DietFile::allowed),
-				Codec.STRING.optionalFieldOf("deny_message").forGetter(DietFile::denyMessage),
-				Codec.INT.optionalFieldOf("nutrition", 0).forGetter(DietFile::nutrition),
-				Codec.FLOAT.optionalFieldOf("saturation_modifier", 0.0f)
+				StrictCodecs.optional(Codec.STRING, "deny_message").forGetter(DietFile::denyMessage),
+				StrictCodecs.optional(Codec.INT, "nutrition", 0).forGetter(DietFile::nutrition),
+				StrictCodecs.optional(Codec.FLOAT, "saturation_modifier", 0.0f)
 						.forGetter(DietFile::saturationModifier)
 		).apply(i, DietFile::new));
 	}

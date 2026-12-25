@@ -74,7 +74,7 @@ public final class ExternalAdapterRegistry {
 		try {
 			return adapter.id();
 		} catch (Throwable t) {
-			return ResourceLocation.fromNamespaceAndPath("lifepath", "unknown_adapter");
+			return new ResourceLocation("lifepath", "unknown_adapter");
 		}
 	}
 

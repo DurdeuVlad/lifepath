@@ -3,12 +3,11 @@ package com.dwurdy.lifepath.network.s2c;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
 import java.util.List;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * Per-skill display cards for the M6-2 skills screens (server → client).
@@ -36,15 +35,15 @@ public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 		public record Display(Component name, Component description,
 				String rankKey, String aptitude, Component improveHint,
 				String icon) {
-			static final StreamCodec<RegistryFriendlyByteBuf, Display> CODEC =
+			static final StreamCodec<FriendlyByteBuf, Display> CODEC =
 					StreamCodec.composite(
-							ComponentSerialization.TRUSTED_STREAM_CODEC,
+							ByteBufCodecs.COMPONENT,
 									Display::name,
-							ComponentSerialization.TRUSTED_STREAM_CODEC,
+							ByteBufCodecs.COMPONENT,
 									Display::description,
 							ByteBufCodecs.STRING_UTF8, Display::rankKey,
 							ByteBufCodecs.STRING_UTF8, Display::aptitude,
-							ComponentSerialization.TRUSTED_STREAM_CODEC,
+							ByteBufCodecs.COMPONENT,
 									Display::improveHint,
 							ByteBufCodecs.STRING_UTF8, Display::icon,
 							Display::new);
@@ -52,7 +51,7 @@ public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 
 		public record Progress(int level, double xpIn, double xpNeed,
 				double xpTotal, int protectedFloor, long graceEndsEpochMs) {
-			static final StreamCodec<RegistryFriendlyByteBuf, Progress> CODEC =
+			static final StreamCodec<FriendlyByteBuf, Progress> CODEC =
 					StreamCodec.composite(
 							ByteBufCodecs.INT, Progress::level,
 							ByteBufCodecs.DOUBLE, Progress::xpIn,
@@ -70,7 +69,7 @@ public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 		 */
 		public record MilestoneRow(int level, String descKey, double xpTotal,
 				List<IdentitySummaryPayload.Entry> effects) {
-			static final StreamCodec<RegistryFriendlyByteBuf, MilestoneRow> CODEC =
+			static final StreamCodec<FriendlyByteBuf, MilestoneRow> CODEC =
 					StreamCodec.composite(
 							ByteBufCodecs.INT, MilestoneRow::level,
 							ByteBufCodecs.STRING_UTF8, MilestoneRow::descKey,
@@ -92,7 +91,7 @@ public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 				boolean signItems, double anvilCostMult, double junkChance) {
 			// 9 fields exceed StreamCodec.composite's arity — hand-rolled
 			// encoder keeps the wire flat and the record honest.
-			static final StreamCodec<RegistryFriendlyByteBuf, BandStat> CODEC =
+			static final StreamCodec<FriendlyByteBuf, BandStat> CODEC =
 					StreamCodec.of(
 							(buf, s) -> {
 								ByteBufCodecs.STRING_UTF8.encode(buf, s.key());
@@ -135,21 +134,21 @@ public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 				List<MilestoneRow> roadmap, List<BandStat> bands,
 				List<Integer> bandThresholds) {
 			// 7 fields exceed StreamCodec.composite's arity — hand-rolled.
-			private static final StreamCodec<RegistryFriendlyByteBuf,
+			private static final StreamCodec<FriendlyByteBuf,
 					List<IdentitySummaryPayload.Entry>> ENTRY_LIST =
 							IdentitySummaryPayload.Entry.CODEC
 									.apply(ByteBufCodecs.list());
-			private static final StreamCodec<RegistryFriendlyByteBuf,
+			private static final StreamCodec<FriendlyByteBuf,
 					List<MilestoneRow>> ROW_LIST =
 							MilestoneRow.CODEC.apply(ByteBufCodecs.list());
-			private static final StreamCodec<RegistryFriendlyByteBuf,
+			private static final StreamCodec<FriendlyByteBuf,
 					List<BandStat>> BAND_LIST =
 							BandStat.CODEC.apply(ByteBufCodecs.list());
-			private static final StreamCodec<io.netty.buffer.ByteBuf,
+			private static final StreamCodec<FriendlyByteBuf,
 					List<Integer>> INT_LIST =
 							ByteBufCodecs.INT.apply(ByteBufCodecs.list());
 
-			static final StreamCodec<RegistryFriendlyByteBuf, Details> CODEC =
+			static final StreamCodec<FriendlyByteBuf, Details> CODEC =
 					StreamCodec.of(
 							(buf, d) -> {
 								ByteBufCodecs.INT.encode(buf, d.nextMilestoneLevel());
@@ -170,7 +169,7 @@ public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 									INT_LIST.decode(buf)));
 		}
 
-		static final StreamCodec<RegistryFriendlyByteBuf, SkillCard> CODEC =
+		static final StreamCodec<FriendlyByteBuf, SkillCard> CODEC =
 				StreamCodec.composite(
 						ByteBufCodecs.STRING_UTF8, SkillCard::id,
 						Display.CODEC, SkillCard::display,
@@ -182,7 +181,7 @@ public record SkillsSummaryPayload(boolean full, List<SkillCard> skills)
 	public static final CustomPacketPayload.Type<SkillsSummaryPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("sync/skills"));
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, SkillsSummaryPayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, SkillsSummaryPayload> PACKET_CODEC =
 			StreamCodec.composite(
 					ByteBufCodecs.BOOL, SkillsSummaryPayload::full,
 					SkillCard.CODEC.apply(ByteBufCodecs.list()),

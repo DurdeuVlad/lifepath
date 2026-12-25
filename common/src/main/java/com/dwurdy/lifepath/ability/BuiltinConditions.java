@@ -560,12 +560,7 @@ public final class BuiltinConditions {
 	static Predicate<Entity> entityMatcher(String idOrTag) {
 		if (idOrTag.startsWith("#")) {
 			ResourceLocation tag = ResourceLocation.tryParse(idOrTag.substring(1));
-			if (tag == null) {
-				return null;
-			}
-			TagKey<net.minecraft.world.entity.EntityType<?>> key =
-					TagKey.create(Registries.ENTITY_TYPE, tag);
-			return e -> BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(e.getType()).is(key);
+			return tag == null ? null : e -> com.dwurdy.lifepath.util.EntityTags.has(e, tag);
 		}
 		ResourceLocation id = ResourceLocation.tryParse(idOrTag);
 		var type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
@@ -581,7 +576,6 @@ public final class BuiltinConditions {
 			case "chest" -> EquipmentSlot.CHEST;
 			case "legs" -> EquipmentSlot.LEGS;
 			case "feet" -> EquipmentSlot.FEET;
-			case "body" -> EquipmentSlot.BODY;
 			default -> null;
 		};
 	}

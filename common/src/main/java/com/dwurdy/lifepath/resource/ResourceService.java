@@ -253,7 +253,7 @@ public final class ResourceService {
 			return;
 		}
 		for (ResourceDefinition.BandEffect fx : band.effects()) {
-			var entry = BuiltInRegistries.MOB_EFFECT.getHolder(fx.effect()).orElse(null);
+			var entry = BuiltInRegistries.MOB_EFFECT.getOptional(fx.effect()).orElse(null);
 			if (entry != null) {
 				player.addEffect(new MobEffectInstance(entry,
 						fx.durationTicks(), fx.amplifier(), true, false, true));
@@ -272,7 +272,7 @@ public final class ResourceService {
 			return;
 		}
 		for (ResourceDefinition.BandEffect fx : band.effects()) {
-			BuiltInRegistries.MOB_EFFECT.getHolder(fx.effect())
+			BuiltInRegistries.MOB_EFFECT.getOptional(fx.effect())
 					.ifPresent(player::removeEffect);
 		}
 	}

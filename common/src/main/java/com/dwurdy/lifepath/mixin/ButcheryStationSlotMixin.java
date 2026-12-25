@@ -10,14 +10,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Butchery station take-output XP seam (NeoForge-only, gated by the {@code
- * lifepath.compat.butchery.mixins.json} config's {@code requiredMods}).
- * Verified against butchery 5.2 bytecode: the generated GUI menus expose
- * their result slots as anonymous {@code SlotItemHandler} subclasses whose
- * {@code mayPlace} returns literal false — meat grinder output slots
- * {@code MeatgrinderguiMenu$5/$7}, pestle &amp; mortar {@code
- * PestleandmotarguiMenu$3}, taxidermy station {@code
- * TaxidermystationguiMenu$5}.
+ * Butchery station take-output XP seam (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified on 1.21.1 against
+ * butchery 5.2 bytecode: the generated GUI menus expose their result slots as
+ * anonymous {@code SlotItemHandler} subclasses whose {@code mayPlace} returns
+ * literal false — meat grinder output slots {@code MeatgrinderguiMenu$5/$7},
+ * pestle &amp; mortar {@code PestleandmotarguiMenu$3}, taxidermy station
+ * {@code TaxidermystationguiMenu$5}.
  *
  * <p>The funnel is {@link Slot#onTake}: {@code SlotItemHandler} does NOT
  * declare {@code onTake} (verified on NeoForge 21.1.248 — it inherits it

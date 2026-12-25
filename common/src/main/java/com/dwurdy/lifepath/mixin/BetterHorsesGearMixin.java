@@ -13,9 +13,8 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Icy's Better Horses gear-equip seam (LP-INT-2), gated by
- * {@code lifepath.compat.icys_better_horses.mixins.json}'s
- * {@code requiredMods}.
+ * Icy's Better Horses gear-equip seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>IBH's own {@code AbstractHorseMixin} HEAD-intercepts
  * {@code mobInteract} and routes gear equipping (saddles, barding, harness)

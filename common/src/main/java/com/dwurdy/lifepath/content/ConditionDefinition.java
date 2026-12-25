@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -92,10 +93,10 @@ public record ConditionDefinition(
 
 		public static final Codec<Stage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("id").forGetter(Stage::id),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(Stage::abilities),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("advance_events", List.of()).forGetter(Stage::advanceEvents),
-				Codec.intRange(1, 100000).optionalFieldOf("advance_count", 1).forGetter(Stage::advanceCount),
-				Codec.LONG.optionalFieldOf("advance_after_seconds").forGetter(Stage::advanceAfterSeconds)
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "abilities", List.of()).forGetter(Stage::abilities),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "advance_events", List.of()).forGetter(Stage::advanceEvents),
+				StrictCodecs.optional(Codec.intRange(1, 100000), "advance_count", 1).forGetter(Stage::advanceCount),
+				StrictCodecs.optional(Codec.LONG, "advance_after_seconds").forGetter(Stage::advanceAfterSeconds)
 		).apply(instance, Stage::new));
 	}
 
@@ -113,10 +114,10 @@ public record ConditionDefinition(
 
 		public static final Codec<AcquisitionRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("type").forGetter(AcquisitionRule::type),
-				Codec.STRING.optionalFieldOf("entity").forGetter(AcquisitionRule::entity),
-				ResourceLocation.CODEC.optionalFieldOf("item").forGetter(AcquisitionRule::item),
-				Codec.doubleRange(0.0, 1.0).optionalFieldOf("chance", 1.0).forGetter(AcquisitionRule::chance),
-				ResourceLocation.CODEC.optionalFieldOf("species").forGetter(AcquisitionRule::species)
+				StrictCodecs.optional(Codec.STRING, "entity").forGetter(AcquisitionRule::entity),
+				StrictCodecs.optional(ResourceLocation.CODEC, "item").forGetter(AcquisitionRule::item),
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1.0), "chance", 1.0).forGetter(AcquisitionRule::chance),
+				StrictCodecs.optional(ResourceLocation.CODEC, "species").forGetter(AcquisitionRule::species)
 		).apply(instance, AcquisitionRule::new));
 	}
 
@@ -125,7 +126,7 @@ public record ConditionDefinition(
 
 		public static final Codec<CureRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("type").forGetter(CureRule::type),
-				ResourceLocation.CODEC.optionalFieldOf("item").forGetter(CureRule::item)
+				StrictCodecs.optional(ResourceLocation.CODEC, "item").forGetter(CureRule::item)
 		).apply(instance, CureRule::new));
 	}
 
@@ -150,14 +151,14 @@ public record ConditionDefinition(
 
 		public static final Codec<ConditionFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("display_name").forGetter(ConditionFile::displayName),
-				Codec.STRING.optionalFieldOf("description").forGetter(ConditionFile::description),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(ConditionFile::abilities),
-				ResourceLocation.CODEC.optionalFieldOf("diet_rules").forGetter(ConditionFile::dietRules),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("resources", List.of()).forGetter(ConditionFile::resources),
-				Stage.CODEC.listOf().optionalFieldOf("stages", List.of()).forGetter(ConditionFile::stages),
-				AcquisitionRule.CODEC.listOf().optionalFieldOf("acquisition", List.of()).forGetter(ConditionFile::acquisition),
-				CureRule.CODEC.listOf().optionalFieldOf("cures", List.of()).forGetter(ConditionFile::cures),
-				Codec.STRING.optionalFieldOf("icon").forGetter(ConditionFile::icon)
+				StrictCodecs.optional(Codec.STRING, "description").forGetter(ConditionFile::description),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "abilities", List.of()).forGetter(ConditionFile::abilities),
+				StrictCodecs.optional(ResourceLocation.CODEC, "diet_rules").forGetter(ConditionFile::dietRules),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "resources", List.of()).forGetter(ConditionFile::resources),
+				StrictCodecs.optional(Stage.CODEC.listOf(), "stages", List.of()).forGetter(ConditionFile::stages),
+				StrictCodecs.optional(AcquisitionRule.CODEC.listOf(), "acquisition", List.of()).forGetter(ConditionFile::acquisition),
+				StrictCodecs.optional(CureRule.CODEC.listOf(), "cures", List.of()).forGetter(ConditionFile::cures),
+				StrictCodecs.optional(Codec.STRING, "icon").forGetter(ConditionFile::icon)
 		).apply(instance, ConditionFile::new));
 	}
 }

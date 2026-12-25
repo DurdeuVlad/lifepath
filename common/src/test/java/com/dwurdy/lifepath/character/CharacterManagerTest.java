@@ -14,8 +14,8 @@ class CharacterManagerTest {
 	@Test
 	void snapshotForSyncPrunesExpiredCooldowns() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		ResourceLocation active = ResourceLocation.fromNamespaceAndPath("lifepath", "active");
-		ResourceLocation expired = ResourceLocation.fromNamespaceAndPath("lifepath", "expired");
+		ResourceLocation active = new ResourceLocation("lifepath", "active");
+		ResourceLocation expired = new ResourceLocation("lifepath", "expired");
 		data.setCooldown(active, 2000L);
 		data.setCooldown(expired, 500L);
 
@@ -30,14 +30,14 @@ class CharacterManagerTest {
 	@Test
 	void snapshotForSyncDoesNotShareMutableState() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setSkillProgress(ResourceLocation.fromNamespaceAndPath("lifepath", "s"),
+		data.setSkillProgress(new ResourceLocation("lifepath", "s"),
 				new SkillProgress(5.0, 1, 1, 0, Aptitude.C, 0L));
 
 		PlayerCharacterData snapshot = CharacterManager.snapshotForSync(data, 0L);
-		snapshot.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "other"));
+		snapshot.setSpeciesId(new ResourceLocation("lifepath", "other"));
 
 		org.junit.jupiter.api.Assertions.assertNull(data.speciesId());
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "other"), snapshot.speciesId());
+		assertEquals(new ResourceLocation("lifepath", "other"), snapshot.speciesId());
 		assertEquals(data.skills(), snapshot.skills());
 	}
 
@@ -46,14 +46,14 @@ class CharacterManagerTest {
 		// M7-2: a snapshot taken mid-tick must not observe mutations applied
 		// to the live model afterwards (the deep-copy guarantee).
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "a"), 5000L);
+		data.setCooldown(new ResourceLocation("lifepath", "a"), 5000L);
 
 		PlayerCharacterData snapshot = CharacterManager.snapshotForSync(data, 0L);
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "b"), 5000L);
-		data.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "iceborn"));
+		data.setCooldown(new ResourceLocation("lifepath", "b"), 5000L);
+		data.setSpeciesId(new ResourceLocation("lifepath", "iceborn"));
 
 		assertFalse(snapshot.cooldowns().containsKey(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "b")));
+				new ResourceLocation("lifepath", "b")));
 		org.junit.jupiter.api.Assertions.assertNull(snapshot.speciesId());
 	}
 
@@ -61,14 +61,14 @@ class CharacterManagerTest {
 	void snapshotForSyncStripsScheduleKeysAndLedger() {
 		// M7-2: server bookkeeping never reaches the wire.
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "schedule/mining"), 5000L);
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "real_cd"), 5000L);
+		data.setCooldown(new ResourceLocation("lifepath", "schedule/mining"), 5000L);
+		data.setCooldown(new ResourceLocation("lifepath", "real_cd"), 5000L);
 		data.setActionTimestamps("sig/mining",
 				new java.util.ArrayList<>(java.util.List.of(1L)));
 
 		PlayerCharacterData snapshot = CharacterManager.snapshotForSync(data, 0L);
 		assertTrue(snapshot.cooldowns().containsKey(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "real_cd")));
+				new ResourceLocation("lifepath", "real_cd")));
 		assertFalse(snapshot.cooldowns().keySet().stream().anyMatch(
 				com.dwurdy.lifepath.ability.CooldownService::isScheduleKey));
 		assertTrue(snapshot.actionSignatures().isEmpty());

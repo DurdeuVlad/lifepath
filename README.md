@@ -1,7 +1,8 @@
 # Lifepath
 
 **Build a character by playing, not by picking from a list.** Lifepath is a
-character-progression mod for Minecraft 1.21.1 (NeoForge and Fabric). You pick
+character-progression mod for Minecraft 1.20.1 (Forge and Fabric; the `main`
+branch is the 1.21.1 version for NeoForge and Fabric). You pick
 a species and a trade, then level 20 skills by actually doing them.
 
 Stable release. Runs in singleplayer and on dedicated servers, on its own or
@@ -52,20 +53,20 @@ were the only rules then. Modpacks that want level gates should ship
 
 ## Install
 
-Lifepath ships one jar per loader: **NeoForge is the primary loader**,
+Lifepath ships one jar per loader: **Forge is the primary loader**,
 Fabric is supported secondarily. Same version and same core content; most
-integrations with other mods are NeoForge only.
+integrations with other mods are Forge only.
 
 | Loader | File | Requirements |
 |---|---|---|
-| **NeoForge** (primary) | `lifepath-<ver>-neoforge.jar` | NeoForge 21.1+ for Minecraft 1.21.1 |
-| **Fabric** (secondary) | `lifepath-<ver>-fabric.jar` | Fabric Loader 0.16.10+ **and** Fabric API 0.116.0+ |
+| **Forge** (primary) | `lifepath-<ver>+mc1.20.1-forge.jar` | Forge 47.1.10+ (47.4.x recommended), or NeoForge 47.1.x for Minecraft 1.20.1 |
+| **Fabric** (secondary) | `lifepath-<ver>+mc1.20.1-fabric.jar` | Fabric Loader 0.16.10+ **and** Fabric API 0.92.2+ |
 
-1. Install the loader for **Minecraft 1.21.1** (NeoForge 21.1+ or Fabric
+1. Install the loader for **Minecraft 1.20.1** (Forge 47.1.10+ or Fabric
    0.16.10+; Fabric also needs Fabric API).
 2. Drop the matching Lifepath jar into `mods`: on **both** the client and
    the server, in the **same version** (the server owns your progress).
-3. Java 21 required.
+3. Java 17 or newer required.
 
 ## First minutes
 
@@ -84,15 +85,14 @@ integrations with other mods are NeoForge only.
 
 ## Compatibility
 
-Lifepath needs no other progression mod. On NeoForge it has optional
-integrations with 37 mods (Create, Farmer's Delight, Overgeared, Kaleidoscope
+Lifepath needs no other progression mod. On Forge it has optional
+integrations with 31 mods (Create, Farmer's Delight, Overgeared, Kaleidoscope
 Cookery, Steam 'n' Rails and more), each active only when its mod is there.
 See [docs/COMPAT.md](docs/COMPAT.md).
 
-Version 1.3.0 was tested on a NeoForge dedicated server beside 27 mods,
-including Create, Create Aeronautics, Vampirism, Better Combat, Curios,
-Lithium and ModernFix. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the
-memory-leak and speed results.
+The 1.20.1 version was tested in a Forge client beside 48 mods, including
+Create, Farmer's Delight, Vampirism, Overgeared, Naturalist and Curios. The
+memory-leak and speed runs were made on 1.21.1: see [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Support
 
@@ -117,7 +117,7 @@ memory-leak and speed results.
 
 ## Tech
 
-Minecraft 1.21.1 · NeoForge (primary) + Fabric (secondary) · Java 21 · Gradle
+Minecraft 1.20.1 · Forge (primary) + Fabric (secondary) · Java 17 (Gradle itself runs on Java 21) · Gradle
 
 ## License
 

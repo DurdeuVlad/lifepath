@@ -4,16 +4,13 @@ import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.event.ActivityDispatcher;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.event.ActivityTypes;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -506,9 +503,7 @@ public final class HusbandryProducers {
 	private static void emit(ServerPlayer player, Entity subject,
 			ResourceLocation marker, String action) {
 		ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(subject.getType());
-		Set<ResourceLocation> tags = subject.getType().builtInRegistryHolder()
-				.tags().map(TagKey::location)
-				.collect(Collectors.toCollection(HashSet::new));
+		Set<ResourceLocation> tags = com.dwurdy.lifepath.util.EntityTags.of(subject);
 		tags.add(marker);
 		ActivityDispatcher.publish(new ActivityEvent(player, ActivityTypes.HUSBANDRY,
 				typeId, Set.copyOf(tags), ActivityEvent.Cause.PLAYER,

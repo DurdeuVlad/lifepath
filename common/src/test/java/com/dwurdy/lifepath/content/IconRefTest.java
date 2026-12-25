@@ -23,29 +23,29 @@ class IconRefTest {
 
 	@Test
 	void barePathResolvesUnderGuiRoot() {
-		ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath", "human");
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "textures/gui/species/human.png"),
+		ResourceLocation id = new ResourceLocation("lifepath", "human");
+		assertEquals(new ResourceLocation("lifepath", "textures/gui/species/human.png"),
 				IconRef.resolve("species", id, "species/human"));
 	}
 
 	@Test
 	void barePathKeepsExistingPngSuffix() {
-		ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath", "mining");
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "textures/gui/skill/mining.png"),
+		ResourceLocation id = new ResourceLocation("lifepath", "mining");
+		assertEquals(new ResourceLocation("lifepath", "textures/gui/skill/mining.png"),
 				IconRef.resolve("skill", id, "skill/mining.png"));
 	}
 
 	@Test
 	void explicitIdentifierIsLiteral() {
-		ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath", "human");
+		ResourceLocation id = new ResourceLocation("lifepath", "human");
 		// Explicit ns:path is an escape hatch — no gui-root rewriting.
-		assertEquals(ResourceLocation.fromNamespaceAndPath("othermod", "icons/human.png"),
+		assertEquals(new ResourceLocation("othermod", "icons/human.png"),
 				IconRef.resolve("species", id, "othermod:icons/human.png"));
 	}
 
 	@Test
 	void malformedValueWarnsAndReturnsNull() {
-		ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath", "human");
+		ResourceLocation id = new ResourceLocation("lifepath", "human");
 		assertNull(IconRef.resolve("species", id, "not an identifier!!"));
 		assertNull(IconRef.resolve("species", id, ""));
 		var warnings = IconRef.drainWarnings();
@@ -82,7 +82,7 @@ class IconRefTest {
 					String raw = m.group(1);
 					ResourceLocation rl = IconRef.resolve(
 							f.getParent().getFileName().toString(),
-							ResourceLocation.fromNamespaceAndPath(
+							new ResourceLocation(
 									"lifepath", f.getFileName().toString()),
 							raw);
 					if (rl != null && rl.getNamespace().equals("lifepath")

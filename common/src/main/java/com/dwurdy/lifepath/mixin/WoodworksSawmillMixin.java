@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.woodworks.WoodworksSawmill;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -10,21 +11,21 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Woodworks sawmill take-output XP seam (NeoForge-only, gated by the {@code
- * lifepath.compat.woodworks.mixins.json} config's {@code requiredMods}).
- * Verified against woodworks 4.0.2 bytecode: {@code SawmillMenu$2} is the
- * result slot — its {@code onTake(Player, ItemStack)} mirrors vanilla's
- * stonecutter result slot (consumes input, awards used recipes, plays the
- * saw sound). {@code quickMoveStack} reaches the same method through the
- * polymorphic {@code Slot.onTake} call, so normal and shift-click takes both
- * land here. Attributed to the taker.
+ * Woodworks sawmill take-output XP seam (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified on 1.21.1 against
+ * woodworks 4.0.2 bytecode: {@code SawmillMenu$2} is the result slot — its
+ * {@code onTake(Player, ItemStack)} mirrors vanilla's stonecutter result slot
+ * (consumes input, awards used recipes, plays the saw sound). {@code
+ * quickMoveStack} reaches the same method through the polymorphic {@code
+ * Slot.onTake} call, so normal and shift-click takes both land here.
+ * Attributed to the taker.
  */
 @Pseudo
 @Mixin(targets = "com.teamabnormals.woodworks.common.inventory.SawmillMenu$2",
 		remap = false)
 public abstract class WoodworksSawmillMixin {
 
-	@Inject(method = "onTake(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V",
+	@Inject(method = Srg.ON_TAKE,
 			at = @At("RETURN"), remap = false, require = 0)
 	private void lifepath$onSawmillTake(Player player, ItemStack stack,
 			CallbackInfo ci) {

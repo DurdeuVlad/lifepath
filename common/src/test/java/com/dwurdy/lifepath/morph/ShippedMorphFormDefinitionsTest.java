@@ -66,11 +66,11 @@ class ShippedMorphFormDefinitionsTest {
 	@Test
 	void statsMirrorVanillaProfiles() throws Exception {
 		ResourceLocation hp =
-				ResourceLocation.fromNamespaceAndPath("minecraft", "generic.max_health");
+				new ResourceLocation("minecraft", "generic.max_health");
 		ResourceLocation dmg =
-				ResourceLocation.fromNamespaceAndPath("minecraft", "generic.attack_damage");
+				new ResourceLocation("minecraft", "generic.attack_damage");
 		ResourceLocation spd =
-				ResourceLocation.fromNamespaceAndPath("minecraft", "generic.movement_speed");
+				new ResourceLocation("minecraft", "generic.movement_speed");
 		Map<String, double[]> pinned = Map.of(
 				// name → {max_health, attack_damage, movement_speed}
 				"fox", new double[]{10.0, 3.0, 0.30},
@@ -83,7 +83,7 @@ class ShippedMorphFormDefinitionsTest {
 				"sheep", new double[]{8.0, 2.0, 0.23});
 		for (var entry : pinned.entrySet()) {
 			var file = parse(FORM_DIR.resolve(entry.getKey() + ".json"));
-			assertEquals(ResourceLocation.fromNamespaceAndPath("minecraft", entry.getKey()),
+			assertEquals(new ResourceLocation("minecraft", entry.getKey()),
 					file.entityType(), entry.getKey() + " entity_type");
 			double[] expected = entry.getValue();
 			assertEquals(expected[0], file.stats().get(hp), 1e-6, entry.getKey() + " max_health");

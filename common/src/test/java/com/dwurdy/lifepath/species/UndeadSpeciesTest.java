@@ -81,12 +81,12 @@ class UndeadSpeciesTest {
 		assertTrue(tagRule.tagId() != null
 						&& tagRule.tagId().equals(LifepathMod.id("undead_foods")),
 				"diet allowed list should point at #lifepath:undead_foods");
-		assertFalse(tagRule.matches(ResourceLocation.fromNamespaceAndPath("minecraft", "rotten_flesh"),
+		assertFalse(tagRule.matches(new ResourceLocation("minecraft", "rotten_flesh"),
 				null, Registries.ITEM), "tag rule without an entry fails closed");
 		assertTrue(IdTagRef.parse("minecraft:rotten_flesh").matches(
-				ResourceLocation.fromNamespaceAndPath("minecraft", "rotten_flesh"), null, Registries.ITEM));
+				new ResourceLocation("minecraft", "rotten_flesh"), null, Registries.ITEM));
 		assertFalse(IdTagRef.parse("minecraft:rotten_flesh").matches(
-				ResourceLocation.fromNamespaceAndPath("minecraft", "bread"), null, Registries.ITEM));
+				new ResourceLocation("minecraft", "bread"), null, Registries.ITEM));
 	}
 
 	/** Beta-10: the ferrovore diet must declare non-food nutrition so
@@ -115,15 +115,15 @@ class UndeadSpeciesTest {
 				def.rules().get(0).disposition());
 		// Tag rule: no registry entry → no match; a synthetic exact rule pins
 		// the precedence contract (first match wins).
-		assertNull(def.dispositionFor(ResourceLocation.fromNamespaceAndPath("minecraft", "zombie"), null));
+		assertNull(def.dispositionFor(new ResourceLocation("minecraft", "zombie"), null));
 		RelationDefinition exact = new RelationDefinition(UNDEAD_KIN, List.of(
 				new RelationDefinition.Rule(IdTagRef.parse("minecraft:zombie"),
 						RelationDefinition.Disposition.NEUTRAL),
 				new RelationDefinition.Rule(IdTagRef.parse("#lifepath:undead"),
 						RelationDefinition.Disposition.HOSTILE)));
 		assertEquals(RelationDefinition.Disposition.NEUTRAL,
-				exact.dispositionFor(ResourceLocation.fromNamespaceAndPath("minecraft", "zombie"), null));
-		assertNull(exact.dispositionFor(ResourceLocation.fromNamespaceAndPath("minecraft", "bee"), null));
+				exact.dispositionFor(new ResourceLocation("minecraft", "zombie"), null));
+		assertNull(exact.dispositionFor(new ResourceLocation("minecraft", "bee"), null));
 	}
 
 	@Test

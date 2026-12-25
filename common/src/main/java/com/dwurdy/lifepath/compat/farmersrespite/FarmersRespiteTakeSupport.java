@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
@@ -50,18 +51,15 @@ public final class FarmersRespiteTakeSupport {
 	/**
 	 * Direct container-pour take from the kettle block: {@code
 	 * KettleBlockEntity.fluidExtract} returns the filled stack given to the
-	 * player. Only a produced drink pays — the mod's own {@code
-	 * isKnownDrinkItem(ItemStack)} (a static on the block entity) gates it,
-	 * and plain {@code POTION} items are excluded so drawing hot water into
-	 * a bottle earns nothing. A reflective failure stays silent rather
-	 * than paying for an ambiguous stack.
+	 * player, or an empty one when no pouring recipe matched. Potion bottles
+	 * and buckets are excluded, so drawing plain water earns nothing.
 	 */
-	public static void emitIfDrinkTake(LivingEntity taker, Object kettle,
+	public static void emitIfDrinkTake(LivingEntity taker,
 			@Nullable ItemStack result) {
 		if (!(taker instanceof ServerPlayer player) || result == null || result.isEmpty()) {
 			return;
 		}
-		if (isAutomation(player) || result.is(Items.POTION) || !isDrink(kettle, result)) {
+		if (isAutomation(player) || result.is(Items.POTION) || result.getItem() instanceof BucketItem) {
 			return;
 		}
 		emit(player, result);
@@ -76,19 +74,6 @@ public final class FarmersRespiteTakeSupport {
 		ActivityDispatcher.publish(ActivityEvents.brewing(
 				player, itemId, itemTags, ActivityEvent.Cause.PLAYER));
 		OutcomeService.apply(player, ActivityTypes.BREWING, itemId, itemTags, stack);
-	}
-
-	private static boolean isDrink(Object kettle, ItemStack stack) {
-		try {
-			Object known = kettle.getClass()
-					.getMethod("isKnownDrinkItem", ItemStack.class)
-					.invoke(null, stack);
-			return Boolean.TRUE.equals(known);
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			LifepathMod.LOGGER.debug("FarmersRespite kettle support: isKnownDrinkItem reflective call failed: {}",
-					e.toString());
-			return false;
-		}
 	}
 
 	private static boolean isAutomation(ServerPlayer player) {

@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Kaleidoscope Cookery wok (cooking pot) takes → Cooking XP (NeoForge-only,
- * gated by the {@code lifepath.compat.kaleidoscope.mixins.json} config's
- * {@code requiredMods}). Verified against KC 1.5.1 bytecode:
- * {@code PotBlockEntity.takeOutProduct(Level, LivingEntity, ItemStack)} hands
- * the finished stir-fry to whoever takes it; the dish is exposed beforehand via
+ * Kaleidoscope Cookery wok (cooking pot) takes → Cooking XP (Forge only,
+ * applied by {@code CompatMixinPlugin} when the mod is there). Verified on
+ * 1.21.1 against KC 1.5.1 bytecode: {@code
+ * PotBlockEntity.takeOutProduct(Level, LivingEntity, ItemStack)} hands the
+ * finished stir-fry to whoever takes it; the dish is exposed beforehand via
  * {@code getResult()}. Attributed to the taker.
  */
 @Pseudo

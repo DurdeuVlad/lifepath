@@ -24,7 +24,12 @@ pluginManagement {
 // Should match your modid
 rootProject.name = 'lifepath'
 
-// M13-3: multi-loader layout — common holds loader-agnostic code (zero
-// net.fabric* imports, enforced by verifyNoFabricImports); fabric hosts the
-// Fabric adapter + entrypoints; M13-4 adds the neoforge module.
-include 'common', 'fabric', 'neoforge'
+// Multi-loader layout: common holds the loader-agnostic code (zero loader
+// imports, enforced by verifyNoFabricImports) and its unit tests; forge and
+// fabric hold the adapters and compile common's sources into their own jar,
+// because each loader needs its own names (SRG or intermediary) and refmap.
+include 'common', 'forge'
+// -PnoFabric builds the rest where maven.fabricmc.net is out of reach.
+if (!providers.gradleProperty('noFabric').isPresent()) {
+	include 'fabric'
+}

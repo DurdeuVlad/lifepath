@@ -47,7 +47,7 @@ class MorphFormDomainTest {
 
 	private static Map<ResourceLocation, com.google.gson.JsonElement> files(String name, String json) {
 		Map<ResourceLocation, com.google.gson.JsonElement> files = new LinkedHashMap<>();
-		files.put(ResourceLocation.fromNamespaceAndPath("lifepath", name), JsonParser.parseString(json));
+		files.put(new ResourceLocation("lifepath", name), JsonParser.parseString(json));
 		return files;
 	}
 
@@ -67,16 +67,16 @@ class MorphFormDomainTest {
 				}
 				"""));
 
-		ResourceLocation fox = ResourceLocation.fromNamespaceAndPath("lifepath", "fox");
+		ResourceLocation fox = new ResourceLocation("lifepath", "fox");
 		assertEquals(1, loaded);
 		assertTrue(LifepathContent.morphForms().contains(fox));
 		assertTrue(LifepathContent.exists("morph_form", fox));
 		var def = LifepathContent.morphForms().get(fox);
-		assertEquals(ResourceLocation.fromNamespaceAndPath("minecraft", "fox"), def.entityType());
+		assertEquals(new ResourceLocation("minecraft", "fox"), def.entityType());
 		assertEquals(10.0, def.stats()
-				.get(ResourceLocation.fromNamespaceAndPath("minecraft", "generic.max_health")));
+				.get(new ResourceLocation("minecraft", "generic.max_health")));
 		assertEquals(java.util.Optional.of(
-						ResourceLocation.fromNamespaceAndPath("lifepath", "textures/gui/morph/fox.png")),
+						new ResourceLocation("lifepath", "textures/gui/morph/fox.png")),
 				def.icon());
 	}
 
@@ -158,7 +158,7 @@ class MorphFormDomainTest {
 
 		assertEquals(1, loaded);
 		assertTrue(LifepathContent.morphForms()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "fox"))
+				.get(new ResourceLocation("lifepath", "fox"))
 				.icon().isEmpty());
 	}
 }

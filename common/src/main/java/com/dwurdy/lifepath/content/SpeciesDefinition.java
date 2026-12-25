@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.dwurdy.lifepath.skill.Aptitude;
@@ -141,20 +142,20 @@ public record SpeciesDefinition(
 
 		public static final Codec<SpeciesDefinitionFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("display_name").forGetter(SpeciesDefinitionFile::displayName),
-				Codec.STRING.optionalFieldOf("description").forGetter(SpeciesDefinitionFile::description),
-				Visibility.CODEC.optionalFieldOf("visibility", Visibility.NORMAL).forGetter(SpeciesDefinitionFile::visibility),
-				Selection.CODEC.optionalFieldOf("selection", Selection.OPEN).forGetter(SpeciesDefinitionFile::selection),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("passive_abilities", List.of()).forGetter(SpeciesDefinitionFile::passiveAbilities),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("active_abilities", List.of()).forGetter(SpeciesDefinitionFile::activeAbilities),
-				Codec.unboundedMap(ResourceLocation.CODEC, Aptitude.CODEC).optionalFieldOf("min_aptitudes", Map.of()).forGetter(SpeciesDefinitionFile::minAptitudes),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("resources", List.of()).forGetter(SpeciesDefinitionFile::resources),
-				ResourceLocation.CODEC.optionalFieldOf("diet_rules").forGetter(SpeciesDefinitionFile::dietRules),
-				ResourceLocation.CODEC.optionalFieldOf("mob_dispositions").forGetter(SpeciesDefinitionFile::mobDispositions),
-			Codec.doubleRange(0.0, 100.0).optionalFieldOf("capacity_multiplier", 1.0).forGetter(SpeciesDefinitionFile::capacityMultiplier),
-			Codec.STRING.optionalFieldOf("icon").forGetter(SpeciesDefinitionFile::icon),
-			Codec.STRING.listOf().optionalFieldOf("strengths", List.of()).forGetter(SpeciesDefinitionFile::strengths),
-			Codec.STRING.listOf().optionalFieldOf("weaknesses", List.of()).forGetter(SpeciesDefinitionFile::weaknesses),
-			Codec.doubleRange(0.1, 8.0).optionalFieldOf("scale").forGetter(SpeciesDefinitionFile::scale)
+				StrictCodecs.optional(Codec.STRING, "description").forGetter(SpeciesDefinitionFile::description),
+				StrictCodecs.optional(Visibility.CODEC, "visibility", Visibility.NORMAL).forGetter(SpeciesDefinitionFile::visibility),
+				StrictCodecs.optional(Selection.CODEC, "selection", Selection.OPEN).forGetter(SpeciesDefinitionFile::selection),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "passive_abilities", List.of()).forGetter(SpeciesDefinitionFile::passiveAbilities),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "active_abilities", List.of()).forGetter(SpeciesDefinitionFile::activeAbilities),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Aptitude.CODEC), "min_aptitudes", Map.of()).forGetter(SpeciesDefinitionFile::minAptitudes),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "resources", List.of()).forGetter(SpeciesDefinitionFile::resources),
+				StrictCodecs.optional(ResourceLocation.CODEC, "diet_rules").forGetter(SpeciesDefinitionFile::dietRules),
+				StrictCodecs.optional(ResourceLocation.CODEC, "mob_dispositions").forGetter(SpeciesDefinitionFile::mobDispositions),
+			StrictCodecs.optional(Codec.doubleRange(0.0, 100.0), "capacity_multiplier", 1.0).forGetter(SpeciesDefinitionFile::capacityMultiplier),
+			StrictCodecs.optional(Codec.STRING, "icon").forGetter(SpeciesDefinitionFile::icon),
+			StrictCodecs.optional(Codec.STRING.listOf(), "strengths", List.of()).forGetter(SpeciesDefinitionFile::strengths),
+			StrictCodecs.optional(Codec.STRING.listOf(), "weaknesses", List.of()).forGetter(SpeciesDefinitionFile::weaknesses),
+			StrictCodecs.optional(Codec.doubleRange(0.1, 8.0), "scale").forGetter(SpeciesDefinitionFile::scale)
 		).apply(instance, SpeciesDefinitionFile::new));
 	}
 }

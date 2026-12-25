@@ -52,7 +52,7 @@ class PendingResetsDataTest {
 		data.add(b);
 
 		PendingResetsData decoded = PendingResetsData.load(
-				data.save(new CompoundTag(), null), null);
+				data.save(new CompoundTag()));
 
 		assertTrue(decoded.isPending(a));
 		assertTrue(decoded.isPending(b));
@@ -68,14 +68,14 @@ class PendingResetsDataTest {
 		CompoundTag tag = new CompoundTag();
 		tag.put("pending", list);
 
-		PendingResetsData decoded = PendingResetsData.load(tag, null);
+		PendingResetsData decoded = PendingResetsData.load(tag);
 
 		assertEquals(1, decoded.size());
 	}
 
 	@Test
 	void absentTagLoadsEmpty() {
-		PendingResetsData decoded = PendingResetsData.load(new CompoundTag(), null);
+		PendingResetsData decoded = PendingResetsData.load(new CompoundTag());
 
 		assertEquals(0, decoded.size());
 	}

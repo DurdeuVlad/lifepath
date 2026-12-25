@@ -22,18 +22,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Kaleidoscope Tavern barrel-tap pours → alcohol XP (NeoForge-only, gated by
- * the {@code lifepath.compat.kaleidoscopetavern.mixins.json} config's
- * {@code requiredMods}). Verified against kaleidoscopetavern 1.2.0 bytecode:
- * {@code BarrelBlockEntity.doTapExtract(Level, BlockPos)} is player-less — it
+ * Kaleidoscope Tavern barrel-tap pours → alcohol XP (Forge only, applied by
+ * {@code CompatMixinPlugin} when the mod is there). Verified on 1.21.1
+ * against kaleidoscopetavern 1.2.0 bytecode: {@code
+ * BarrelBlockEntity.doTapExtract(Level, BlockPos)} is player-less — it
  * decrements the {@code output} handler and drops/places the filled carrier
- * below the tap. Attribution therefore comes from the behavior side:
- * {@code onStartExtract} carries the player who opened the tap (pack policy
- * D4 — the attending operator), recorded keyed by tap position; the later
- * {@code onEndExtract} → {@code doTapExtract} pour (scheduled ~30 ticks out)
- * emits the output-handler delta to that starter. Redstone-triggered opens
- * pass a {@code null} player, and an unresolvable starter emits nothing —
- * unattended pours pay nothing.
+ * below the tap. Attribution therefore comes from the behavior side: {@code
+ * onStartExtract} carries the player who opened the tap (pack policy D4 — the
+ * attending operator), recorded keyed by tap position; the later {@code
+ * onEndExtract} → {@code doTapExtract} pour (scheduled ~30 ticks out) emits
+ * the output-handler delta to that starter. Redstone-triggered opens pass a
+ * {@code null} player, and an unresolvable starter emits nothing — unattended
+ * pours pay nothing.
  */
 @Pseudo
 @Mixin(targets = "com.github.ysbbbbbb.kaleidoscopetavern.game.tap.impl.BarrelTapBehavior",

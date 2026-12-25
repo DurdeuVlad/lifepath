@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Naturalist bug-net seam (LP-INT-2), gated by
- * {@code lifepath.compat.naturalist.mixins.json}'s {@code requiredMods}.
+ * Naturalist bug-net seam (LP-INT-2), applied by {@code CompatMixinPlugin}
+ * when the mod is there.
  *
  * <p>{@code BugNetItem.interactLivingEntity} runs inside the item-side
  * {@code ItemStack.interactLivingEntity} funnel, which already emits
@@ -25,11 +26,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * the Animal check below is what keeps this seam from double-paying.
  */
 @Pseudo
-@Mixin(targets = "com.crispytwig.naturalist.server.item.BugNetItem",
+@Mixin(targets = "com.crispytwig.naturalist.world.item.CaptureNetItem",
 		remap = false)
 public abstract class NaturalistBugNetMixin {
 
-	@Inject(method = "interactLivingEntity", at = @At("TAIL"), require = 0)
+	@Inject(method = Srg.INTERACT_LIVING_ENTITY, at = @At("TAIL"), require = 0)
 	private void lifepath$natNetCaught(ItemStack stack, Player player,
 			LivingEntity target, InteractionHand hand,
 			CallbackInfoReturnable<InteractionResult> cir) {

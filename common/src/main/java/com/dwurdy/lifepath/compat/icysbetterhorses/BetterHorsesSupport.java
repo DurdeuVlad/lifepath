@@ -68,7 +68,7 @@ public final class BetterHorsesSupport {
 			return;
 		}
 		ActivityDispatcher.publish(new ActivityEvent(sp, ActivityTypes.HUSBANDRY,
-				ResourceLocation.withDefaultNamespace("horse"),
+				new ResourceLocation("horse"),
 				Set.of(LifepathMod.id("animals"), LifepathMod.id("cared")),
 				ActivityEvent.Cause.PLAYER, System.currentTimeMillis(),
 				Map.of("action", "cared")));

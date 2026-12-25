@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.compat.firstaid;
 
+import com.dwurdy.lifepath.compat.PacketSender;
 import com.dwurdy.lifepath.event.ActivityDispatcher;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.event.ActivityTypes;
@@ -44,7 +45,7 @@ public final class FirstAidMedical {
 	 * the held medicine item.
 	 */
 	public static void emitHealingApply(Object msg, Object ctx) {
-		Player player = playerOf(ctx);
+		Player player = PacketSender.of(ctx);
 		if (!(player instanceof ServerPlayer serverPlayer) || isAutomation(serverPlayer)) {
 			return;
 		}
@@ -124,13 +125,13 @@ public final class FirstAidMedical {
 			return;
 		}
 		emit(serverPlayer, ItemStack.EMPTY,
-				ResourceLocation.fromNamespaceAndPath("firstaid", "defibrillator"));
+				new ResourceLocation("firstaid", "defibrillator"));
 	}
 
 	private static void emit(ServerPlayer player, ItemStack medicine,
 			@Nullable ResourceLocation part) {
 		ResourceLocation subject = part != null ? part
-				: medicine.isEmpty() ? ResourceLocation.fromNamespaceAndPath("firstaid", "healing")
+				: medicine.isEmpty() ? new ResourceLocation("firstaid", "healing")
 						: net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(medicine.getItem());
 		ActivityDispatcher.publish(new ActivityEvent(player, ActivityTypes.TREATMENT,
 				subject, Set.of(), ActivityEvent.Cause.PLAYER,
@@ -138,23 +139,10 @@ public final class FirstAidMedical {
 	}
 
 	@Nullable
-	private static Player playerOf(Object ctx) {
-		if (ctx == null) {
-			return null;
-		}
-		try {
-			Object p = ctx.getClass().getMethod("player").invoke(ctx);
-			return p instanceof Player pl ? pl : null;
-		} catch (Throwable t) {
-			return null;
-		}
-	}
-
-	@Nullable
 	private static ResourceLocation partOf(Object msg) {
 		Object part = fieldOf(msg, "part");
 		if (part instanceof Enum<?> e) {
-			return ResourceLocation.fromNamespaceAndPath("firstaid", e.name().toLowerCase(java.util.Locale.ROOT));
+			return new ResourceLocation("firstaid", e.name().toLowerCase(java.util.Locale.ROOT));
 		}
 		return null;
 	}

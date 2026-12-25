@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import com.dwurdy.lifepath.platform.Platform;
+import com.dwurdy.lifepath.util.StackData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -104,9 +105,7 @@ public final class VanillaGameplayProducers {
 					}
 					ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
 							.getKey(killedEntity.getType());
-					Set<ResourceLocation> entityTags = killedEntity.getType().builtInRegistryHolder()
-							.tags().map(TagKey::location)
-							.collect(Collectors.toCollection(HashSet::new));
+					Set<ResourceLocation> entityTags = com.dwurdy.lifepath.util.EntityTags.of(killedEntity);
 					ActivityDispatcher.publish(com.dwurdy.lifepath.event.ActivityEvents
 							.combat(killer, typeId, entityTags, ActivityEvent.Cause.PLAYER));
 					// Archery: the same kill also counts as ranged-combat
@@ -138,9 +137,7 @@ public final class VanillaGameplayProducers {
 					}
 					ResourceLocation attackerId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
 							.getKey(attacker.getType());
-					Set<ResourceLocation> attackerTags = attacker.getType().builtInRegistryHolder()
-							.tags().map(TagKey::location)
-							.collect(Collectors.toCollection(HashSet::new));
+					Set<ResourceLocation> attackerTags = com.dwurdy.lifepath.util.EntityTags.of(attacker);
 					ActivityDispatcher.publish(com.dwurdy.lifepath.event.ActivityEvents
 							.defence(victim, attackerId, attackerTags,
 									ActivityEvent.Cause.NON_PLAYER));
@@ -348,7 +345,7 @@ public final class VanillaGameplayProducers {
 	/**
 	 * Alchimiae boiler concentrate take-out ({@code BoilerBlockEntity} result
 	 * slot → brewing activity). Unlike {@link #onBrewingOutput} there is no
-	 * POTION_CONTENTS gate — boiler outputs are intermediate reagents
+	 * potion check — boiler outputs are intermediate reagents
 	 * ({@code alchimiae:concentrate}). Emits {@code lifepath:alchimiae_stage}
 	 * so xp_source data can distinguish stage items from finished potions.
 	 */
@@ -407,7 +404,7 @@ public final class VanillaGameplayProducers {
 		if (itemTags.stream().anyMatch(SMITHING_TIERS::contains) && !forgeModPresent()) {
 			ActivityDispatcher.publish(com.dwurdy.lifepath.event.ActivityEvents.smithing(
 					serverPlayer, itemId, itemTags,
-					ResourceLocation.withDefaultNamespace("crafting_table"),
+					new ResourceLocation("crafting_table"),
 					Map.of("count", Integer.toString(output.getCount()))));
 		}
 		// M22: outcome scaling mutates the taken stack (count/quality/failure).
@@ -424,7 +421,7 @@ public final class VanillaGameplayProducers {
 	public static void onFurnaceCookOutput(net.minecraft.world.entity.player.Player player,
 			net.minecraft.world.item.ItemStack output) {
 		if (output.isEmpty()
-				|| !output.has(net.minecraft.core.component.DataComponents.FOOD)) {
+				|| !output.isEdible()) {
 			return;
 		}
 		onCraftOutput(player, output);
@@ -441,17 +438,16 @@ public final class VanillaGameplayProducers {
 			net.minecraft.world.item.ItemStack output) {
 		if (!(player instanceof ServerPlayer serverPlayer) || isAutomation(player)
 				|| output.isEmpty()
-				|| !output.has(net.minecraft.core.component.DataComponents.POTION_CONTENTS)) {
+				|| !StackData.isPotion(output)) {
 			return;
 		}
 		Set<ResourceLocation> itemTags = output.getTags()
 				.map(TagKey::location).collect(Collectors.toCollection(HashSet::new));
 		itemTags.add(LifepathMod.id("brewed"));
-		var contents = output.get(
-				net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-		contents.potion().flatMap(h -> h.unwrapKey())
-				.ifPresent(key -> itemTags.add(
-						LifepathMod.id("potion/" + key.location().getPath())));
+		ResourceLocation potion = StackData.potionId(output);
+		if (potion != null) {
+			itemTags.add(LifepathMod.id("potion/" + potion.getPath()));
+		}
 		ResourceLocation itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM
 				.getKey(output.getItem());
 		ActivityDispatcher.publish(com.dwurdy.lifepath.event.ActivityEvents.brewing(
@@ -588,9 +584,7 @@ public final class VanillaGameplayProducers {
 		}
 		ResourceLocation victimId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
 				.getKey(victim.getType());
-		Set<ResourceLocation> tags = victim.getType().builtInRegistryHolder()
-				.tags().map(TagKey::location)
-				.collect(Collectors.toCollection(HashSet::new));
+		Set<ResourceLocation> tags = com.dwurdy.lifepath.util.EntityTags.of(victim);
 		ResourceLocation activity = source.is(
 				net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
 				? com.dwurdy.lifepath.event.ActivityTypes.ARCHERY

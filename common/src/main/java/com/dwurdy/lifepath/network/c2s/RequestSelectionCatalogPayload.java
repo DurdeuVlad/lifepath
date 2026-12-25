@@ -2,9 +2,9 @@ package com.dwurdy.lifepath.network.c2s;
 
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * C2S "send me the selection catalog" refresh request (M14). The selection
@@ -16,7 +16,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record RequestSelectionCatalogPayload() implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<RequestSelectionCatalogPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("selection/catalog_request"));
-	public static final StreamCodec<RegistryFriendlyByteBuf, RequestSelectionCatalogPayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, RequestSelectionCatalogPayload> PACKET_CODEC =
 			StreamCodec.unit(new RequestSelectionCatalogPayload());
 
 	@Override

@@ -49,13 +49,13 @@ public final class ButcheryProcessing {
 
 	private static final ResourceLocation TAG_BUTCHERED = LifepathMod.id("butchered");
 	private static final ResourceLocation MEAT_GRINDER =
-			ResourceLocation.fromNamespaceAndPath("butchery", "meat_grinder");
+			new ResourceLocation("butchery", "meat_grinder");
 	private static final ResourceLocation PESTLE =
-			ResourceLocation.fromNamespaceAndPath("butchery", "pestle_and_mortar");
+			new ResourceLocation("butchery", "pestle_and_mortar");
 	private static final ResourceLocation TAXIDERMY =
-			ResourceLocation.fromNamespaceAndPath("butchery", "taxidermy_table");
+			new ResourceLocation("butchery", "taxidermy_table");
 	private static final ResourceLocation CUTUP =
-			ResourceLocation.fromNamespaceAndPath("butchery", "carcass_cutup");
+			new ResourceLocation("butchery", "carcass_cutup");
 
 	/**
 	 * Butchery 5.2 output-slot classes (verified by bytecode: every other

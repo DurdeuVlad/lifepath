@@ -11,13 +11,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Music XP seam for Immersive Melodies: injects into the funnel
- * {@code play(ItemStack, ResourceLocation, long, Entity)} overload that every
- * melody start (use, resume, track refresh) lands in. The target class is a
- * string — it never loads when the mod is absent (compat config is
- * {@code requiredMods}-gated and every injector is {@code defaultRequire: 0}).
- * Handler params are vanilla types only, so the class compiles without the
- * mod as a dependency.
+ * Music XP seam for Immersive Melodies: injects into the funnel {@code
+ * play(ItemStack, ResourceLocation, long, Entity)} overload that every melody
+ * start (use, resume, track refresh) lands in. The target class is a string —
+ * it never loads when the mod is absent ({@code CompatMixinPlugin} skips it
+ * and every injector is {@code defaultRequire: 0}). Handler params are
+ * vanilla types only, so the class compiles without the mod as a dependency.
  */
 @Pseudo
 @Mixin(targets = "immersive_melodies.item.InstrumentItem", remap = false)

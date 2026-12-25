@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 class AttributionAuditTest {
 
 	private static ResourceLocation rl(String ns, String path) {
-		return ResourceLocation.fromNamespaceAndPath(ns, path);
+		return new ResourceLocation(ns, path);
 	}
 
 	@Test

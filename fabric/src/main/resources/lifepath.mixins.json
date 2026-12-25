@@ -2,8 +2,8 @@
 	"required": true,
 	"minVersion": "0.8",
 	"package": "com.dwurdy.lifepath.mixin",
-	"refmap": "lifepath-common-refmap.json",
-	"compatibilityLevel": "JAVA_21",
+	"refmap": "lifepath.refmap.json",
+	"compatibilityLevel": "JAVA_17",
 	"mixins": [
 		"AnvilScreenHandlerMixin",
 		"AnvilMenuCostMixin",
@@ -52,7 +52,17 @@
 		"BreedGoalAccessor",
 		"PlayerCareMixin",
 		"PlayerListSaveMixin",
-		"ThrownPotionCareMixin"
+		"ThrownPotionCareMixin",
+		"PlayerAttributesMixin",
+		"LivingAttributesMixin",
+		"EnchantmentHelperMixin",
+		"ProtectionEnchantmentMixin",
+		"PlayerEatMixin",
+		"AfterDamageMixin",
+		"GravityMixin",
+		"ItemReachMixin",
+		"ServerGameModeReachMixin",
+		"ServerPacketReachMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

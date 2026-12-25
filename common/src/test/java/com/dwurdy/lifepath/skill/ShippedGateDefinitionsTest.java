@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * must parse, reference a real skill, declare at least one action entry, and
  * point at tag files that actually exist for that action's registry type
  * ({@code break} -> block tags, {@code use}/{@code attack} -> item tags,
- * {@code interact} -> entity_type tags). Also asserts coverage: every shipped
+ * {@code interact} -> entity_types tags). Also asserts coverage: every shipped
  * skill gets a gate file.
  */
 class ShippedGateDefinitionsTest {
@@ -28,7 +28,7 @@ class ShippedGateDefinitionsTest {
 	private static final Path TAG_ROOT = Path.of("src/main/resources/data/lifepath/tags");
 
 	private static final Map<String, String> ACTION_TAG_DIR = Map.of(
-			"break", "block", "use", "item", "equip", "item", "attack", "item", "interact", "entity_type");
+			"break", "blocks", "use", "items", "equip", "items", "attack", "items", "interact", "entity_types");
 
 	private static GateDefinition.GateFile decode(Path file) {
 		return GateDefinition.GateFile.CODEC
@@ -54,7 +54,7 @@ class ShippedGateDefinitionsTest {
 			for (Path file : files.toList()) {
 				var parsed = decode(file);
 				var def = assertDoesNotThrow(() -> GateDefinition.fromFile(
-						ResourceLocation.fromNamespaceAndPath("lifepath",
+						new ResourceLocation("lifepath",
 								file.getFileName().toString().replace(".json", "")),
 						parsed), file + " must declare at least one action gate");
 				assertTrue(def.skill() != null, file + " must have a skill");

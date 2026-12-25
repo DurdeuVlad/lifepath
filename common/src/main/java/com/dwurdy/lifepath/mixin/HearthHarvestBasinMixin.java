@@ -10,9 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hearth &amp; Harvest stomping-basin take-out seam (LP-INT-2), gated by
- * {@code lifepath.compat.hearthandharvest.mixins.json}'s
- * {@code requiredMods}.
+ * Hearth &amp; Harvest stomping-basin take-out seam (LP-INT-2), applied by
+ * {@code CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code StompingBasinBlockEntity.giveOrDrop} is the funnel behind both
  * {@code extractOne} and {@code extractAll} — every processed stack the

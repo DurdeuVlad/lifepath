@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -49,13 +50,13 @@ public record UnlockDefinition(
 
 		public static final Codec<SourceRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("type").forGetter(SourceRule::type),
-				ResourceLocation.CODEC.optionalFieldOf("item").forGetter(SourceRule::item),
-				ResourceLocation.CODEC.optionalFieldOf("event").forGetter(SourceRule::event),
-				ResourceLocation.CODEC.optionalFieldOf("subject").forGetter(SourceRule::subject),
-				ResourceLocation.CODEC.optionalFieldOf("tag").forGetter(SourceRule::tag),
-				ResourceLocation.CODEC.optionalFieldOf("advancement").forGetter(SourceRule::advancement),
-				Codec.doubleRange(0.0, 1.0).optionalFieldOf("chance", 1.0).forGetter(SourceRule::chance),
-				Codec.BOOL.optionalFieldOf("consume", true).forGetter(SourceRule::consume)
+				StrictCodecs.optional(ResourceLocation.CODEC, "item").forGetter(SourceRule::item),
+				StrictCodecs.optional(ResourceLocation.CODEC, "event").forGetter(SourceRule::event),
+				StrictCodecs.optional(ResourceLocation.CODEC, "subject").forGetter(SourceRule::subject),
+				StrictCodecs.optional(ResourceLocation.CODEC, "tag").forGetter(SourceRule::tag),
+				StrictCodecs.optional(ResourceLocation.CODEC, "advancement").forGetter(SourceRule::advancement),
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1.0), "chance", 1.0).forGetter(SourceRule::chance),
+				StrictCodecs.optional(Codec.BOOL, "consume", true).forGetter(SourceRule::consume)
 		).apply(instance, SourceRule::new));
 	}
 
@@ -73,9 +74,9 @@ public record UnlockDefinition(
 
 		public static final Codec<UnlockFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("display_name").forGetter(UnlockFile::displayName),
-				Codec.STRING.optionalFieldOf("description").forGetter(UnlockFile::description),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("unlocks", List.of()).forGetter(UnlockFile::unlocks),
-				SourceRule.CODEC.listOf().optionalFieldOf("sources", List.of()).forGetter(UnlockFile::sources)
+				StrictCodecs.optional(Codec.STRING, "description").forGetter(UnlockFile::description),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "unlocks", List.of()).forGetter(UnlockFile::unlocks),
+				StrictCodecs.optional(SourceRule.CODEC.listOf(), "sources", List.of()).forGetter(UnlockFile::sources)
 		).apply(instance, UnlockFile::new));
 	}
 }

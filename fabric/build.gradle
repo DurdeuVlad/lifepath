@@ -6,15 +6,21 @@ plugins {
 loom {
 	splitEnvironmentSourceSets()
 
+	mixin {
+		// The client source set gets client-lifepath.refmap.json. Both names
+		// are written out in the mixin configs.
+		defaultRefmapName = 'lifepath.refmap.json'
+	}
+
 	runs {
-		// Client gets its own game dir — the default fabric/run is shared
+		// Client gets its own game dir: the default fabric/run is shared
 		// with runServer, and a running server holds locks on
 		// logs/latest.log and .fabric/processedMods that make a parallel
 		// client launch fail during mod remapping.
 		client {
 			runDir "run-client"
-			// Same dev-UX default as neoforge's runClient: auto-join the
-			// local dev server instead of landing on the title screen.
+			// Same dev default as forge's runClient: auto-join the local
+			// dev server instead of landing on the title screen.
 			programArgs '--quickPlayMultiplayer', 'localhost:25565'
 		}
 	}
@@ -23,50 +29,54 @@ loom {
 		"lifepath" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
-			sourceSet project(":common").sourceSets.main
-			sourceSet project(":common").sourceSets.client
 		}
 	}
 }
 
+// Fabric runs intermediary names, so common's sources are compiled here, as
+// in the forge module: remapJar then covers them and their mixin refmap.
+evaluationDependsOn(':common')
+def commonMain = project(':common').sourceSets.main
+def commonClient = project(':common').sourceSets.client
+
 sourceSets {
-	// The loom `mods` block groups entries for the loader, but the JVM
-	// classpath comes from the sourceSet runtime classpaths — common's
-	// named output dirs must be present there for dev class loading.
-	main {
-		runtimeClasspath += project(':common').sourceSets.main.output
-		runtimeClasspath += project(':common').sourceSets.client.output
-	}
-	client {
-		compileClasspath += project(':common').sourceSets.client.output
-		runtimeClasspath += project(':common').sourceSets.main.output
-		runtimeClasspath += project(':common').sourceSets.client.output
-	}
+	main.java.srcDirs commonMain.java.srcDirs
+	client.java.srcDirs commonClient.java.srcDirs
 }
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
+	// Brings Mixin and MixinExtras with it.
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	compileOnly "org.jetbrains:annotations:24.1.0"
 
-	// Compile against common; dev runtime picks up its classes via the
-	// sourceSet runtimeClasspath wiring above (named output dirs). A plain
-	// `implementation` dep would put the remapped (intermediary) jar on the
-	// dev classpath and break class loading.
-	compileOnly project(':common')
-	// Bundle common inside the fabric jar (jar-in-jar) for production.
-	include project(':common')
+	// TOML config parsing, bundled into the mod jar. include does not follow
+	// dependencies, so core is listed next to toml.
+	implementation "com.electronwill.night-config:toml:${night_config_version}"
+	implementation "com.electronwill.night-config:core:${night_config_version}"
+	include "com.electronwill.night-config:toml:${night_config_version}"
+	include "com.electronwill.night-config:core:${night_config_version}"
 
-	// TOML config parsing (bundled into the mod jar; include is non-transitive,
-	// so core must be bundled explicitly alongside toml).
-	implementation "com.electronwill.night-config:toml:3.8.4"
-	implementation "com.electronwill.night-config:core:3.8.4"
-	include "com.electronwill.night-config:toml:3.8.4"
-	include "com.electronwill.night-config:core:3.8.4"
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// A client as players have it: the built jar on intermediary names. CI plays
+// with it on the server that tools/ci/boot_server.sh starts.
+tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	runDir = file('run-prod-client')
+	// On CI Loom would open a display of its own, out of the test's reach.
+	useXVFB = false
+	programArgs.addAll '--username', 'Fabi', '--quickPlayMultiplayer', 'localhost:25599',
+			'--width', '1280', '--height', '720'
 }
 
 processResources {
+	// Common's processed resources: datapack, assets, generated lang files.
+	from commonMain.output.resourcesDir
+	from commonClient.output.resourcesDir
+	dependsOn ':common:processResources', ':common:processClientResources'
 	def version = project.version
 	inputs.property "version", version
 
@@ -83,35 +93,30 @@ tasks.jar {
 
 java {
 	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
 }
 
 base {
 	archivesName = archives_base_name
 }
 
-// M13-5 dual-loader artifacts: lifepath-<ver>-fabric.jar alongside the
-// neoforge module's lifepath-<ver>-neoforge.jar. The sources jar carries
-// common's sources too — that's the bulk of what ships.
+// Artifact names: lifepath-<ver>+mc1.20.1-fabric.jar next to the forge module's
+// lifepath-<ver>+mc1.20.1-forge.jar.
 tasks.named('remapJar') {
 	// Loom names the remapped output eagerly at configuration time — the
 	// classifier alone doesn't reach it, so set the final file name.
-	archiveFileName = "${archives_base_name}-${project.version}-fabric.jar"
+	archiveFileName = "${archives_base_name}-${project.version}+mc${minecraft_version}-fabric.jar"
 }
 tasks.named('remapSourcesJar') {
-	archiveFileName = "${archives_base_name}-${project.version}-fabric-sources.jar"
+	archiveFileName = "${archives_base_name}-${project.version}+mc${minecraft_version}-fabric-sources.jar"
 }
 tasks.named('sourcesJar') {
 	archiveClassifier = 'fabric-sources'
-	from(project(':common').sourceSets.main.allJava,
-			project(':common').sourceSets.client.allJava)
+	duplicatesStrategy = 'exclude'
 }
 
 // The publication exists so `publishToMavenLocal` gives API consumers a
 // resolvable dev artifact. Remote distribution is jar-based via CurseForge
-// (mc-publish in CI) — consumers pull it through the CurseForge maven, so no
+// (CI) and consumers pull it through the CurseForge maven, so no
 // repositories{} block belongs here.
 publishing {
 	publications {

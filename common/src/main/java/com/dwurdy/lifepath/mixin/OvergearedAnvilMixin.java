@@ -3,10 +3,8 @@ package com.dwurdy.lifepath.mixin;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.overgeared.OvergearedCompat;
 import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
-import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -20,14 +18,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Overgeared forge completion → Smithing XP (NeoForge-only, gated by the
- * {@code lifepath.compat.overgeared.mixins.json} config's
- * {@code requiredMods}). Verified
- * against Overgeared's bytecode: {@code craftItem()} drops the forged result
- * straight into the world — it never passes a result slot, so no
- * {@code ItemCraftedEvent} exists to republish. Every concrete anvil tier
- * delegates to {@code AbstractSmithingAnvilBlockEntity.craftItem()}/
- * {@code craftItemWithBlueprint()}, so injecting here catches all of them.
+ * Overgeared forge completion → Smithing XP (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified against Overgeared's
+ * bytecode: {@code craftItem()} drops the forged result straight into the
+ * world — it never passes a result slot, so no {@code ItemCraftedEvent}
+ * exists to republish. Every concrete anvil tier delegates to {@code
+ * AbstractSmithingAnvilBlockEntity.craftItem()}/ {@code
+ * craftItemWithBlueprint()}, so injecting here catches all of them.
  *
  * <p>The target class is never referenced — the mixin applies via a string
  * target and reads {@code getOwnerUUID()}/{@code getCurrentRecipe()}/
@@ -78,9 +75,8 @@ public abstract class OvergearedAnvilMixin {
 			if (recipe == null) {
 				return;
 			}
-			Method getResultItem = recipe.getClass()
-					.getMethod("getResultItem", HolderLookup.Provider.class);
-			Object result = getResultItem.invoke(recipe, level.registryAccess());
+			Object result = ((net.minecraft.world.item.crafting.Recipe<?>) recipe)
+					.getResultItem(level.registryAccess());
 			if (!(result instanceof ItemStack stack) || stack.isEmpty()) {
 				return;
 			}
@@ -166,7 +162,7 @@ public abstract class OvergearedAnvilMixin {
 		net.minecraft.resources.ResourceLocation itemId =
 				net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(expected);
 		int preExisting = fromSlot && !preCraft.isEmpty()
-				&& ItemStack.isSameItemSameComponents(preCraft, produced)
+				&& ItemStack.isSameItemSameTags(preCraft, produced)
 				? preCraft.getCount() : 0;
 		int crafted = produced.getCount() - preExisting;
 		if (crafted <= 0) {
@@ -184,7 +180,7 @@ public abstract class OvergearedAnvilMixin {
 					com.dwurdy.lifepath.event.ActivityTypes.SMITHING, itemId,
 					tags, fresh);
 			lifepath$biasForgingQuality(fresh, applied.effectiveQualityTier());
-			produced.applyComponents(fresh.getComponentsPatch());
+			produced.setTag(fresh.getTag());
 			produced.setCount(Math.min(preExisting + fresh.getCount(),
 					produced.getMaxStackSize()));
 			return;

@@ -13,9 +13,9 @@ import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,6 +57,13 @@ public final class NoopPlatformServices implements PlatformServices {
 	}
 
 	@Override
+	@Nullable
+	public net.minecraft.world.entity.ai.attributes.Attribute loaderAttribute(
+			ResourceLocation id) {
+		return null;
+	}
+
+	@Override
 	public Path configDir() {
 		return Path.of(System.getProperty("java.io.tmpdir"), "lifepath-test");
 	}
@@ -89,7 +96,7 @@ public final class NoopPlatformServices implements PlatformServices {
 	@Override
 	public <T extends CustomPacketPayload> void registerS2C(
 			CustomPacketPayload.Type<T> id,
-			StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+			StreamCodec<? super FriendlyByteBuf, T> codec) {
 		if (!s2cTypes.add(id)) {
 			throw new IllegalStateException("duplicate S2C type " + id.id());
 		}
@@ -98,7 +105,7 @@ public final class NoopPlatformServices implements PlatformServices {
 	@Override
 	public <T extends CustomPacketPayload> void registerC2S(
 			CustomPacketPayload.Type<T> id,
-			StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+			StreamCodec<? super FriendlyByteBuf, T> codec) {
 		if (!c2sTypes.add(id)) {
 			throw new IllegalStateException("duplicate C2S type " + id.id());
 		}

@@ -29,10 +29,10 @@ import org.junit.jupiter.api.Test;
  * invariants, and the "no client award path" shape (the API takes server types).
  */
 class SkillXpServiceTest {
-	private static final ResourceLocation SKILL = ResourceLocation.fromNamespaceAndPath("lifepath", "mining");
-	private static final ResourceLocation CURVE = ResourceLocation.fromNamespaceAndPath("lifepath", "test_curve");
+	private static final ResourceLocation SKILL = new ResourceLocation("lifepath", "mining");
+	private static final ResourceLocation CURVE = new ResourceLocation("lifepath", "test_curve");
 	private static final ActivityEvent SRC = ActivityEvent.of(
-			ResourceLocation.fromNamespaceAndPath("lifepath", "test"), ResourceLocation.fromNamespaceAndPath("minecraft", "stone"));
+			new ResourceLocation("lifepath", "test"), new ResourceLocation("minecraft", "stone"));
 
 	@BeforeEach
 	void setUp() {
@@ -83,7 +83,7 @@ class SkillXpServiceTest {
 		// protected floor with it).
 		registerSkill(100);
 		registerCurve(100);
-		ResourceLocation specId = ResourceLocation.fromNamespaceAndPath("lifepath", "test_spec");
+		ResourceLocation specId = new ResourceLocation("lifepath", "test_spec");
 		LifepathContent.specializations().register(specId,
 				new SpecializationDefinition(specId, "Spec", Map.of(SKILL, 10),
 						Map.of(), Map.of(), Map.of(), Map.of(SKILL, 30), List.of()));
@@ -132,7 +132,7 @@ class SkillXpServiceTest {
 		assertFalse(SkillXpService.awardXpCore(data, SKILL, 0, SRC).applied());
 		assertFalse(SkillXpService.awardXpCore(data, SKILL, -5, SRC).applied());
 		assertFalse(SkillXpService.awardXpCore(data, SKILL, Double.NaN, SRC).applied());
-		assertFalse(SkillXpService.awardXpCore(data, ResourceLocation.fromNamespaceAndPath("lifepath", "nope"), 10, SRC).applied());
+		assertFalse(SkillXpService.awardXpCore(data, new ResourceLocation("lifepath", "nope"), 10, SRC).applied());
 		assertEquals(0, data.skills().size()); // rejected awards create no progress
 	}
 
@@ -141,11 +141,11 @@ class SkillXpServiceTest {
 		registerSkill(100);
 		registerCurve(100);
 		List<String> order = new ArrayList<>();
-		SkillXpService.registerModifier(ResourceLocation.fromNamespaceAndPath("test", "first"), (ctx, amt) -> {
+		SkillXpService.registerModifier(new ResourceLocation("test", "first"), (ctx, amt) -> {
 			order.add("first");
 			return amt * 2;
 		});
-		SkillXpService.registerModifier(ResourceLocation.fromNamespaceAndPath("test", "second"), (ctx, amt) -> {
+		SkillXpService.registerModifier(new ResourceLocation("test", "second"), (ctx, amt) -> {
 			order.add("second");
 			return amt + 5;
 		});
@@ -159,7 +159,7 @@ class SkillXpServiceTest {
 	void modifierCanSuppressAwardButStillCountsAsUse() {
 		registerSkill(100);
 		registerCurve(100);
-		SkillXpService.registerModifier(ResourceLocation.fromNamespaceAndPath("test", "zero"), (ctx, amt) -> 0);
+		SkillXpService.registerModifier(new ResourceLocation("test", "zero"), (ctx, amt) -> 0);
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		var r = SkillXpService.awardXpCore(data, SKILL, 50.0, SRC);
 		assertTrue(r.applied()); // validation passed; practice still happened
@@ -215,7 +215,7 @@ class SkillXpServiceTest {
 	void throwingModifierIsIsolated() {
 		registerSkill(100);
 		registerCurve(100);
-		SkillXpService.registerModifier(ResourceLocation.fromNamespaceAndPath("test", "boom"), (ctx, amt) -> {
+		SkillXpService.registerModifier(new ResourceLocation("test", "boom"), (ctx, amt) -> {
 			throw new RuntimeException("broken modifier");
 		});
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
@@ -321,7 +321,7 @@ class SkillXpServiceTest {
 		SkillXpService.init();
 		registerSkill(100);
 		registerCurve(100); // level1 at 10xp cumulative
-		ResourceLocation dwarf = ResourceLocation.fromNamespaceAndPath("lifepath", "dwarf");
+		ResourceLocation dwarf = new ResourceLocation("lifepath", "dwarf");
 		LifepathContent.species().register(dwarf,
 				new SpeciesDefinition(dwarf, "Dwarf",
 						SpeciesDefinition.Visibility.NORMAL, SpeciesDefinition.Selection.OPEN,

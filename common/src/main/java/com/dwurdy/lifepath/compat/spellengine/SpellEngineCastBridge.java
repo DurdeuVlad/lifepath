@@ -8,8 +8,9 @@ import com.dwurdy.lifepath.platform.Platform;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -86,13 +87,11 @@ public final class SpellEngineCastBridge {
 			if (!(caster instanceof ServerPlayer player) || isAutomation(player)) {
 				return;
 			}
-			Object holder = args.getClass().getMethod("spell").invoke(args);
-			Object key = holder.getClass().getMethod("unwrapKey").invoke(holder);
-			if (!(key instanceof Optional<?> opt) || opt.isEmpty()) {
+			if (!(args.getClass().getMethod("spell").invoke(args) instanceof Holder<?> holder)) {
 				return;
 			}
-			Object location = opt.get().getClass().getMethod("location").invoke(opt.get());
-			if (!(location instanceof ResourceLocation spellId)
+			ResourceLocation spellId = holder.unwrapKey().map(ResourceKey::location).orElse(null);
+			if (spellId == null
 					|| !"bards_rpg".equals(spellId.getNamespace())) {
 				return;
 			}

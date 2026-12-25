@@ -1,6 +1,7 @@
 package com.dwurdy.lifepath.fabric.client;
 
 import com.dwurdy.lifepath.client.platform.ClientPlatformServices;
+import com.dwurdy.lifepath.fabric.FabricPlatform;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -12,7 +13,7 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -52,15 +53,18 @@ public final class FabricClientPlatform implements ClientPlatformServices {
 	@Override
 	public <T extends CustomPacketPayload> void onS2C(
 			CustomPacketPayload.Type<T> id, BiConsumer<T, Minecraft> handler) {
-		if (!ClientPlayNetworking.registerGlobalReceiver(id,
-				(payload, context) -> handler.accept(payload, context.client()))) {
+		if (!ClientPlayNetworking.registerGlobalReceiver(id.id(),
+				(client, listener, buf, sender) -> {
+					T payload = FabricPlatform.read(id, buf);
+					client.execute(() -> handler.accept(payload, client));
+				})) {
 			throw new IllegalStateException("duplicate S2C receiver for payload " + id.id());
 		}
 	}
 
 	@Override
 	public void sendToServer(CustomPacketPayload payload) {
-		ClientPlayNetworking.send(payload);
+		ClientPlayNetworking.send(payload.type().id(), FabricPlatform.write(payload));
 	}
 
 	@Override

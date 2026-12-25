@@ -72,7 +72,7 @@ public final class IconRef {
 		if (!path.endsWith(".png")) {
 			path = path + ".png";
 		}
-		return ResourceLocation.fromNamespaceAndPath(base.getNamespace(), GUI_ROOT + path);
+		return new ResourceLocation(base.getNamespace(), GUI_ROOT + path);
 	}
 
 	/**

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.Container;
@@ -154,7 +153,7 @@ class MorphResultSlotGateTest {
 		// bare item match, or ordinary gathers would false-positive.
 		BareMenu menu = new BareMenu(new ResultContainer());
 		ItemStack result = new ItemStack(Items.IRON_INGOT);
-		result.set(DataComponents.CUSTOM_NAME, Component.literal("repaired"));
+		result.setHoverName(Component.literal("repaired"));
 		menu.getSlot(0).set(result);
 		menu.setCarried(new ItemStack(Items.IRON_INGOT));
 		assertFalse(MorphDisguise.pickAllWouldTakeResult(menu, null),

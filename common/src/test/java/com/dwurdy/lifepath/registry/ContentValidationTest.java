@@ -37,7 +37,7 @@ class ContentValidationTest {
 	}
 
 	private static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath("lifepath", path);
+		return new ResourceLocation("lifepath", path);
 	}
 
 	@Test

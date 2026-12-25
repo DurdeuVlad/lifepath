@@ -23,7 +23,7 @@ class SpeciesServiceTest {
 	private static final ResourceLocation ICEBORN = LifepathMod.id("iceborn");
 	private static final ResourceLocation HUMAN = LifepathMod.id("human");
 	private static final ResourceLocation TEMPERATURE = LifepathMod.id("temperature");
-	private static final ResourceLocation MANA = ResourceLocation.parse("othermod:mana");
+	private static final ResourceLocation MANA = new ResourceLocation("othermod:mana");
 	private static final ResourceLocation FREEZE = LifepathMod.id("iceborn_flash_freeze");
 	private static final ResourceLocation MARKER = LifepathMod.id("schedule/lifepath/x");
 

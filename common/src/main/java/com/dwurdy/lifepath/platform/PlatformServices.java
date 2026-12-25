@@ -11,9 +11,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -66,6 +66,13 @@ public interface PlatformServices {
 	 */
 	<T> List<T> entrypoints(String key, Class<T> type);
 
+	/**
+	 * The loader's own attribute for a 1.21 vanilla attribute id that 1.20.1
+	 * lacks, so other mods see the same value; null when it has none.
+	 */
+	@Nullable
+	net.minecraft.world.entity.ai.attributes.Attribute loaderAttribute(ResourceLocation id);
+
 	// ---- persistence ---------------------------------------------------
 
 	/**
@@ -86,11 +93,11 @@ public interface PlatformServices {
 
 	/** Registers a server → client payload codec. Call during mod init. */
 	<T extends CustomPacketPayload> void registerS2C(
-			CustomPacketPayload.Type<T> id, StreamCodec<? super RegistryFriendlyByteBuf, T> codec);
+			CustomPacketPayload.Type<T> id, StreamCodec<? super FriendlyByteBuf, T> codec);
 
 	/** Registers a client → server payload codec. Call during mod init. */
 	<T extends CustomPacketPayload> void registerC2S(
-			CustomPacketPayload.Type<T> id, StreamCodec<? super RegistryFriendlyByteBuf, T> codec);
+			CustomPacketPayload.Type<T> id, StreamCodec<? super FriendlyByteBuf, T> codec);
 
 	/**
 	 * Registers the server-side receiver for a C2S type.

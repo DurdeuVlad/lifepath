@@ -2,11 +2,11 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*-mc1.20.1"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to re-publish to CurseForge (e.g. v1.1.2). Empty = build main."
+        description: "Existing release tag to re-publish to CurseForge (e.g. v1.3.0-mc1.20.1). Empty = build this branch."
         required: false
         default: ""
 
@@ -23,7 +23,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: |
+            17
+            21
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -35,10 +37,13 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME#v}"
           version="$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
-          if [ "$tag" != "$version" ]; then
-            echo "::error::tag 'v$tag' does not match gradle.properties version '$version'"
+          if [ "$tag" != "$version-mc1.20.1" ]; then
+            echo "::error::tag 'v$tag' does not match gradle.properties version '$version' plus -mc1.20.1"
             exit 1
           fi
+
+      - name: Download dependencies
+        run: tools/ci/gradle-retry.sh classes --console=plain
 
       - name: Build
         run: ./gradlew clean build --console=plain
@@ -49,17 +54,17 @@ jobs:
         run: |
           ver=$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           fab=$(grep -oE '"version": *"[^"]+"' fabric/build/resources/main/fabric.mod.json | cut -d'"' -f4)
-          nf=$(grep -oE '^[[:space:]]*version="[^"]+"' neoforge/build/resources/main/META-INF/neoforge.mods.toml | head -1 | grep -oE '"[^"]+"' | tr -d '"')
-          echo "gradle.properties=$ver fabric.mod.json=$fab neoforge.mods.toml=$nf"
-          if [ "$fab" != "$ver" ] || [ "$nf" != "$ver" ]; then
+          fo=$(grep -oE '^[[:space:]]*version="[^"]+"' forge/build/resources/main/META-INF/mods.toml | head -1 | grep -oE '"[^"]+"' | tr -d '"')
+          echo "gradle.properties=$ver fabric.mod.json=$fab mods.toml=$fo"
+          if [ -z "$ver" ] || [ "$fab" != "$ver" ] || [ "$fo" != "$ver" ]; then
             echo "::error::version skew between mod metadata files"
             exit 1
           fi
           for f in \
-            "fabric/build/libs/lifepath-$ver-fabric.jar" \
-            "fabric/build/libs/lifepath-$ver-fabric-sources.jar" \
-            "neoforge/build/libs/lifepath-$ver-neoforge.jar" \
-            "neoforge/build/libs/lifepath-$ver-neoforge-sources.jar"; do
+            "fabric/build/libs/lifepath-$ver+mc1.20.1-fabric.jar" \
+            "fabric/build/libs/lifepath-$ver+mc1.20.1-fabric-sources.jar" \
+            "forge/build/libs/lifepath-$ver+mc1.20.1-forge.jar" \
+            "forge/build/libs/lifepath-$ver+mc1.20.1-forge-sources.jar"; do
             if [ ! -f "$f" ]; then
               echo "::error::missing expected artifact $f"
               exit 1
@@ -69,7 +74,7 @@ jobs:
       - name: Checksum
         run: |
           sha256sum fabric/build/libs/lifepath-*-fabric*.jar \
-                    neoforge/build/libs/lifepath-*-neoforge*.jar > checksums.txt
+                    forge/build/libs/lifepath-*-forge*.jar > checksums.txt
           cat checksums.txt
 
       # CurseForge file naming: beta/alpha/release derived from the version
@@ -94,10 +99,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           v="${{ steps.meta.outputs.version }}"
-          awk -v head="## [$v]" 'index($0, "## [") == 1 { on = index($0, head) == 1; next } on' \
+          awk -v head="## [$v+mc1.20.1]" 'index($0, "## [") == 1 { on = index($0, head) == 1; next } on' \
             CHANGELOG.md > release-notes.md
           if ! grep -q '[^[:space:]]' release-notes.md; then
-            echo "::error::CHANGELOG.md has no section for $v"
+            echo "::error::CHANGELOG.md has no section for $v+mc1.20.1"
             exit 1
           fi
           {
@@ -105,8 +110,8 @@ jobs:
             echo
             echo "| Loader | File | Requires |"
             echo "|---|---|---|"
-            echo "| NeoForge 21.1+ (MC 1.21.1) | \`lifepath-$v-neoforge.jar\` | NeoForge only |"
-            echo "| Fabric 0.16.10+ (MC 1.21.1) | \`lifepath-$v-fabric.jar\` | Fabric API 0.116.0+ |"
+            echo "| Forge 47.1.10+ (MC 1.20.1) | \`lifepath-$v+mc1.20.1-forge.jar\` | Forge only |"
+            echo "| Fabric 0.16.10+ (MC 1.20.1) | \`lifepath-$v+mc1.20.1-fabric.jar\` | Fabric API 0.92.2+ |"
             echo
             echo "\`checksums.txt\` covers every jar."
           } >> release-notes.md
@@ -116,11 +121,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: true
+          # The 1.21.1 line stays the repository's "latest" release.
+          make_latest: false
           fail_on_unmatched_files: true
           body_path: release-notes.md
           files: |
-            neoforge/build/libs/lifepath-*-neoforge.jar
-            neoforge/build/libs/lifepath-*-neoforge-sources.jar
+            forge/build/libs/lifepath-*-forge.jar
+            forge/build/libs/lifepath-*-forge-sources.jar
             fabric/build/libs/lifepath-*-fabric.jar
             fabric/build/libs/lifepath-*-fabric-sources.jar
             checksums.txt
@@ -133,7 +140,7 @@ jobs:
       # talks to the CurseForge upload API directly (mc-publish v3.3 stopped
       # resolving game versions on v1.1.1). Re-runs skip files already there.
       # See docs/RELEASE_ENGINEERING.md.
-      - name: Publish NeoForge jar to CurseForge
+      - name: Publish Forge jar to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
         env:
           CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
@@ -141,11 +148,11 @@ jobs:
         run: >-
           python3 tools/ci/curseforge_upload.py
           --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
-          --jar "neoforge/build/libs/lifepath-$V-neoforge.jar"
-          --name "Lifepath $V for NeoForge (MC 1.21.1)"
-          --version "$V"
+          --jar "forge/build/libs/lifepath-$V+mc1.20.1-forge.jar"
+          --name "Lifepath $V for Forge (MC 1.20.1)"
+          --version "$V+mc1.20.1"
           --release-type "${{ steps.meta.outputs.releasetype }}"
-          --game-versions "1.21.1,NeoForge,Client,Server,Java 21"
+          --game-versions "1.20.1,Forge,NeoForge,Client,Server,Java 17"
 
       - name: Publish Fabric jar to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
@@ -155,17 +162,18 @@ jobs:
         run: >-
           python3 tools/ci/curseforge_upload.py
           --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
-          --jar "fabric/build/libs/lifepath-$V-fabric.jar"
-          --name "Lifepath $V for Fabric (MC 1.21.1)"
-          --version "$V"
+          --jar "fabric/build/libs/lifepath-$V+mc1.20.1-fabric.jar"
+          --name "Lifepath $V for Fabric (MC 1.20.1)"
+          --version "$V+mc1.20.1"
           --release-type "${{ steps.meta.outputs.releasetype }}"
-          --game-versions "1.21.1,Fabric,Client,Server,Java 21"
+          --game-versions "1.20.1,Fabric,Client,Server,Java 17"
           --required-dependency fabric-api
 
   # Manual retry: Actions > Release > Run workflow, with `tag` set to an
-  # existing release tag (e.g. v1.1.2). Uploads that release's own jars
+  # existing release tag (e.g. v1.3.0-mc1.20.1) and the branch to
+  # ver/1.20.1. Uploads that release's own jars
   # (byte-identical to the GitHub release, drafts included) to CurseForge.
-  # Leave `tag` empty for the old behaviour (build main, no GitHub release).
+  # Leave `tag` empty for the old behaviour (build the branch, no GitHub release).
   republish:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.tag != '' }}
     runs-on: ubuntu-latest
@@ -178,7 +186,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          V="${TAG#v}"
+          V="${TAG#v}"; V="${V%-mc1.20.1}"
           echo "V=$V" >> "$GITHUB_ENV"
           case "$V" in *alpha*) t=beta ;; *beta*) t=beta ;; *) t=release ;; esac
           echo "RT=$t" >> "$GITHUB_ENV"
@@ -186,30 +194,30 @@ jobs:
             --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
           if [ -z "$rel" ]; then echo "::error::no GitHub release for $TAG"; exit 1; fi
           mkdir -p dl
-          for name in "lifepath-$V-neoforge.jar" "lifepath-$V-fabric.jar" checksums.txt; do
+          for name in "lifepath-$V+mc1.20.1-forge.jar" "lifepath-$V+mc1.20.1-fabric.jar" checksums.txt; do
             id=$(gh api "repos/$GITHUB_REPOSITORY/releases/$rel/assets?per_page=100" \
               --jq ".[] | select(.name == \"$name\") | .id")
             if [ -z "$id" ]; then echo "::error::release $TAG has no asset $name"; exit 1; fi
             gh api -H "Accept: application/octet-stream" \
               "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "dl/$name"
           done
-          cd dl && grep -E "lifepath-$V-(neoforge|fabric)\.jar" checksums.txt \
+          cd dl && grep -E "mc1\.20\.1-(forge|fabric)\.jar" checksums.txt \
             | sed -E 's#  .*/#  #' | sha256sum --check -
-          # The changelog section comes from the tag, not main.
+          # The changelog section comes from the tag.
           git -C .. fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
           git -C .. show "$TAG:CHANGELOG.md" > CHANGELOG.md
 
-      - name: Publish NeoForge jar to CurseForge
+      - name: Publish Forge jar to CurseForge
         env:
           CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
         run: >-
           python3 tools/ci/curseforge_upload.py
           --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
-          --jar "dl/lifepath-$V-neoforge.jar"
-          --name "Lifepath $V for NeoForge (MC 1.21.1)"
-          --version "$V" --release-type "$RT"
+          --jar "dl/lifepath-$V+mc1.20.1-forge.jar"
+          --name "Lifepath $V for Forge (MC 1.20.1)"
+          --version "$V+mc1.20.1" --release-type "$RT"
           --changelog-file dl/CHANGELOG.md
-          --game-versions "1.21.1,NeoForge,Client,Server,Java 21"
+          --game-versions "1.20.1,Forge,NeoForge,Client,Server,Java 17"
 
       - name: Publish Fabric jar to CurseForge
         env:
@@ -217,9 +225,9 @@ jobs:
         run: >-
           python3 tools/ci/curseforge_upload.py
           --project-id "${{ vars.CURSEFORGE_PROJECT_ID }}"
-          --jar "dl/lifepath-$V-fabric.jar"
-          --name "Lifepath $V for Fabric (MC 1.21.1)"
-          --version "$V" --release-type "$RT"
+          --jar "dl/lifepath-$V+mc1.20.1-fabric.jar"
+          --name "Lifepath $V for Fabric (MC 1.20.1)"
+          --version "$V+mc1.20.1" --release-type "$RT"
           --changelog-file dl/CHANGELOG.md
-          --game-versions "1.21.1,Fabric,Client,Server,Java 21"
+          --game-versions "1.20.1,Fabric,Client,Server,Java 17"
           --required-dependency fabric-api

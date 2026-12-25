@@ -99,7 +99,7 @@ public final class BuilderStationTakeSupport {
 			}
 			for (Object o : list) {
 				if (o instanceof ItemStack candidate
-						&& ItemStack.isSameItemSameComponents(candidate, output)) {
+						&& ItemStack.isSameItemSameTags(candidate, output)) {
 					return true;
 				}
 			}

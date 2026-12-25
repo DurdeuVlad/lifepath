@@ -62,7 +62,7 @@ Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineer
 
 ## For modpack makers and server owners
 
-- **37 optional integrations on NeoForge,** each active only when its mod is present: Create, Create Horsepower, Steam 'n' Rails, Farmer's Delight, Farmer's Respite, Kaleidoscope Cookery, Brewin' and Chewin', Butchery, Overgeared, TimberTales, First Aid, Icy's Better Horses, Naturalist, Hexalia, Vinery, Chipped, Map Atlases, Immersive Melodies, Cook's Collection, Romanian Delight, Woodworks and more. Their machines, crops, meals, instruments and tools feed the matching skills.
+- **37 optional integrations on NeoForge 1.21.1, 31 on Forge 1.20.1,** each active only when its mod is present: Create, Create Horsepower, Steam 'n' Rails, Farmer's Delight, Farmer's Respite, Kaleidoscope Cookery, Brewin' and Chewin', Butchery, Overgeared, TimberTales, First Aid, Icy's Better Horses, Naturalist, Hexalia, Vinery, Chipped, Map Atlases, Immersive Melodies, Cook's Collection, Romanian Delight, Woodworks and more. Their machines, crops, meals, instruments and tools feed the matching skills.
 - **Everything is a datapack:** species, specializations, skills, abilities, gates, XP sources, conditions, diets, morph forms and unlocks are JSON under `data/lifepath/`. Add a species without writing Java.
 - **Server-authoritative:** progress lives in the world, survives death and is safe on dedicated servers.
 - **Tested in a pack:** run on a NeoForge server beside 27 mods, including Create, Create Aeronautics, Vampirism, Better Combat, Lithium and ModernFix, with memory-leak runs that show no growth from Lifepath.
@@ -82,8 +82,8 @@ All are rebindable under Controls, Lifepath.
 
 ## Requirements
 
-- Minecraft **1.21.1**, Java 21
-- **NeoForge 21.1+** (primary), or **Fabric Loader 0.16.10+ with Fabric API 0.116.0+**
+- **Minecraft 1.21.1** (Java 21): NeoForge 21.1+, or Fabric Loader 0.16.10+ with Fabric API 0.116.0+
+- **Minecraft 1.20.1** (Java 17): Forge 47.1.10+ (47.4.x recommended), or Fabric Loader 0.16.10+ with Fabric API 0.92.2+
 - Install the same version on the server and on every client.
 
 ## Links

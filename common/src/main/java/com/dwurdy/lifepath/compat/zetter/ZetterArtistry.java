@@ -30,7 +30,7 @@ public final class ZetterArtistry {
 	}
 
 	private static final ResourceLocation PAINTING =
-			ResourceLocation.fromNamespaceAndPath("zetter", "painting");
+			new ResourceLocation("zetter", "painting");
 
 	/**
 	 * Artist-table canvas take-out (combined result or a split piece). The

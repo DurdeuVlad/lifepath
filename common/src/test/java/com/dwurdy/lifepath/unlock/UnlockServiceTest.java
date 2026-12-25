@@ -84,38 +84,38 @@ class UnlockServiceTest {
 	void eventSourceMatchesTypeSubjectAndTag() {
 		ResourceLocation defId = LifepathMod.id("hunt_unlock");
 		LifepathContent.unlocks().register(defId, def(defId, List.of(GATE),
-				rule("event", null, ActivityTypes.COMBAT, ResourceLocation.fromNamespaceAndPath("minecraft", "phantom"),
+				rule("event", null, ActivityTypes.COMBAT, new ResourceLocation("minecraft", "phantom"),
 						null, null, 1.0, false)));
 		// Wrong subject -> no grant.
 		UnlockService.onActivity(data, null,
-				combat(ResourceLocation.fromNamespaceAndPath("minecraft", "zombie"), Set.of()), 0L);
+				combat(new ResourceLocation("minecraft", "zombie"), Set.of()), 0L);
 		assertFalse(data.unlocks().contains(GATE));
 		// Matching subject -> grant.
 		UnlockService.onActivity(data, null,
-				combat(ResourceLocation.fromNamespaceAndPath("minecraft", "phantom"), Set.of()), 0L);
+				combat(new ResourceLocation("minecraft", "phantom"), Set.of()), 0L);
 		assertTrue(data.unlocks().contains(GATE));
 	}
 
 	@Test
 	void eventSourceTagFilterNarrows() {
 		ResourceLocation defId = LifepathMod.id("undead_slayer");
-		ResourceLocation undeadTag = ResourceLocation.fromNamespaceAndPath("minecraft", "undead");
+		ResourceLocation undeadTag = new ResourceLocation("minecraft", "undead");
 		LifepathContent.unlocks().register(defId, def(defId, List.of(GATE),
 				rule("event", null, ActivityTypes.COMBAT, null,
 						undeadTag, null, 1.0, false)));
 		// Event lacks the required tag.
 		UnlockService.onActivity(data, null,
-				combat(ResourceLocation.fromNamespaceAndPath("minecraft", "cow"), Set.of()), 0L);
+				combat(new ResourceLocation("minecraft", "cow"), Set.of()), 0L);
 		assertFalse(data.unlocks().contains(GATE));
 		UnlockService.onActivity(data, null,
-				combat(ResourceLocation.fromNamespaceAndPath("minecraft", "zombie"), Set.of(undeadTag)), 0L);
+				combat(new ResourceLocation("minecraft", "zombie"), Set.of(undeadTag)), 0L);
 		assertTrue(data.unlocks().contains(GATE));
 	}
 
 	@Test
 	void advancementSourceMatchesTheId() {
 		ResourceLocation defId = LifepathMod.id("quest_unlock");
-		ResourceLocation adv = ResourceLocation.fromNamespaceAndPath("minecraft", "story/enter_the_end");
+		ResourceLocation adv = new ResourceLocation("minecraft", "story/enter_the_end");
 		LifepathContent.unlocks().register(defId, def(defId, List.of(GATE),
 				rule("advancement", null, null, null, null, adv, 1.0, false)));
 		// onAdvancement needs a live player for CharacterManager — the pure
@@ -127,19 +127,19 @@ class UnlockServiceTest {
 		assertTrue(matches);
 		boolean otherMatches = loaded.sources().stream().anyMatch(r ->
 				"advancement".equals(r.type())
-						&& r.advancement().map(ResourceLocation.fromNamespaceAndPath("minecraft", "end/root")::equals)
+						&& r.advancement().map(new ResourceLocation("minecraft", "end/root")::equals)
 								.orElse(false));
 		assertFalse(otherMatches);
 	}
 
 	@Test
 	void itemSourceForMatchesExactItemOnly() {
-		ResourceLocation totem = ResourceLocation.fromNamespaceAndPath("minecraft", "totem_of_undying");
+		ResourceLocation totem = new ResourceLocation("minecraft", "totem_of_undying");
 		UnlockDefinition d = def(LifepathMod.id("contract"), List.of(GATE),
 				rule("item", totem, null, null, null, null, 1.0, true));
 		var match = UnlockService.itemSourceFor(d, totem);
 		assertTrue(match != null && match.consume());
-		assertNull(UnlockService.itemSourceFor(d, ResourceLocation.fromNamespaceAndPath("minecraft", "diamond")));
+		assertNull(UnlockService.itemSourceFor(d, new ResourceLocation("minecraft", "diamond")));
 		// An event-rule def never matches the item seam.
 		UnlockDefinition eventOnly = def(LifepathMod.id("e"), List.of(GATE),
 				rule("event", null, ActivityTypes.COMBAT, null, null, null, 1.0, false));

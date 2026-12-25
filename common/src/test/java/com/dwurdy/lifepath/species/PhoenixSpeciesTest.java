@@ -104,7 +104,7 @@ class PhoenixSpeciesTest {
 		var any = def.conditions().any();
 		assertEquals(2, any.size());
 		var gate = any.get(0).raw();
-		assertEquals(FLAME, ResourceLocation.parse(gate.get("resource").getAsString()));
+		assertEquals(FLAME, new ResourceLocation(gate.get("resource").getAsString()));
 		assertTrue(gate.get("value").getAsDouble() > 0);
 		// Already flying, the wings hold far below the take-off threshold:
 		// one shared threshold would switch flight on and off around it.

@@ -25,8 +25,8 @@ import org.junit.jupiter.api.Test;
  * progress — with zero vanilla/gameplay imports in the skill layer.
  */
 class XpSourceRouterTest {
-	private static final ResourceLocation MINING_SKILL = ResourceLocation.fromNamespaceAndPath("lifepath", "mining");
-	private static final ResourceLocation STONE = ResourceLocation.fromNamespaceAndPath("minecraft", "stone");
+	private static final ResourceLocation MINING_SKILL = new ResourceLocation("lifepath", "mining");
+	private static final ResourceLocation STONE = new ResourceLocation("minecraft", "stone");
 
 	@BeforeEach
 	void setUp() {
@@ -59,7 +59,7 @@ class XpSourceRouterTest {
 		registerSource("""
 				{"activity": "lifepath:mining", "skill": "lifepath:mining",
 				 "per_subject": {"minecraft:stone": 0.05}}
-				""", ResourceLocation.fromNamespaceAndPath("lifepath", "test_mining"));
+				""", new ResourceLocation("lifepath", "test_mining"));
 
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		// Test sink: no ServerPlayer needed — award lands on the model.
@@ -80,7 +80,7 @@ class XpSourceRouterTest {
 				 "required_tags": ["lifepath:ore"],
 				 "excluded_subjects": ["minecraft:bedrock"],
 				 "per_subject": {"minecraft:stone": 2.0}}
-				""", ResourceLocation.fromNamespaceAndPath("lifepath", "strict_mining"));
+				""", new ResourceLocation("lifepath", "strict_mining"));
 
 		// Wrong activity type.
 		assertTrue(XpSourceRouter.plan(ActivityEvent.of(ActivityTypes.FARMING, STONE)).isEmpty());
@@ -88,7 +88,7 @@ class XpSourceRouterTest {
 		assertTrue(XpSourceRouter.plan(ActivityEvent.of(ActivityTypes.MINING, STONE)).isEmpty());
 		// Excluded subject.
 		assertTrue(XpSourceRouter.plan(new ActivityEvent(null, ActivityTypes.MINING,
-				ResourceLocation.fromNamespaceAndPath("minecraft", "bedrock"), Set.of(LifepathMod.id("ore")),
+				new ResourceLocation("minecraft", "bedrock"), Set.of(LifepathMod.id("ore")),
 				ActivityEvent.Cause.PLAYER, 0L, Map.of())).isEmpty());
 		// Non-player cause when player_caused_only.
 		assertTrue(XpSourceRouter.plan(new ActivityEvent(null, ActivityTypes.MINING,
@@ -114,9 +114,9 @@ class XpSourceRouterTest {
 				    "when": {"type": "lifepath:player_faction", "faction": "vampirism:vampire"}},
 				   {"tag": "lifepath:smithing_tier_steel", "multiplier": 1.5,
 				    "when": {"type": "lifepath:has_condition", "condition": "lifepath:vampirism"}}]}
-				""", ResourceLocation.fromNamespaceAndPath("lifepath", "smithing"));
+				""", new ResourceLocation("lifepath", "smithing"));
 		var def = LifepathContent.xpSources()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "smithing"));
+				.get(new ResourceLocation("lifepath", "smithing"));
 		ResourceLocation steel = LifepathMod.id("smithing_tier_steel");
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		var ctx = new com.dwurdy.lifepath.ability.AbilityVocabulary.EvalContext(null, data, 0L);
@@ -140,12 +140,12 @@ class XpSourceRouterTest {
 		registerSource("""
 				{"activity": "lifepath:mining", "skill": "lifepath:mining",
 				 "base_xp": 0.5, "per_subject": {"minecraft:diamond_ore": 4.0}}
-				""", ResourceLocation.fromNamespaceAndPath("lifepath", "mining_base"));
+				""", new ResourceLocation("lifepath", "mining_base"));
 
 		var stoneAward = XpSourceRouter.plan(ActivityEvent.of(ActivityTypes.MINING, STONE));
 		assertEquals(0.5, stoneAward.get(0).amount());
 		var oreAward = XpSourceRouter.plan(ActivityEvent.of(ActivityTypes.MINING,
-				ResourceLocation.fromNamespaceAndPath("minecraft", "diamond_ore")));
+				new ResourceLocation("minecraft", "diamond_ore")));
 		assertEquals(4.0, oreAward.get(0).amount());
 	}
 
@@ -155,7 +155,7 @@ class XpSourceRouterTest {
 		registerSource("""
 				{"activity": "lifepath:mining", "skill": "lifepath:mining",
 				 "base_xp": 0.5, "per_subject": {"minecraft:stone": 2.0}}
-				""", ResourceLocation.fromNamespaceAndPath("lifepath", "gated"));
+				""", new ResourceLocation("lifepath", "gated"));
 
 		var dir = java.nio.file.Files.createTempDirectory("unmapped_cfg");
 		java.nio.file.Files.writeString(dir.resolve("skills.toml"),
@@ -171,7 +171,7 @@ class XpSourceRouterTest {
 			assertEquals(2.0, XpSourceRouter.plan(
 					ActivityEvent.of(ActivityTypes.MINING, STONE)).get(0).amount());
 			assertTrue(XpSourceRouter.plan(ActivityEvent.of(ActivityTypes.MINING,
-					ResourceLocation.fromNamespaceAndPath("minecraft", "dirt"))).isEmpty());
+					new ResourceLocation("minecraft", "dirt"))).isEmpty());
 		} finally {
 			com.dwurdy.lifepath.config.LifepathConfig.resetForTests();
 		}
@@ -184,7 +184,7 @@ class XpSourceRouterTest {
 		registerSkill();
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		assertTrue(XpSourceRouter.plan(ActivityEvent.of(ActivityTypes.COMBAT,
-				ResourceLocation.fromNamespaceAndPath("minecraft", "zombie"))).isEmpty());
+				new ResourceLocation("minecraft", "zombie"))).isEmpty());
 		assertEquals(0, data.skills().size());
 	}
 }

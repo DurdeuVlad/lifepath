@@ -1,12 +1,38 @@
 # Changelog
 
 All notable changes to Lifepath, newest first. Each release ships two jars on
-GitHub Releases: `-neoforge` for NeoForge 21.1.x and `-fabric` for Fabric
-0.16.x, both on Minecraft 1.21.1. SHA-256 checksums are attached to each
+GitHub Releases. This branch is the Minecraft 1.20.1 line: `-forge` for Forge
+47.x and `-fabric` for Fabric 0.16.x. Sections without `+mc1.20.1` were
+released for Minecraft 1.21.1. SHA-256 checksums are attached to each
 release.
 
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
+
+## [1.3.0+mc1.20.1] - 2026-12-25
+
+Lifepath 1.3.0 for Minecraft 1.20.1, on Forge and Fabric. Everything from
+1.3.0 for 1.21.1 is here: all 15 species, 17 specializations, 20 skills and
+every ability. **Update the client and the server together.**
+
+- **Forge** 47.1.10 or newer (47.4.x recommended). The same file runs on
+  NeoForge 47.1.x for 1.20.1.
+- **Fabric** Loader 0.16.10 or newer, with Fabric API 0.92.2 or newer.
+- Java 17.
+
+### What differs from the 1.21.1 version
+
+- Perks and species that change body size, step height, safe falls, digging
+  speed or reach work the same. Minecraft 1.20.1 has no attributes for these,
+  so Lifepath brings its own.
+- Links to other mods use their 1.20.1 versions. Animal Husbandry, BioForge,
+  Productive Farming, Romanian's Delight, Timber Tales Composting and
+  Wildlore have no matching 1.20.1 version, so their links are not included.
+- Forge only: skill XP from other mods' stations and animals, as on NeoForge.
+- Blocks, items and mobs that 1.20.1 does not have (mace, wind charge,
+  armadillo, bogged, tuff bricks) are left out of the skill lists.
+- Worlds cannot be moved between Minecraft 1.20.1 and 1.21.1 with their
+  characters, because Minecraft cannot open newer worlds in an older version.
 
 ## [1.3.0] - 2026-12-22
 

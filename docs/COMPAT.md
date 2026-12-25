@@ -8,15 +8,33 @@ here replaces a foreign loop.
 
 | Loader | Minecraft | Status | Artifact |
 |---|---|---|---|
-| **NeoForge** 21.1+ | 1.21.1 | **Primary** — full feature parity | `lifepath-<ver>-neoforge.jar` |
-| **Fabric** 0.16.10+ (+ Fabric API 0.116.0+) | 1.21.1 | Secondary — full feature parity | `lifepath-<ver>-fabric.jar` |
+| **Forge** 47.1.10+, NeoForge 47.1.x | 1.20.1 | **Primary** | `lifepath-<ver>+mc1.20.1-forge.jar` |
+| **Fabric** 0.16.10+ (+ Fabric API 0.92.2+) | 1.20.1 | Secondary, without the links to other mods | `lifepath-<ver>+mc1.20.1-fabric.jar` |
 
 One shared `common/` codebase (Mojang mappings, zero loader imports —
 CI-enforced) sits behind `platform/` ports; each loader module is a thin
 adapter. Save-format (`lifepath:character_data` NBT) and datapack content
 are identical on both. Mod-to-mod bridges plug in through the
 `lifepath:adapter` seam — a Fabric entrypoint on Fabric, a
-`ServiceLoader` service on NeoForge.
+`ServiceLoader` service on Forge.
+
+### Differences from the 1.21.1 version
+
+This branch is the 1.20.1 version. Where the sections below give a mod
+version, a date or a live check, that check was made on 1.21.1.
+
+- Forge 1.20.1 has no `requiredMods` for mixin configs. All links to other
+  mods are in `lifepath.compat.mixins.json`, and `CompatMixinPlugin` applies
+  each mixin only when its mod is installed.
+- Not included, because the mod has no matching 1.20.1 version: Animal
+  Husbandry, BioForge, Productive Farming, Romanian's Delight, Timber Tales
+  Composting, Wildlore.
+- Checked on 1.20.1 (2026-12-25): a Forge 47.4.32 server with 47 and a client with 48
+  mods. Every link's mixin was seen in the changed classes, except Bloodwine
+  (its 1.20.1 file could not be downloaded for the test). Steam 'n' Rails
+  1.7.4 needs Create 0.5.1.j and was checked with it separately.
+- Zetter 0.22.0 for 1.20.1 stops every dedicated server by itself, with or
+  without Lifepath. Its link was checked in singleplayer.
 
 ## Priority order applied (TIMELINE §10)
 
@@ -43,8 +61,7 @@ different version logs an error and is skipped, never crashes init.
 
 ## Overgeared adapter (`compat/overgeared/`)
 
-Overgeared ships **no Fabric build for 1.21.1** (1.20.1 only; 1.21.1 is
-NeoForge) and exposes no stable event API — so the shipped adapter is
+Overgeared is not linked on Fabric and exposes no stable event API — so the shipped adapter is
 deliberately declarative. **Validated live on NeoForge 1.21.1**
 (`overgeared-neoforge-1.21.1-1.6.19` + `lifepath-1.0.0-beta.1-neoforge`,
 NeoForge 21.1.252): co-load is clean, the adapter activates via `ModList`
@@ -83,7 +100,7 @@ Pack authors add foreign items to Lifepath tags — proven by
 result carrying `#lifepath:forged_outputs` translates with zero Java):
 
 ```jsonc
-// data/lifepath/tags/item/forged_outputs.json
+// data/lifepath/tags/items/forged_outputs.json
 { "id": "mymod:forged_ingot", "required": false }
 ```
 
@@ -137,7 +154,7 @@ requires a design decision — whether automated crafting should check the
 ## Station take-out seams (FD / Kaleidoscope)
 
 Block-entity cooking stations produce output outside the recipe/result-slot
-paths, so each gets a dedicated `requiredMods`-gated mixin that fires the
+paths, so each gets a dedicated mixin, applied only with its mod, that fires the
 crafting activity for the stack actually taken. Attribution is always the
 *taker*, and non-player takers (dispensers, mobs) earn nothing.
 
@@ -151,8 +168,6 @@ crafting activity for the stack actually taken. Attribution is always the
 | KC chopping board | `ChoppingBoardBlockEntity.onTakeOut` | `getCurrentCutStack()` snapshot |
 | KC shawarma spit | `ShawarmaSpitBlockEntity.onTakeCookedItem` | `getOutputs()` handler delta |
 
-`requiredMods`-gated configs: `lifepath.compat.farmersdelight.mixins.json`,
-`lifepath.compat.kaleidoscope.mixins.json` (`requiredMods=["kaleidoscope_cookery"]`).
 All KC member access is reflective — a KC update that renames internals
 degrades to a debug log, never a crash.
 
@@ -172,7 +187,7 @@ stamps reach the player's item; where KC hands out a copy, only XP applies
 
 **RightClickHarvest** harvests crops without a block break, so neither the
 break seam nor `click_harvest` sees it. `RightClickHarvestBridge`
-(NeoForge, mod-presence gated in `NeoforgeLifepath`) subscribes reflectively
+(Forge, mod-presence gated in `ForgeLifepath`) subscribes reflectively
 to `RightClickHarvestNeoForgeEvents$AfterHarvest` and re-emits through
 `VanillaGameplayProducers.onExternalHarvest` — farmable-tag gated,
 automation-excluded.

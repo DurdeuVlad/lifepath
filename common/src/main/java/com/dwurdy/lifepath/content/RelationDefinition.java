@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -42,7 +43,7 @@ public record RelationDefinition(ResourceLocation id, List<Rule> rules) {
 	public record Rule(IdTagRef entity, Disposition disposition) {
 		public static final Codec<Rule> CODEC = RecordCodecBuilder.create(i -> i.group(
 				IdTagRef.CODEC.fieldOf("entity").forGetter(Rule::entity),
-				Disposition.CODEC.optionalFieldOf("disposition", Disposition.NEUTRAL)
+				StrictCodecs.optional(Disposition.CODEC, "disposition", Disposition.NEUTRAL)
 						.forGetter(Rule::disposition))
 				.apply(i, Rule::new));
 

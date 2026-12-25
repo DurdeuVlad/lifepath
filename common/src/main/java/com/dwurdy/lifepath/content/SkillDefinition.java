@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -56,8 +57,8 @@ public record SkillDefinition(
 	public record Milestone(int level, String descriptionKey, List<ResourceLocation> effectRefs) {
 		public static final Codec<Milestone> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.intRange(1, 10000).fieldOf("level").forGetter(Milestone::level),
-				Codec.STRING.optionalFieldOf("description_key", "").forGetter(Milestone::descriptionKey),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Milestone::effectRefs)
+				StrictCodecs.optional(Codec.STRING, "description_key", "").forGetter(Milestone::descriptionKey),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "effects", List.of()).forGetter(Milestone::effectRefs)
 		).apply(instance, Milestone::new));
 	}
 
@@ -83,15 +84,15 @@ public record SkillDefinition(
 
 		public static final Codec<SkillDefinitionFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("display_name").forGetter(SkillDefinitionFile::displayName),
-				Codec.STRING.optionalFieldOf("description", "").forGetter(SkillDefinitionFile::description),
-				Codec.STRING.optionalFieldOf("improve_hint", "").forGetter(SkillDefinitionFile::improveHint),
+				StrictCodecs.optional(Codec.STRING, "description", "").forGetter(SkillDefinitionFile::description),
+				StrictCodecs.optional(Codec.STRING, "improve_hint", "").forGetter(SkillDefinitionFile::improveHint),
 				Category.CODEC.fieldOf("category").forGetter(SkillDefinitionFile::category),
-				Codec.intRange(1, 10000).optionalFieldOf("max_level", 100).forGetter(SkillDefinitionFile::maxLevel),
-				ResourceLocation.CODEC.optionalFieldOf("level_curve").forGetter(SkillDefinitionFile::levelCurve),
-				Milestone.CODEC.listOf().optionalFieldOf("milestones", List.of()).forGetter(SkillDefinitionFile::milestones),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("xp_sources", List.of()).forGetter(SkillDefinitionFile::xpSources),
-				ResourceLocation.CODEC.optionalFieldOf("passive_scaling").forGetter(SkillDefinitionFile::passiveScaling),
-				Codec.STRING.optionalFieldOf("icon").forGetter(SkillDefinitionFile::icon)
+				StrictCodecs.optional(Codec.intRange(1, 10000), "max_level", 100).forGetter(SkillDefinitionFile::maxLevel),
+				StrictCodecs.optional(ResourceLocation.CODEC, "level_curve").forGetter(SkillDefinitionFile::levelCurve),
+				StrictCodecs.optional(Milestone.CODEC.listOf(), "milestones", List.of()).forGetter(SkillDefinitionFile::milestones),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "xp_sources", List.of()).forGetter(SkillDefinitionFile::xpSources),
+				StrictCodecs.optional(ResourceLocation.CODEC, "passive_scaling").forGetter(SkillDefinitionFile::passiveScaling),
+				StrictCodecs.optional(Codec.STRING, "icon").forGetter(SkillDefinitionFile::icon)
 		).apply(instance, SkillDefinitionFile::new));
 	}
 }

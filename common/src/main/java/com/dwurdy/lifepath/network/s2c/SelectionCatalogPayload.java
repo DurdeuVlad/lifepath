@@ -5,12 +5,11 @@ import com.dwurdy.lifepath.network.LifepathNetworking;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * S2C selection catalog (M14): the picker's option list — every selectable
@@ -52,21 +51,21 @@ public record SelectionCatalogPayload(List<Entry> species,
 		/** Specialization already set — the first pick is one-time (M3-2). */
 		public static final int ALREADY_CHOSEN = 3;
 
-		static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC =
+		static final StreamCodec<FriendlyByteBuf, Entry> CODEC =
 				StreamCodec.composite(
 						ByteBufCodecs.STRING_UTF8, Entry::id,
-						ComponentSerialization.TRUSTED_STREAM_CODEC, Entry::name,
-						ComponentSerialization.TRUSTED_STREAM_CODEC,
+						ByteBufCodecs.COMPONENT, Entry::name,
+						ByteBufCodecs.COMPONENT,
 								Entry::description,
 						ByteBufCodecs.STRING_UTF8, Entry::icon,
-						ComponentSerialization.TRUSTED_STREAM_CODEC
+						ByteBufCodecs.COMPONENT
 								.apply(ByteBufCodecs.list()),
 						Entry::details,
 						ByteBufCodecs.INT, Entry::availability,
 						Entry::new);
 	}
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, SelectionCatalogPayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, SelectionCatalogPayload> PACKET_CODEC =
 			StreamCodec.composite(
 					Entry.CODEC.apply(ByteBufCodecs.list()),
 					SelectionCatalogPayload::species,

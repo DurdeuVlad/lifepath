@@ -1,10 +1,12 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.PacketSender;
 import com.dwurdy.lifepath.compat.kaleidoscope.KaleidoscopeTakeSupport;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
-import net.minecraft.server.level.ServerPlayer;
+import java.util.function.Supplier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -13,18 +15,18 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 
 /**
  * Brewin' And Chewin' keg pours → alcohol XP, EMI fermenting-recipe path
- * (NeoForge-only, gated by the {@code lifepath.compat.brewinandchewin
- * .mixins.json} config's {@code requiredMods}). Verified against BnC 4.5.0
- * bytecode: {@code EMIFillFermentingRecipeServerboundPacket.handle(
- * ServerPlayer)} defers to a {@code lambda$handle$0} that empties the keg
- * tank into the player's containers via
- * {@code KegBlockEntity.extractInGui} (two call sites) and returns the
- * filled items to the player's inventory. Wrapped at the call sites where
- * the {@link ServerPlayer} is in scope; if a BnC update renames the lambda
- * this hook silently skips rather than failing. Attributed to the player.
+ * (Forge only, applied by {@code CompatMixinPlugin} when the mod is there).
+ * Verified on 1.21.1 against BnC 4.5.0 bytecode: {@code
+ * EMIFillFermentingRecipeServerboundPacket.handle( ServerPlayer)} defers to a
+ * {@code lambda$handle$0} that empties the keg tank into the player's
+ * containers via {@code KegBlockEntity.extractInGui} (two call sites) and
+ * returns the filled items to the player's inventory. Wrapped at the call
+ * sites where the {@link ServerPlayer} is in scope; if a BnC update renames
+ * the lambda this hook silently skips rather than failing. Attributed to the
+ * player.
  */
 @Pseudo
-@Mixin(targets = "umpaz.brewinandchewin.common.network.serverbound.EMIFillFermentingRecipeServerboundPacket",
+@Mixin(targets = "umpaz.brewinandchewin.common.network.serverbound.EMIFillFermentingRecipeServerboundPacket$Handler",
 		remap = false)
 public abstract class BrewinChewinKegEmiFermentMixin {
 
@@ -33,10 +35,11 @@ public abstract class BrewinChewinKegEmiFermentMixin {
 					+ "extractInGui(Lnet/minecraft/world/item/ItemStack;I)"
 					+ "Ljava/util/List;"),
 			remap = false, require = 0)
-	private List<ItemStack> lifepath$emitOnExtract(@Coerce Object keg, ItemStack container, int count,
-			Operation<List<ItemStack>> original, ServerPlayer player) {
+	private static List<ItemStack> lifepath$emitOnExtract(@Coerce Object keg, ItemStack container, int count,
+			Operation<List<ItemStack>> original, Supplier<?> context) {
 		List<ItemStack> produced = original.call(keg, container, count);
-		if (produced != null) {
+		Player player = PacketSender.of(context);
+		if (produced != null && player != null) {
 			for (ItemStack s : produced) {
 				KaleidoscopeTakeSupport.emitTake(player, s);
 			}

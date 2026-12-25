@@ -3,99 +3,63 @@ package com.dwurdy.lifepath.compat;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.platform.Platform;
 import java.util.Map;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Writes Lifepath quality onto the DEPENDENCY mod's own quality component, so
- * crafted output gets real mechanical teeth without a compile-time dep:
- * <ul>
- *   <li>Overgeared {@code overgeared:forging_quality} — POOR…MASTER applies its
- *       own durability/mining-speed multipliers;</li>
- *   <li>Kaleidoscope Cookery {@code kaleidoscope_cookery:quality} —
- *       POOR…SUPERB modifies food properties/effects.</li>
- * </ul>
- * Both are resolved reflectively (registry id + {@code Class.forName}) — absent
- * mods degrade to a no-op, no foreign class is ever loaded eagerly.
+ * Writes Lifepath quality as Overgeared's own forging quality (POOR to
+ * MASTER), so forged output gets Overgeared's durability and mining speed
+ * multipliers. Goes through Overgeared's {@code ForgingQualityHelper} by
+ * reflection; without the mod nothing happens.
+ *
+ * <p>Kaleidoscope Cookery is not covered on 1.20.1: its dishes only carry a
+ * quality on 1.21, here the pot turns quality into extra portions instead.
  */
 public final class ExternalQualityBridge {
 	private ExternalQualityBridge() {}
 
-	/** One foreign quality component: how a lifepath tier maps onto it and
-	 *  which stacks it applies to. */
-	private record Target(ResourceLocation componentId, String enumClass,
-			Map<String, String> tierMap,
-			java.util.function.Predicate<ItemStack> applies) {}
+	private static final String MOD = "overgeared";
 
-	private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> FORGED_OUTPUTS =
-			net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-					LifepathMod.id("forged_outputs"));
+	private static final TagKey<Item> FORGED_OUTPUTS =
+			TagKey.create(Registries.ITEM, LifepathMod.id("forged_outputs"));
 
-	private static final Target OVERGEARED = new Target(
-			ResourceLocation.fromNamespaceAndPath("overgeared", "forging_quality"),
-			"net.stirdrem.overgeared.ForgingQuality",
-			Map.of(
-					"crude", "POOR",
-					"poor", "WELL",
-					"standard", "EXPERT",
-					"fine", "PERFECT",
-					"masterwork", "MASTER"),
-			// Forged items only — never stamp wheat with a forging grade.
-			stack -> stack.getItem().builtInRegistryHolder().key().location()
-					.getNamespace().equals("overgeared")
-					|| stack.is(FORGED_OUTPUTS));
+	private static final Map<String, String> FORGING_TIERS = Map.of(
+			"crude", "POOR",
+			"poor", "WELL",
+			"standard", "EXPERT",
+			"fine", "PERFECT",
+			"masterwork", "MASTER");
 
-	private static final Target KCOOKERY = new Target(
-			ResourceLocation.fromNamespaceAndPath("kaleidoscope_cookery", "quality"),
-			"com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality",
-			Map.of(
-					"crude", "POOR",
-					"poor", "POOR",
-					"standard", "STANDARD",
-					"fine", "EXCELLENT",
-					"masterwork", "SUPERB"),
-			// Food only — the component is meaningless on tools.
-			stack -> stack.getItem().builtInRegistryHolder().key().location()
-					.getNamespace().equals("kaleidoscope_cookery")
-					|| stack.get(net.minecraft.core.component.DataComponents.FOOD) != null);
-
-	private static final Target[] TARGETS = {OVERGEARED, KCOOKERY};
-
-	/** Write the foreign quality component for every present dep that applies
-	 *  to this stack. Safe no-op for {@code null}/unknown tiers and absent mods. */
+	/** Safe no-op for {@code null} or unknown tiers, other items and a missing mod. */
 	public static void apply(ItemStack stack, @Nullable String lifepathTier) {
-		if (lifepathTier == null) {
+		String quality = lifepathTier == null ? null : FORGING_TIERS.get(lifepathTier);
+		// Forged items only: never stamp wheat with a forging grade.
+		if (quality == null || !Platform.get().isModLoaded(MOD) || !isForged(stack)) {
 			return;
 		}
-		for (Target t : TARGETS) {
-			String foreign = t.tierMap().get(lifepathTier);
-			if (foreign == null || !t.applies().test(stack)) {
-				continue;
-			}
-			setComponent(stack, t, foreign);
-		}
+		applyForgingQuality(stack, quality);
 	}
 
+	private static boolean isForged(ItemStack stack) {
+		return BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(MOD)
+				|| stack.is(FORGED_OUTPUTS);
+	}
+
+	/** {@code ForgingQualityHelper.applyQuality(ItemStack, ForgingQuality)}. */
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static void setComponent(ItemStack stack, Target t, String enumName) {
-		if (!Platform.get().isModLoaded(t.componentId().getNamespace())) {
-			return;
-		}
+	public static void applyForgingQuality(ItemStack stack, String quality) {
 		try {
-			DataComponentType type = BuiltInRegistries.DATA_COMPONENT_TYPE
-					.get(t.componentId());
-			if (type == null) {
-				return;
-			}
-			Class<?> enumClass = Class.forName(t.enumClass());
-			Object value = Enum.valueOf((Class<? extends Enum>) enumClass, enumName);
-			stack.set(type, value);
-		} catch (Throwable ex) {
-			LifepathMod.LOGGER.debug("quality bridge {} -> {} failed: {}",
-					t.componentId(), enumName, ex.toString());
+			Class<?> qualityEnum = Class.forName("net.stirdrem.overgeared.ForgingQuality");
+			Object value = Enum.valueOf((Class) qualityEnum, quality);
+			Class.forName("net.stirdrem.overgeared.util.ForgingQualityHelper")
+					.getMethod("applyQuality", ItemStack.class, qualityEnum)
+					.invoke(null, stack, value);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			LifepathMod.LOGGER.debug("Overgeared quality {} not applied: {}", quality, e.toString());
 		}
 	}
 }

@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -61,12 +62,12 @@ public record AttunementDefinition(
 
 		public static final Codec<AcquisitionRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("type").forGetter(AcquisitionRule::type),
-				ResourceLocation.CODEC.optionalFieldOf("item").forGetter(AcquisitionRule::item),
-				Codec.STRING.optionalFieldOf("damage_type").forGetter(AcquisitionRule::damageType),
-				Codec.STRING.optionalFieldOf("entity").forGetter(AcquisitionRule::entity),
-				ResourceLocation.CODEC.optionalFieldOf("event").forGetter(AcquisitionRule::event),
-				Codec.doubleRange(0.0, 1.0).optionalFieldOf("chance", 1.0).forGetter(AcquisitionRule::chance),
-				Codec.BOOL.optionalFieldOf("consume", true).forGetter(AcquisitionRule::consume)
+				StrictCodecs.optional(ResourceLocation.CODEC, "item").forGetter(AcquisitionRule::item),
+				StrictCodecs.optional(Codec.STRING, "damage_type").forGetter(AcquisitionRule::damageType),
+				StrictCodecs.optional(Codec.STRING, "entity").forGetter(AcquisitionRule::entity),
+				StrictCodecs.optional(ResourceLocation.CODEC, "event").forGetter(AcquisitionRule::event),
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1.0), "chance", 1.0).forGetter(AcquisitionRule::chance),
+				StrictCodecs.optional(Codec.BOOL, "consume", true).forGetter(AcquisitionRule::consume)
 		).apply(instance, AcquisitionRule::new));
 	}
 
@@ -75,7 +76,7 @@ public record AttunementDefinition(
 
 		public static final Codec<RemovalRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("type").forGetter(RemovalRule::type),
-				ResourceLocation.CODEC.optionalFieldOf("item").forGetter(RemovalRule::item)
+				StrictCodecs.optional(ResourceLocation.CODEC, "item").forGetter(RemovalRule::item)
 		).apply(instance, RemovalRule::new));
 	}
 
@@ -96,11 +97,11 @@ public record AttunementDefinition(
 
 		public static final Codec<AttunementFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("display_name").forGetter(AttunementFile::displayName),
-				Codec.STRING.optionalFieldOf("description").forGetter(AttunementFile::description),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(AttunementFile::abilities),
-				AcquisitionRule.CODEC.listOf().optionalFieldOf("acquisition", List.of()).forGetter(AttunementFile::acquisition),
-				RemovalRule.CODEC.listOf().optionalFieldOf("removal", List.of()).forGetter(AttunementFile::removal),
-				Codec.STRING.optionalFieldOf("icon").forGetter(AttunementFile::icon)
+				StrictCodecs.optional(Codec.STRING, "description").forGetter(AttunementFile::description),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "abilities", List.of()).forGetter(AttunementFile::abilities),
+				StrictCodecs.optional(AcquisitionRule.CODEC.listOf(), "acquisition", List.of()).forGetter(AttunementFile::acquisition),
+				StrictCodecs.optional(RemovalRule.CODEC.listOf(), "removal", List.of()).forGetter(AttunementFile::removal),
+				StrictCodecs.optional(Codec.STRING, "icon").forGetter(AttunementFile::icon)
 		).apply(instance, AttunementFile::new));
 	}
 }

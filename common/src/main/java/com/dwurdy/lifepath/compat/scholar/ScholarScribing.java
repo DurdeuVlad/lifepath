@@ -35,9 +35,9 @@ public final class ScholarScribing {
 	}
 
 	private static final ResourceLocation WRITABLE_BOOK =
-			ResourceLocation.withDefaultNamespace("writable_book");
+			new ResourceLocation("writable_book");
 	private static final ResourceLocation WRITTEN_BOOK =
-			ResourceLocation.withDefaultNamespace("written_book");
+			new ResourceLocation("written_book");
 
 	/**
 	 * Lectern writing/signing — {@code LecternEditBookC2SP.handle} returned
@@ -61,11 +61,11 @@ public final class ScholarScribing {
 	 * non-book slot earns nothing.
 	 */
 	public static void emitBookEdit(ServerPlayer player, ServerboundEditBookPacket packet) {
-		if (isAutomation(player) || !player.getInventory().getItem(packet.slot())
+		if (isAutomation(player) || !player.getInventory().getItem(packet.getSlot())
 				.is(Items.WRITABLE_BOOK)) {
 			return;
 		}
-		emit(player, packet.title().isPresent() ? WRITTEN_BOOK : WRITABLE_BOOK,
+		emit(player, packet.getTitle().isPresent() ? WRITTEN_BOOK : WRITABLE_BOOK,
 				Map.of("station", "hand"));
 	}
 

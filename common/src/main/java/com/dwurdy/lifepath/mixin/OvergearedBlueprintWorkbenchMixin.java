@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * minimum, every requirement applies: a universal license needs universal
  * qualification (fail-closed).
  *
- * <p>NeoForge-only via {@code lifepath.compat.overgeared.mixins.json}; the
+ * <p>Forge only; the
  * menu keeps no player field, so the player is recovered from the registered
  * slots' containers (player-inventory slots carry the {@link Inventory}).
  * An Overgeared refactor degrades to a skipped check, not a crash.

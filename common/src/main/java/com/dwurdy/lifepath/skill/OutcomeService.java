@@ -5,13 +5,12 @@ import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.content.OutcomeRuleDefinition;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.util.StackData;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,8 +18,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemLore;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -225,7 +222,7 @@ public final class OutcomeService {
 
 	/**
 	 * Stamps quality + signature: machine-readable {@code lifepath:quality} in
-	 * custom_data plus lore lines every client can read in its own locale.
+	 * the item NBT plus lore lines every client can read in its own locale.
 	 */
 	private static void stamp(ServerPlayer player, ItemStack stack,
 			@Nullable String quality, boolean sign) {
@@ -243,8 +240,8 @@ public final class OutcomeService {
 	}
 
 	/**
-	 * {@code quality_stamps}: a stamp is an item component, and stacks with
-	 * different components never merge. Stamping bulk materials splits every
+	 * {@code quality_stamps}: a stamp is item NBT, and stacks with
+	 * different NBT never merge. Stamping bulk materials splits every
 	 * chest into one pile per player and skill band, so by default only items
 	 * that cannot stack anyway are stamped.
 	 */
@@ -259,16 +256,10 @@ public final class OutcomeService {
 	private static void writeStamp(String signerName, ItemStack stack,
 			@Nullable String quality, boolean sign) {
 		if (quality != null) {
-			CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
-					.copyTag();
-			tag.putString("lifepath:quality", quality);
-			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+			StackData.putString(stack, "lifepath:quality", quality);
 		}
 		if (sign) {
-			CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
-					.copyTag();
-			tag.putString("lifepath:crafter", signerName);
-			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+			StackData.putString(stack, "lifepath:crafter", signerName);
 		}
 		List<Component> extra = new ArrayList<>(2);
 		if (quality != null) {
@@ -278,11 +269,7 @@ public final class OutcomeService {
 			extra.add(Component.translatable("lifepath.outcome.crafted_by", signerName));
 		}
 		if (!extra.isEmpty()) {
-			stack.update(DataComponents.LORE, ItemLore.EMPTY, lore -> {
-				List<Component> lines = new ArrayList<>(lore.lines());
-				lines.addAll(extra);
-				return new ItemLore(lines);
-			});
+			StackData.appendLore(stack, extra);
 		}
 	}
 

@@ -6,8 +6,7 @@ import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload.Entry;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
 import net.minecraft.network.chat.Component;
 import net.minecraft.SharedConstants;
@@ -70,8 +69,8 @@ class IdentitySummaryPayloadTest {
 						"minecraft:fox", Component.literal("Fox"),
 						"lifepath:textures/gui/morph/fox.png", true));
 
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		IdentitySummaryPayload.PACKET_CODEC.encode(buf, p);
 		IdentitySummaryPayload d = IdentitySummaryPayload.PACKET_CODEC.decode(buf);
 
@@ -110,13 +109,11 @@ class IdentitySummaryPayloadTest {
 						Component.translatable("text.lifepath.detail.skill_start_apt",
 								Component.translatableWithFallback(
 										"lifepath.skill.smithing.name", "Smithing"),
-								20, "A"),
+								"20", "A"),
 						"", Component.empty()))),
 				Map.of(), List.of(), IdentitySummaryPayload.MorphView.EMPTY);
-		var buf = new net.minecraft.network.RegistryFriendlyByteBuf(
-				io.netty.buffer.Unpooled.buffer(),
-				net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(
-						net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+		var buf = new net.minecraft.network.FriendlyByteBuf(
+				io.netty.buffer.Unpooled.buffer());
 		IdentitySummaryPayload.PACKET_CODEC.encode(buf, p);
 		IdentitySummaryPayload d = IdentitySummaryPayload.PACKET_CODEC.decode(buf);
 		assertEquals(p, d);
@@ -131,10 +128,8 @@ class IdentitySummaryPayloadTest {
 		data.setSpeciesId(com.dwurdy.lifepath.LifepathMod.id("automaton"));
 		data.setSpecializationId(com.dwurdy.lifepath.LifepathMod.id("miner"));
 		IdentitySummaryPayload p = com.dwurdy.lifepath.character.IdentitySummary.build(data);
-		var buf = new net.minecraft.network.RegistryFriendlyByteBuf(
-				io.netty.buffer.Unpooled.buffer(),
-				net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(
-						net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+		var buf = new net.minecraft.network.FriendlyByteBuf(
+				io.netty.buffer.Unpooled.buffer());
 		IdentitySummaryPayload.PACKET_CODEC.encode(buf, p);
 		IdentitySummaryPayload d = IdentitySummaryPayload.PACKET_CODEC.decode(buf);
 		assertEquals(p.identity(), d.identity());
@@ -144,8 +139,8 @@ class IdentitySummaryPayloadTest {
 
 	@Test
 	void emptyPayloadRoundTrips() {
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		IdentitySummaryPayload p = IdentitySummaryPayload.empty();
 		IdentitySummaryPayload.PACKET_CODEC.encode(buf, p);
 		IdentitySummaryPayload d = IdentitySummaryPayload.PACKET_CODEC.decode(buf);

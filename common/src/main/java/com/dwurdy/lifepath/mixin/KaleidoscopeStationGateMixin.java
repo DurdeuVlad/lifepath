@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.kaleidoscope.KaleidoscopeTakeSupport;
 import com.dwurdy.lifepath.skill.MaterialGates;
@@ -7,7 +8,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -22,20 +23,19 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Material-gate denial for all five Kaleidoscope Cookery stations
- * (NeoForge-only, gated by the {@code lifepath.compat.kaleidoscope.mixins.json}
- * config's {@code requiredMods}). Verified against KC 1.6.0 bytecode (class
- * bytes md5-identical on 1.5.1 except the chopping board, whose seam is
- * unchanged): every take is dispatched from the block's
- * {@code useItemOn(ItemStack, BlockState, Level, BlockPos, Player,
- * InteractionHand, BlockHitResult)} via a direct {@code invokeinterface} on
- * {@code IPot}/{@code IStockpot}/{@code ISteamer}/{@code IChoppingBoard}/
- * {@code IShawarmaSpit} — no Forge event fires on the path.
+ * Material-gate denial for all five Kaleidoscope Cookery stations (Forge
+ * only, applied by {@code CompatMixinPlugin} when the mod is there). Verified
+ * on 1.21.1 against KC 1.6.0 bytecode (class bytes md5-identical on 1.5.1
+ * except the chopping board, whose seam is unchanged): every take is
+ * dispatched from the block's {@code useItemOn(ItemStack, BlockState, Level,
+ * BlockPos, Player, InteractionHand, BlockHitResult)} via a direct {@code
+ * invokeinterface} on {@code IPot}/{@code IStockpot}/{@code ISteamer}/{@code
+ * IChoppingBoard}/ {@code IShawarmaSpit} — no Forge event fires on the path.
  *
  * <p>The gate runs at block level, ahead of the whole dispatch, rather than at
  * the BE take methods: a {@code false} take return there only falls through to
  * KC's next branch (the wok's "need_lit_stove" tip, ingredient insertion), so
- * cancelling the interaction outright with {@link ItemInteractionResult#FAIL}
+ * cancelling the interaction outright with {@link InteractionResult#FAIL}
  * is both cleaner and guarantees no follow-on mutation. Pending outputs are
  * read exactly as the XP mixins do — {@code getResult()}, {@code
  * getCurrentCutStack()}, {@code getItems()}, and the spit's public
@@ -52,12 +52,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 }, remap = false)
 public abstract class KaleidoscopeStationGateMixin {
 
-	@Inject(method = "useItemOn", at = @At("HEAD"), remap = false,
+	@Inject(method = Srg.USE, at = @At("HEAD"), remap = false,
 			require = 0, cancellable = true)
-	private void lifepath$gateStationTake(ItemStack heldStack, BlockState state,
+	private void lifepath$gateStationTake(BlockState state,
 			Level level, BlockPos pos, Player player, InteractionHand hand,
 			BlockHitResult hitResult,
-			CallbackInfoReturnable<ItemInteractionResult> cir) {
+			CallbackInfoReturnable<InteractionResult> cir) {
 		if (!(player instanceof ServerPlayer serverPlayer)) {
 			return;
 		}
@@ -70,7 +70,7 @@ public abstract class KaleidoscopeStationGateMixin {
 					MaterialGates.denialFor(serverPlayer, pending, false);
 			if (denial != null) {
 				MaterialGates.notifyDenied(serverPlayer, denial);
-				cir.setReturnValue(ItemInteractionResult.FAIL);
+				cir.setReturnValue(InteractionResult.FAIL);
 				return;
 			}
 		}

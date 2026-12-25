@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
@@ -93,11 +94,9 @@ public record AbilityDefinition(
 			double multiplier) {
 		public static final Codec<Trigger> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Kind.CODEC.fieldOf("type").forGetter(Trigger::kind),
-				Codec.intRange(1, Integer.MAX_VALUE)
-						.optionalFieldOf("interval_ticks", 20).forGetter(Trigger::intervalTicks),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("events", List.of()).forGetter(Trigger::events),
-				Codec.doubleRange(0.0, 100.0)
-						.optionalFieldOf("multiplier", 1.0).forGetter(Trigger::multiplier)
+				StrictCodecs.optional(Codec.intRange(1, Integer.MAX_VALUE), "interval_ticks", 20).forGetter(Trigger::intervalTicks),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "events", List.of()).forGetter(Trigger::events),
+				StrictCodecs.optional(Codec.doubleRange(0.0, 100.0), "multiplier", 1.0).forGetter(Trigger::multiplier)
 		).apply(i, Trigger::new));
 	}
 
@@ -106,8 +105,8 @@ public record AbilityDefinition(
 		public static final ConditionSet NONE = new ConditionSet(List.of(), List.of());
 
 		public static final Codec<ConditionSet> CODEC = RecordCodecBuilder.create(i -> i.group(
-				SpecNode.CODEC.listOf().optionalFieldOf("all", List.of()).forGetter(ConditionSet::all),
-				SpecNode.CODEC.listOf().optionalFieldOf("any", List.of()).forGetter(ConditionSet::any)
+				StrictCodecs.optional(SpecNode.CODEC.listOf(), "all", List.of()).forGetter(ConditionSet::all),
+				StrictCodecs.optional(SpecNode.CODEC.listOf(), "any", List.of()).forGetter(ConditionSet::any)
 		).apply(i, ConditionSet::new));
 	}
 
@@ -142,11 +141,11 @@ public record AbilityDefinition(
 	 * Finite-positive double — {@code Codec.doubleRange} alone admits NaN
 	 * (every comparison fails), which would poison a persisted resource.
 	 */
-	private static final Codec<Double> POSITIVE_DOUBLE = Codec.DOUBLE.validate(
+	private static final Codec<Double> POSITIVE_DOUBLE = StrictCodecs.validate(Codec.DOUBLE,
 			d -> Double.isFinite(d) && d > 0
 					? DataResult.success(d)
 					: DataResult.error(() -> "value must be finite and > 0"));
-	private static final Codec<Double> FINITE_DOUBLE = Codec.DOUBLE.validate(
+	private static final Codec<Double> FINITE_DOUBLE = StrictCodecs.validate(Codec.DOUBLE,
 			d -> Double.isFinite(d)
 					? DataResult.success(d)
 					: DataResult.error(() -> "value must be finite"));
@@ -197,24 +196,23 @@ public record AbilityDefinition(
 
 		public static final Codec<AbilityFile> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("display_name").forGetter(AbilityFile::displayName),
-				Codec.BOOL.optionalFieldOf("enabled", true).forGetter(AbilityFile::enabled),
+				StrictCodecs.optional(Codec.BOOL, "enabled", true).forGetter(AbilityFile::enabled),
 				Trigger.CODEC.fieldOf("trigger").forGetter(AbilityFile::trigger),
-				ConditionSet.CODEC.optionalFieldOf("conditions", ConditionSet.NONE)
+				StrictCodecs.optional(ConditionSet.CODEC, "conditions", ConditionSet.NONE)
 						.forGetter(AbilityFile::conditions),
 				SpecNode.CODEC.fieldOf("target").forGetter(AbilityFile::target),
-				SpecNode.CODEC.listOf().optionalFieldOf("actions", List.of())
+				StrictCodecs.optional(SpecNode.CODEC.listOf(), "actions", List.of())
 						.forGetter(AbilityFile::actions),
-				Cost.CODEC.optionalFieldOf("cost").forGetter(AbilityFile::cost),
-				Cooldown.CODEC.optionalFieldOf("cooldown").forGetter(AbilityFile::cooldown),
-				ResourceInteraction.CODEC.listOf()
-						.optionalFieldOf("resource_interactions", List.of())
+				StrictCodecs.optional(Cost.CODEC, "cost").forGetter(AbilityFile::cost),
+				StrictCodecs.optional(Cooldown.CODEC, "cooldown").forGetter(AbilityFile::cooldown),
+				StrictCodecs.optional(ResourceInteraction.CODEC.listOf(), "resource_interactions", List.of())
 						.forGetter(AbilityFile::resourceInteractions),
-				Codec.STRING.optionalFieldOf("icon").forGetter(AbilityFile::icon),
-				Codec.STRING.optionalFieldOf("description")
+				StrictCodecs.optional(Codec.STRING, "icon").forGetter(AbilityFile::icon),
+				StrictCodecs.optional(Codec.STRING, "description")
 						.forGetter(AbilityFile::description),
-				SpecNode.CODEC.listOf().optionalFieldOf("cast_actions", List.of())
+				StrictCodecs.optional(SpecNode.CODEC.listOf(), "cast_actions", List.of())
 						.forGetter(AbilityFile::castActions),
-				Codec.BOOL.optionalFieldOf("needs_target", true)
+				StrictCodecs.optional(Codec.BOOL, "needs_target", true)
 						.forGetter(AbilityFile::needsTarget)
 		).apply(i, AbilityFile::new));
 	}

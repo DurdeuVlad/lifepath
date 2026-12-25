@@ -18,9 +18,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class SpecializationServiceTest {
-	private static final ResourceLocation MINING = ResourceLocation.fromNamespaceAndPath("lifepath", "mining");
-	private static final ResourceLocation SMITHING = ResourceLocation.fromNamespaceAndPath("lifepath", "smithing");
-	private static final ResourceLocation SPEC = ResourceLocation.fromNamespaceAndPath("lifepath", "test_spec");
+	private static final ResourceLocation MINING = new ResourceLocation("lifepath", "mining");
+	private static final ResourceLocation SMITHING = new ResourceLocation("lifepath", "smithing");
+	private static final ResourceLocation SPEC = new ResourceLocation("lifepath", "test_spec");
 
 	@BeforeEach
 	void setUp() {
@@ -87,7 +87,7 @@ class SpecializationServiceTest {
 	void applyUnknownSpecFailsClean() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		assertEquals(SpecializationService.ApplyResult.UNKNOWN_SPEC,
-				SpecializationService.apply(data, ResourceLocation.fromNamespaceAndPath("lifepath", "nope")));
+				SpecializationService.apply(data, new ResourceLocation("lifepath", "nope")));
 		assertEquals(null, data.specializationId());
 	}
 

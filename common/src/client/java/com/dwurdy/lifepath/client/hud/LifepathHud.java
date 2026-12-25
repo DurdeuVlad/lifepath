@@ -8,7 +8,6 @@ import com.dwurdy.lifepath.hud.HudModel.CooldownRow;
 import com.dwurdy.lifepath.hud.HudModel.ResourceRow;
 import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload;
 import com.dwurdy.lifepath.platform.ClientOnly;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -45,7 +44,7 @@ public final class LifepathHud {
 	}
 
 	/** Entry point wired into {@code HudRenderCallback}. */
-	public static void render(GuiGraphics context, DeltaTracker tickCounter) {
+	public static void render(GuiGraphics context, float partialTick) {
 		if (!LifepathConfig.getBoolean(LifepathConfig.CLIENT, "hud_enabled")) {
 			return;
 		}

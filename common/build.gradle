@@ -1,22 +1,31 @@
 plugins {
-	id 'fabric-loom' version "${loom_version}"
+	id 'net.neoforged.moddev.legacyforge' version "${mdg_version}"
 }
 
-// M13-3: common compiles against Minecraft (Mojmap) only — no loader deps.
-// It is not a mod itself (no fabric.mod.json, no mods block); loaders embed
-// it. splitEnvironmentSourceSets keeps client code client-only.
-loom {
-	splitEnvironmentSourceSets()
+// common compiles against plain Minecraft 1.20.1 (Mojang names): no loader
+// API is on its classpath. It is not a mod itself; it exists for its unit
+// tests, its resources and to keep loader code out of shared code.
+legacyForge {
+	mcpVersion = "${minecraft_version}"
+	addModdingDependenciesTo(sourceSets.create('client'))
+	addModdingDependenciesTo(sourceSets.test)
 }
 
 repositories {
-	// mixin annotation compile-only deps (loaders bundle the runtime)
-	maven { url = 'https://maven.llamalad7.net/' }
-	maven { url = 'https://maven.fabricmc.net/' }
+	maven { url = 'https://maven.neoforged.net/releases/' }
 	mavenCentral()
 }
 
+configurations {
+	clientImplementation.extendsFrom implementation
+	clientCompileOnly.extendsFrom compileOnly
+}
+
 sourceSets {
+	client {
+		compileClasspath += main.output
+		runtimeClasspath += main.output
+	}
 	test {
 		compileClasspath += sourceSets.client.output
 		runtimeClasspath += sourceSets.client.output
@@ -24,31 +33,18 @@ sourceSets {
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-
-	// Mixin annotations for common's mixin classes — loaders bundle the
-	// runtime (fabric-loader ships sponge-mixin + MixinExtras).
-	compileOnly "net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7"
-	compileOnly "io.github.llamalad7:mixinextras-common:0.4.1"
-	// MixinExtras injectors (@WrapOperation, @ModifyExpressionValue) are not
-	// understood by sponge-mixin's AP; without MixinExtrasAP on the processor
-	// path their targets never reach the refmap and production apply fails.
-	annotationProcessor "io.github.llamalad7:mixinextras-common:0.4.1"
+	// Mixin annotations only; the refmaps come from the loader modules.
+	compileOnly "org.spongepowered:mixin:${mixin_version}"
+	compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+	compileOnly "org.ow2.asm:asm-tree:9.7.1"
 	compileOnly "org.jetbrains:annotations:24.1.0"
 
-	// TOML config parsing — loaders bundle these into their own jars.
-	implementation "com.electronwill.night-config:toml:3.8.4"
-	implementation "com.electronwill.night-config:core:3.8.4"
+	// TOML config parsing: Forge ships it, the Fabric jar bundles it.
+	implementation "com.electronwill.night-config:toml:${night_config_version}"
+	implementation "com.electronwill.night-config:core:${night_config_version}"
 
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
-}
-
-tasks.jar {
-	// LGPL-3.0 §4(b): the nested jar ships inside the loader jar; carry the
-	// licenses so the bundle is self-describing at every level.
-	from rootProject.files("LICENSE", "LICENSE.GPL", "NOTICE")
 }
 
 // i18n pipeline: src/main/lang/<locale>.yaml files are the editable source of
@@ -146,31 +142,27 @@ processResources {
 	from(langOut) { into 'assets/lifepath/lang' }
 }
 
-java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
-}
-
 base {
 	archivesName = 'lifepath-common'
 }
 
 // M13-3 acceptance gate: common must never import a loader API — Fabric or
-// NeoForge (M13-4 extended the scan). Runs under check (and therefore build
+// Forge. Runs under check (and therefore build
 // and CI); keep it cheap — a line scan, not a compile-time processor.
 def verifyNoFabricImports = tasks.register('verifyNoFabricImports') {
 	doLast {
 		def offenders = []
 		fileTree(dir: 'src', includes: ['**/*.java']).each { f ->
 			f.eachLine { line ->
-				if (line.contains('net.fabric') || line.contains('net.neoforged')) {
+				if (line.contains('net.fabric') || line.contains('net.neoforged')
+						|| line.contains('net.minecraftforge')) {
 					offenders << "${f.path}: ${line.trim()}"
 				}
 			}
 		}
 		if (!offenders.isEmpty()) {
 			throw new GradleException(
-					'common/ must not reference loader APIs (net.fabric*, net.neoforged*):\n'
+					'common/ must not reference loader APIs (net.fabric*, net.minecraftforge*, net.neoforged*):\n'
 					+ offenders.join('\n'))
 		}
 	}

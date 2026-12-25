@@ -29,7 +29,7 @@ public final class WoodworksSawmill {
 	}
 
 	private static final ResourceLocation SAWMILL =
-			ResourceLocation.fromNamespaceAndPath("woodworks", "sawmill");
+			new ResourceLocation("woodworks", "sawmill");
 
 	/** Marker {@code xp_source/sawmilling.json} requires — separates sawmill
 	 * takes from generic crafting. */

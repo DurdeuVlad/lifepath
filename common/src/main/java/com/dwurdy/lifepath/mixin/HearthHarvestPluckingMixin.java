@@ -13,9 +13,8 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hearth &amp; Harvest chicken-plucking seam (LP-INT-2), gated by
- * {@code lifepath.compat.hearthandharvest.mixins.json}'s
- * {@code requiredMods}.
+ * Hearth &amp; Harvest chicken-plucking seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code ChickenPlucking.onPlayerInteractEntity} harvests a feather from
  * a live chicken inside {@code EntityInteract} (cooldown-gated via the

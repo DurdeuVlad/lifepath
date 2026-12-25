@@ -83,17 +83,15 @@ public abstract class PlayerEntityMixin {
 	}
 
 	/**
-	 * M29 feeble-weapon gate: wraps the {@code getAttributeValue} invokes
-	 * inside {@link Player#attack}. Two exist — {@code ATTACK_DAMAGE} before
-	 * the {@code hurt} call and {@code SWEEPING_DAMAGE_RATIO} in the sweep
-	 * branch — only the ATTACK_DAMAGE read is clamped: a skill-denied held
+	 * M29 feeble-weapon gate: wraps the {@code ATTACK_DAMAGE} read inside
+	 * {@link Player#attack}: a skill-denied held
 	 * weapon collapses base damage to {@link SkillGates#FEEBLE_DAMAGE_CAP}
 	 * (sweep scales off it naturally). Server-side only.
 	 */
 	@WrapOperation(method = "attack", at = @At(value = "INVOKE",
-			target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
+			target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/world/entity/ai/attributes/Attribute;)D"))
 	private double lifepath$feebleWeapon(Player self,
-			Holder<Attribute> attribute, Operation<Double> original) {
+			Attribute attribute, Operation<Double> original) {
 		double damage = original.call(self, attribute);
 		if (attribute == Attributes.ATTACK_DAMAGE
 				&& (Object) this instanceof ServerPlayer player) {
@@ -109,64 +107,17 @@ public abstract class PlayerEntityMixin {
 
 	/**
 	 * M29 feeble-weapon gate, enchant half: the clamp above only caps the
-	 * {@code ATTACK_DAMAGE} attribute — Sharpness/Smite would still add
-	 * their bonus through {@code getEnchantedDamage}, letting a gated
-	 * weapon hit far above fist level. A denied weapon gets no enchant
-	 * adjustment at all (the unmodified base is returned).
-	 */
-	/**
-	 * M29 feeble-weapon gate, item-bonus half: the mace's fall-distance
-	 * smash (and any modded {@code getAttackDamageBonus} override) runs
-	 * after the attribute clamp and adds its bonus unclamped — a gated
-	 * mace would still one-shot. Denied weapons get no item bonus.
+	 * {@code ATTACK_DAMAGE} attribute. Sharpness and Smite are added on top,
+	 * so a denied weapon gets no enchantment bonus at all.
 	 */
 	@WrapOperation(method = "attack", at = @At(value = "INVOKE",
-			target = "Lnet/minecraft/world/item/Item;getAttackDamageBonus(Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F"))
-	private float lifepath$feebleItemBonus(net.minecraft.world.item.Item item,
-			net.minecraft.world.entity.Entity victim, float damage,
-			net.minecraft.world.damagesource.DamageSource source,
-			Operation<Float> original) {
+			target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getDamageBonus(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/MobType;)F"))
+	private float lifepath$feebleEnchants(net.minecraft.world.item.ItemStack weapon,
+			net.minecraft.world.entity.MobType victim, Operation<Float> original) {
 		if ((Object) this instanceof ServerPlayer player
-				&& SkillGates.denialForAttack(player,
-						player.getMainHandItem()) != null) {
+				&& SkillGates.denialForAttack(player, weapon) != null) {
 			return 0.0f;
 		}
-		return original.call(item, victim, damage, source);
-	}
-
-	@WrapOperation(method = "attack", at = @At(value = "INVOKE",
-			target = "Lnet/minecraft/world/entity/player/Player;getEnchantedDamage(Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F"))
-	private float lifepath$feebleEnchants(Player self,
-			net.minecraft.world.entity.Entity victim, float damage,
-			net.minecraft.world.damagesource.DamageSource source,
-			Operation<Float> original) {
-		float adjusted = original.call(self, victim, damage, source);
-		if ((Object) this instanceof ServerPlayer player
-				&& SkillGates.denialForAttack(player,
-						player.getMainHandItem()) != null) {
-			return damage;
-		}
-		return adjusted;
-	}
-
-	@WrapOperation(method = "eat(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/food/FoodProperties;)Lnet/minecraft/world/item/ItemStack;", at = @At(value = "INVOKE",
-			target = "Lnet/minecraft/world/food/FoodData;eat(Lnet/minecraft/world/food/FoodProperties;)V"))
-	private void lifepath$dietGate(net.minecraft.world.food.FoodData manager,
-			FoodProperties food, Operation<Void> original,
-			Level world, ItemStack stack, FoodProperties foodComponent) {
-		if ((Object) this instanceof ServerPlayer player) {
-			// M9-1: item-type condition cures/acquisition resolve on the eaten
-			// stack regardless of whether the diet gate passes nutrition.
-			com.dwurdy.lifepath.condition.ConditionService
-					.onItemEaten(player, stack, System.currentTimeMillis());
-		}
-		if (!((Object) this instanceof ServerPlayer player)
-				|| DietService.allows(CharacterManager.getCharacter(player), stack)) {
-			original.call(manager, food);
-		} else {
-			// Backstop path (direct eat calls): denied food yields nothing —
-			// tell the player instead of silently looking like it "worked".
-			DietService.denyFood(player);
-		}
+		return original.call(weapon, victim);
 	}
 }

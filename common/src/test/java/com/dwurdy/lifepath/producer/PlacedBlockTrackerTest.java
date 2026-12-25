@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 
 class PlacedBlockTrackerTest {
 	private static final ResourceKey<Level> OVERWORLD =
-			ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("minecraft", "overworld"));
+			ResourceKey.create(Registries.DIMENSION, new ResourceLocation("minecraft", "overworld"));
 	private static final ResourceKey<Level> NETHER =
-			ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("minecraft", "the_nether"));
+			ResourceKey.create(Registries.DIMENSION, new ResourceLocation("minecraft", "the_nether"));
 
 	@BeforeEach
 	void setUp() {

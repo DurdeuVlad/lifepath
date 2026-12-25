@@ -2,7 +2,7 @@ name: Build & Test
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ver/**"]
   pull_request:
 
 permissions:
@@ -17,16 +17,22 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          # Loom needs 21 to run; Minecraft 1.20.1 is compiled for and booted on 17.
+          java-version: |
+            17
+            21
 
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Grant wrapper
         run: chmod +x gradlew
 
-      # `build` on the root aggregates all three modules: common (compile +
-      # test + verifyNoFabricImports — which also rejects net.neoforged),
-      # fabric (loom assemble/remap), neoforge (ModDevGradle assemble).
+      - name: Download dependencies
+        run: tools/ci/gradle-retry.sh classes --console=plain
+
+      # `build` on the root aggregates all three modules: common (compile,
+      # tests, verifyNoFabricImports), fabric (loom assemble/remap) and forge
+      # (ModDevGradle assemble/reobf).
       - name: Build, test, assemble
         run: ./gradlew build --console=plain
 
@@ -36,19 +42,19 @@ jobs:
         run: |
           ver=$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           fab=$(grep -oE '"version": *"[^"]+"' fabric/build/resources/main/fabric.mod.json | cut -d'"' -f4)
-          nf=$(grep -oE '^[[:space:]]*version="[^"]+"' neoforge/build/resources/main/META-INF/neoforge.mods.toml | head -1 | grep -oE '"[^"]+"' | tr -d '"')
-          echo "gradle.properties=$ver fabric.mod.json=$fab neoforge.mods.toml=$nf"
-          if [ -z "$ver" ] || [ "$fab" != "$ver" ] || [ "$nf" != "$ver" ]; then
+          fo=$(grep -oE '^[[:space:]]*version="[^"]+"' forge/build/resources/main/META-INF/mods.toml | head -1 | grep -oE '"[^"]+"' | tr -d '"')
+          echo "gradle.properties=$ver fabric.mod.json=$fab mods.toml=$fo"
+          if [ -z "$ver" ] || [ "$fab" != "$ver" ] || [ "$fo" != "$ver" ]; then
             echo "::error::version skew between gradle.properties and mod metadata"
             exit 1
           fi
           # upload-artifact's if-no-files-found only trips on zero matches —
           # assert each of the four release artifacts explicitly.
           for f in \
-            "fabric/build/libs/lifepath-$ver-fabric.jar" \
-            "fabric/build/libs/lifepath-$ver-fabric-sources.jar" \
-            "neoforge/build/libs/lifepath-$ver-neoforge.jar" \
-            "neoforge/build/libs/lifepath-$ver-neoforge-sources.jar"; do
+            "fabric/build/libs/lifepath-$ver+mc1.20.1-fabric.jar" \
+            "fabric/build/libs/lifepath-$ver+mc1.20.1-fabric-sources.jar" \
+            "forge/build/libs/lifepath-$ver+mc1.20.1-forge.jar" \
+            "forge/build/libs/lifepath-$ver+mc1.20.1-forge-sources.jar"; do
             if [ ! -f "$f" ]; then
               echo "::error::missing expected artifact $f"
               exit 1
@@ -57,11 +63,34 @@ jobs:
           echo "all four loader artifacts present"
 
       # The build alone can't see a mixin that fails to apply: boot both jars.
-      - name: Start a Fabric server with the built jar
-        run: tools/ci/boot_server.sh fabric
+      # On Fabric a real client joins as well and tries what only the client's
+      # mixins do: reach, gravity, the ability key.
+      - name: Install what the client test needs
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb libgl1-mesa-dri libopenal1 imagemagick python3-xlib tesseract-ocr
 
-      - name: Start a NeoForge server with the built jar
-        run: tools/ci/boot_server.sh neoforge
+      - name: Start a Fabric server with the built jar and play on it
+        run: CLIENT_TEST=1 tools/ci/boot_server.sh fabric
+
+      - name: Upload client screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-test
+          path: build/client-test/**
+          if-no-files-found: ignore
+
+      # The oldest Forge that mods.toml accepts, a current one, and the
+      # NeoForge fork of 1.20.1, which runs the same jar.
+      - name: Start a Forge 47.1.10 server with the built jar
+        run: tools/ci/boot_server.sh forge 47.1.10
+
+      - name: Start a Forge 47.4.32 server with the built jar
+        run: tools/ci/boot_server.sh forge 47.4.32
+
+      - name: Start a NeoForge 47.1.106 server with the built jar
+        run: tools/ci/boot_server.sh neoforge 47.1.106
 
       # Catches a broken CurseForge setup (game version names, token) before
       # a release tag does. Resolves versions and checks for duplicates only;
@@ -76,13 +105,13 @@ jobs:
           fi
           V=$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           python3 tools/ci/curseforge_upload.py --dry-run --project-id "$PROJECT_ID" \
-            --jar "neoforge/build/libs/lifepath-$V-neoforge.jar" \
-            --name "Lifepath $V for NeoForge (MC 1.21.1)" --version "$V" --release-type release \
-            --game-versions "1.21.1,NeoForge,Client,Server,Java 21"
+            --jar "forge/build/libs/lifepath-$V+mc1.20.1-forge.jar" \
+            --name "Lifepath $V for Forge (MC 1.20.1)" --version "$V+mc1.20.1" --release-type release \
+            --game-versions "1.20.1,Forge,NeoForge,Client,Server,Java 17"
           python3 tools/ci/curseforge_upload.py --dry-run --project-id "$PROJECT_ID" \
-            --jar "fabric/build/libs/lifepath-$V-fabric.jar" \
-            --name "Lifepath $V for Fabric (MC 1.21.1)" --version "$V" --release-type release \
-            --game-versions "1.21.1,Fabric,Client,Server,Java 21" --required-dependency fabric-api
+            --jar "fabric/build/libs/lifepath-$V+mc1.20.1-fabric.jar" \
+            --name "Lifepath $V for Fabric (MC 1.20.1)" --version "$V+mc1.20.1" --release-type release \
+            --game-versions "1.20.1,Fabric,Client,Server,Java 17" --required-dependency fabric-api
 
       - name: Upload mod jars
         uses: actions/upload-artifact@v4
@@ -91,8 +120,8 @@ jobs:
           path: |
             fabric/build/libs/lifepath-*-fabric.jar
             fabric/build/libs/lifepath-*-fabric-sources.jar
-            neoforge/build/libs/lifepath-*-neoforge.jar
-            neoforge/build/libs/lifepath-*-neoforge-sources.jar
+            forge/build/libs/lifepath-*-forge.jar
+            forge/build/libs/lifepath-*-forge-sources.jar
           if-no-files-found: error
 
       - name: Upload test reports

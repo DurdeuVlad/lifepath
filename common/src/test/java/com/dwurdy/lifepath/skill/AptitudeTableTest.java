@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 class AptitudeTableTest {
 	private static final ResourceLocation SKILLS = LifepathMod.id("skills");
-	private static final ResourceLocation MINING = ResourceLocation.fromNamespaceAndPath("lifepath", "mining");
+	private static final ResourceLocation MINING = new ResourceLocation("lifepath", "mining");
 
 	@AfterEach
 	void tearDown() {
@@ -57,8 +57,8 @@ class AptitudeTableTest {
 
 	@Test
 	void speciesFloorRaisesEffectiveGrade() {
-		LifepathContent.species().register(ResourceLocation.fromNamespaceAndPath("lifepath", "dwarf"),
-				new SpeciesDefinition(ResourceLocation.fromNamespaceAndPath("lifepath", "dwarf"), "Dwarf",
+		LifepathContent.species().register(new ResourceLocation("lifepath", "dwarf"),
+				new SpeciesDefinition(new ResourceLocation("lifepath", "dwarf"), "Dwarf",
 						SpeciesDefinition.Visibility.NORMAL, SpeciesDefinition.Selection.OPEN,
 						List.of(), List.of(), Map.of(MINING, Aptitude.B),
 						List.of(), Optional.empty(), Optional.empty()));
@@ -68,17 +68,17 @@ class AptitudeTableTest {
 
 		// Dwarf mining floor B: D→B raised, A stays (max rule, never lowers).
 		assertEquals(Aptitude.B, SkillService.effectiveAptitude(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "dwarf"), MINING, dGrade));
+				new ResourceLocation("lifepath", "dwarf"), MINING, dGrade));
 		assertEquals(Aptitude.A, SkillService.effectiveAptitude(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "dwarf"), MINING, aGrade));
+				new ResourceLocation("lifepath", "dwarf"), MINING, aGrade));
 		// No floor for other skills.
 		assertEquals(Aptitude.D, SkillService.effectiveAptitude(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "dwarf"), ResourceLocation.fromNamespaceAndPath("lifepath", "fishing"), dGrade));
+				new ResourceLocation("lifepath", "dwarf"), new ResourceLocation("lifepath", "fishing"), dGrade));
 		// No species → recorded grade.
 		assertEquals(Aptitude.C, SkillService.effectiveAptitude(
 				null, MINING, new SkillProgress(0, 0, 0, 0, Aptitude.C, 0L)));
 		// Unknown species → no floor (graceful).
 		assertEquals(Aptitude.D, SkillService.effectiveAptitude(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "nonexistent"), MINING, dGrade));
+				new ResourceLocation("lifepath", "nonexistent"), MINING, dGrade));
 	}
 }

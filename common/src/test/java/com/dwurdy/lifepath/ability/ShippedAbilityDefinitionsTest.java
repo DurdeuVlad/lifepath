@@ -33,7 +33,7 @@ class ShippedAbilityDefinitionsTest {
 	private static final Path RESOURCE_DIR =
 			Path.of("src/test/resources/data/lifepath_test/resource");
 	private static final ResourceLocation FOCUS =
-			ResourceLocation.fromNamespaceAndPath("lifepath_test", "test_focus");
+			new ResourceLocation("lifepath_test", "test_focus");
 
 	private PlayerCharacterData data;
 
@@ -59,7 +59,7 @@ class ShippedAbilityDefinitionsTest {
 		var parsed = AbilityDefinition.AbilityFile.CODEC.parse(JsonOps.INSTANCE,
 				JsonParser.parseString(Files.readString(file))).result()
 				.orElseThrow(() -> new AssertionError(file + " failed to parse"));
-		ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath_test",
+		ResourceLocation id = new ResourceLocation("lifepath_test",
 				file.getFileName().toString().replace(".json", ""));
 		// The production decode path — validates vocabulary types + refs.
 		return LifepathContent.decodeAbility(id, parsed);
@@ -86,7 +86,7 @@ class ShippedAbilityDefinitionsTest {
 		for (String name : List.of("test_passive_condition", "test_active_cooldown",
 				"test_aoe_target", "test_resource_conditioned", "test_state_change")) {
 			assertTrue(LifepathContent.abilities()
-							.contains(ResourceLocation.fromNamespaceAndPath("lifepath_test", name)),
+							.contains(new ResourceLocation("lifepath_test", name)),
 					"missing shipped synthetic ability " + name);
 		}
 	}
@@ -94,11 +94,11 @@ class ShippedAbilityDefinitionsTest {
 	@Test
 	void syntheticSetExecutesThroughEnginePaths() throws Exception {
 		registerTestSet();
-		ResourceLocation passive = ResourceLocation.fromNamespaceAndPath("lifepath_test", "test_passive_condition");
-		ResourceLocation active = ResourceLocation.fromNamespaceAndPath("lifepath_test", "test_active_cooldown");
-		ResourceLocation aoe = ResourceLocation.fromNamespaceAndPath("lifepath_test", "test_aoe_target");
-		ResourceLocation gated = ResourceLocation.fromNamespaceAndPath("lifepath_test", "test_resource_conditioned");
-		ResourceLocation stateful = ResourceLocation.fromNamespaceAndPath("lifepath_test", "test_state_change");
+		ResourceLocation passive = new ResourceLocation("lifepath_test", "test_passive_condition");
+		ResourceLocation active = new ResourceLocation("lifepath_test", "test_active_cooldown");
+		ResourceLocation aoe = new ResourceLocation("lifepath_test", "test_aoe_target");
+		ResourceLocation gated = new ResourceLocation("lifepath_test", "test_resource_conditioned");
+		ResourceLocation stateful = new ResourceLocation("lifepath_test", "test_state_change");
 		for (ResourceLocation id : List.of(passive, active, aoe, gated, stateful)) {
 			data.addId(PlayerCharacterData.ListKind.UNLOCKS, id);
 		}
@@ -133,7 +133,7 @@ class ShippedAbilityDefinitionsTest {
 
 		// State-changing event ability: a mining event mutates focus via data.
 		ResourceService.setTo(data, null, FOCUS, 40.0, 0L);
-		AbilityEngine.handleEvent(data, null, ResourceLocation.fromNamespaceAndPath("lifepath", "mining"), 0L);
+		AbilityEngine.handleEvent(data, null, new ResourceLocation("lifepath", "mining"), 0L);
 		assertEquals(45.0, ResourceService.current(data, FOCUS));
 	}
 

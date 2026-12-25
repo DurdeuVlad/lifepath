@@ -8,8 +8,6 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,8 +30,7 @@ public abstract class CraftingMenuGateMixin {
 	@Inject(method = "slotChangedCraftingGrid", at = @At("TAIL"))
 	private static void lifepath$gateCraftingResult(AbstractContainerMenu menu,
 			Level level, Player player, CraftingContainer craftSlots,
-			ResultContainer resultSlots, RecipeHolder<CraftingRecipe> recipe,
-			CallbackInfo ci) {
+			ResultContainer resultSlots, CallbackInfo ci) {
 		if (!(player instanceof ServerPlayer sp)) {
 			return;
 		}

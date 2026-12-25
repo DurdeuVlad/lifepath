@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -11,9 +12,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Trotting Wagons mob-loading seam (LP-INT-2), gated by
- * {@code lifepath.compat.trotting_wagons.mixins.json}'s
- * {@code requiredMods}.
+ * Trotting Wagons mob-loading seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>{@code AbstractWagon.tryMountMob} loads a nearby mob onto the wagon as
  * cargo — the only player-facing path that seats it ({@code interact}
@@ -28,7 +28,7 @@ public abstract class TrottingWagonsMountMixin {
 
 	@WrapOperation(method = "tryMountMob",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/Mob;startRiding(Lnet/minecraft/world/entity/Entity;)Z"),
+					target = "Lnet/minecraft/world/entity/Mob;" + Srg.START_RIDING + "(Lnet/minecraft/world/entity/Entity;)Z"),
 			require = 0)
 	private boolean lifepath$twLoaded(Mob mob, Entity vehicle,
 			Operation<Boolean> original, Player player) {

@@ -11,16 +11,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Steam 'n' Rails possessed-conductor seam (NeoForge-only, gated by the
- * {@code lifepath.compat.railways.mixins.json} config's {@code requiredMods}).
- * Verified against railways 0.2.1 bytecode: {@code
- * ConductorEntity$RemoteControlGoal} forwards every drive input through
- * {@code CarriageContraptionEntity.control(pos, controls, fakePlayer)} — the
- * shared {@code [Conductor]} FakePlayer, never a real player. HEAD of that
- * method is the one point that sees both the carriage and the proxy caller,
- * letting {@link RailwaysPossessedOperator} record who truly drives when the
- * conductor is possessed — and clear the record for every other caller. The
- * control itself is never altered (observe-only; {@code require = 0}).
+ * Steam 'n' Rails possessed-conductor seam (Forge only, applied by {@code
+ * CompatMixinPlugin} when the mod is there). Verified on 1.21.1 against
+ * railways 0.2.1 bytecode: {@code ConductorEntity$RemoteControlGoal} forwards
+ * every drive input through {@code CarriageContraptionEntity.control(pos,
+ * controls, fakePlayer)} — the shared {@code [Conductor]} FakePlayer, never a
+ * real player. HEAD of that method is the one point that sees both the
+ * carriage and the proxy caller, letting {@link RailwaysPossessedOperator}
+ * record who truly drives when the conductor is possessed — and clear the
+ * record for every other caller. The control itself is never altered
+ * (observe-only; {@code require = 0}).
  */
 @Pseudo
 @Mixin(targets = "com.simibubi.create.content.trains.entity.CarriageContraptionEntity",

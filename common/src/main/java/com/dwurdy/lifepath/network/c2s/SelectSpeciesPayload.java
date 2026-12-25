@@ -1,10 +1,11 @@
 package com.dwurdy.lifepath.network.c2s;
 
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -17,8 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 public record SelectSpeciesPayload(ResourceLocation speciesId) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<SelectSpeciesPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("selection/species"));
-	public static final StreamCodec<RegistryFriendlyByteBuf, SelectSpeciesPayload> PACKET_CODEC =
-			ResourceLocation.STREAM_CODEC.map(SelectSpeciesPayload::new,
+	public static final StreamCodec<FriendlyByteBuf, SelectSpeciesPayload> PACKET_CODEC =
+			ByteBufCodecs.RESOURCE_LOCATION.map(SelectSpeciesPayload::new,
 					SelectSpeciesPayload::speciesId).cast();
 
 	@Override

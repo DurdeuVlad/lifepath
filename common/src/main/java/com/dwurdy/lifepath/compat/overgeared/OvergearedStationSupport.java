@@ -39,7 +39,7 @@ public final class OvergearedStationSupport {
 	public static void emitTake(Player player, ItemStack stack,
 			String workstationPath) {
 		VanillaGameplayProducers.onForgeTake(player, stack,
-				ResourceLocation.fromNamespaceAndPath(
+				new ResourceLocation(
 						OvergearedCompat.MOD_ID, workstationPath));
 	}
 

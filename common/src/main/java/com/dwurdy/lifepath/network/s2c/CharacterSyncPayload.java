@@ -4,10 +4,10 @@ import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.network.LifepathNetworking;
 import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * Full character-state snapshot sent server → client.
@@ -32,8 +32,8 @@ public record CharacterSyncPayload(PlayerCharacterData snapshot) implements Cust
 
 	private static final long MAX_SYNC_NBT_BYTES = 1_048_576L;
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, CharacterSyncPayload> PACKET_CODEC = StreamCodec.composite(
-			ByteBufCodecs.fromCodec(PlayerCharacterData.CODEC, () -> NbtAccounter.create(MAX_SYNC_NBT_BYTES)),
+	public static final StreamCodec<FriendlyByteBuf, CharacterSyncPayload> PACKET_CODEC = StreamCodec.composite(
+			ByteBufCodecs.fromCodec(PlayerCharacterData.CODEC, () -> new NbtAccounter(MAX_SYNC_NBT_BYTES)),
 			CharacterSyncPayload::snapshot,
 			CharacterSyncPayload::new);
 

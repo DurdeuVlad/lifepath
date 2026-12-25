@@ -1,18 +1,15 @@
 package com.dwurdy.lifepath.condition;
 
-import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.content.ConditionDefinition;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.registry.LifepathContent;
-import com.dwurdy.lifepath.resource.ResourceService;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -232,8 +229,8 @@ public final class ConditionService {
 	private static boolean entityMatches(Entity entity, String idOrTag) {
 		if (idOrTag.startsWith("#")) {
 			ResourceLocation tagId = ResourceLocation.tryParse(idOrTag.substring(1));
-			return tagId != null && entity.getType().builtInRegistryHolder()
-					.is(TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), tagId));
+			return tagId != null && com.dwurdy.lifepath.util.EntityTags
+					.has(entity, tagId);
 		}
 		ResourceLocation id = ResourceLocation.tryParse(idOrTag);
 		return id != null && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).equals(id);

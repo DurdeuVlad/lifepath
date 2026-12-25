@@ -27,31 +27,31 @@ class PlayerCharacterDataCodecTest {
 	@Test
 	void fullyPopulatedDataRoundTrips() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_species"));
-		data.setSpecializationId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_spec"));
-		data.setSkillProgress(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill"),
+		data.setSpeciesId(new ResourceLocation("lifepath", "test_species"));
+		data.setSpecializationId(new ResourceLocation("lifepath", "test_spec"));
+		data.setSkillProgress(new ResourceLocation("lifepath", "test_skill"),
 				new SkillProgress(123.5, 4, 6, 2, Aptitude.B, 1727000000000L));
-		data.addId(PlayerCharacterData.ListKind.TRAITS, ResourceLocation.fromNamespaceAndPath("lifepath", "t1"));
-		data.addId(PlayerCharacterData.ListKind.CONDITIONS, ResourceLocation.fromNamespaceAndPath("lifepath", "c1"));
-		data.addId(PlayerCharacterData.ListKind.ATTUNEMENTS, ResourceLocation.fromNamespaceAndPath("lifepath", "a1"));
-		data.addId(PlayerCharacterData.ListKind.UNLOCKS, ResourceLocation.fromNamespaceAndPath("lifepath", "u1"));
-		data.setResource(ResourceLocation.fromNamespaceAndPath("lifepath", "mana"), new ResourceState(40.0, 0.0, 100.0));
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "ab1"), 999999L);
+		data.addId(PlayerCharacterData.ListKind.TRAITS, new ResourceLocation("lifepath", "t1"));
+		data.addId(PlayerCharacterData.ListKind.CONDITIONS, new ResourceLocation("lifepath", "c1"));
+		data.addId(PlayerCharacterData.ListKind.ATTUNEMENTS, new ResourceLocation("lifepath", "a1"));
+		data.addId(PlayerCharacterData.ListKind.UNLOCKS, new ResourceLocation("lifepath", "u1"));
+		data.setResource(new ResourceLocation("lifepath", "mana"), new ResourceState(40.0, 0.0, 100.0));
+		data.setCooldown(new ResourceLocation("lifepath", "ab1"), 999999L);
 		data.setDataVersion(1);
 
 		PlayerCharacterData decoded = Serialization.fromNbt(
 				PlayerCharacterData.CODEC, Serialization.toNbt(PlayerCharacterData.CODEC, data));
 
 		assertEquals(data, decoded);
-		assertEquals(123.5, decoded.skill(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill")).xp());
-		assertEquals(Aptitude.B, decoded.skill(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill")).aptitude());
+		assertEquals(123.5, decoded.skill(new ResourceLocation("lifepath", "test_skill")).xp());
+		assertEquals(Aptitude.B, decoded.skill(new ResourceLocation("lifepath", "test_skill")).aptitude());
 	}
 
 	@Test
 	void jsonRoundTripMatchesNbtRoundTrip() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_species"));
-		data.setSkillProgress(ResourceLocation.fromNamespaceAndPath("lifepath", "s"), new SkillProgress(1.0, 1, 1, 0, Aptitude.A, 7L));
+		data.setSpeciesId(new ResourceLocation("lifepath", "test_species"));
+		data.setSkillProgress(new ResourceLocation("lifepath", "s"), new SkillProgress(1.0, 1, 1, 0, Aptitude.A, 7L));
 
 		PlayerCharacterData viaJson = Serialization.fromJson(
 				PlayerCharacterData.CODEC, Serialization.toJson(PlayerCharacterData.CODEC, data));
@@ -80,14 +80,14 @@ class PlayerCharacterDataCodecTest {
 	void morphStateRoundTrips() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		data.setMorph(new PlayerCharacterData.MorphState(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "fox"), true, 1727000000000L));
+				new ResourceLocation("lifepath", "fox"), true, 1727000000000L));
 
 		PlayerCharacterData decoded = Serialization.fromNbt(
 				PlayerCharacterData.CODEC, Serialization.toNbt(PlayerCharacterData.CODEC, data));
 
 		assertEquals(data, decoded);
 		assertTrue(decoded.isMorphed());
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "fox"),
+		assertEquals(new ResourceLocation("lifepath", "fox"),
 				decoded.morph().formId());
 		assertEquals(1727000000000L, decoded.morph().lastMorphMs());
 	}
@@ -100,12 +100,12 @@ class PlayerCharacterDataCodecTest {
 	@Test
 	void resetRestoresFreshDefaults() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_species"));
-		data.setSpecializationId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_spec"));
-		data.setSkillProgress(ResourceLocation.fromNamespaceAndPath("lifepath", "s"),
+		data.setSpeciesId(new ResourceLocation("lifepath", "test_species"));
+		data.setSpecializationId(new ResourceLocation("lifepath", "test_spec"));
+		data.setSkillProgress(new ResourceLocation("lifepath", "s"),
 				new SkillProgress(1.0, 1, 1, 0, Aptitude.A, 7L));
 		data.setMorph(new PlayerCharacterData.MorphState(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "fox"), true, 1727000000000L));
+				new ResourceLocation("lifepath", "fox"), true, 1727000000000L));
 		data.setDataVersion(1);
 
 		data.reset();
@@ -136,7 +136,7 @@ class PlayerCharacterDataCodecTest {
 	@Test
 	void duplicateListEntriesAreRejected() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		ResourceLocation id = ResourceLocation.fromNamespaceAndPath(LifepathMod.MOD_ID, "x");
+		ResourceLocation id = new ResourceLocation(LifepathMod.MOD_ID, "x");
 
 		assertTrue(data.addId(PlayerCharacterData.ListKind.TRAITS, id));
 		assertEquals(1, data.traits().size());
@@ -146,9 +146,9 @@ class PlayerCharacterDataCodecTest {
 	@Test
 	void clearExpiredCooldownsBoundary() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		ResourceLocation active = ResourceLocation.fromNamespaceAndPath("lifepath", "active");
-		ResourceLocation boundary = ResourceLocation.fromNamespaceAndPath("lifepath", "boundary");
-		ResourceLocation expired = ResourceLocation.fromNamespaceAndPath("lifepath", "expired");
+		ResourceLocation active = new ResourceLocation("lifepath", "active");
+		ResourceLocation boundary = new ResourceLocation("lifepath", "boundary");
+		ResourceLocation expired = new ResourceLocation("lifepath", "expired");
 		data.setCooldown(active, 101L);
 		data.setCooldown(boundary, 100L);
 		data.setCooldown(expired, 50L);

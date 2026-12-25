@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 class ClientIconsTest {
 
 	private static final ResourceLocation ICON =
-			ResourceLocation.fromNamespaceAndPath("lifepath", "textures/gui/skill/mining.png");
+			new ResourceLocation("lifepath", "textures/gui/skill/mining.png");
 	private static final ResourceLocation PLACEHOLDER =
-			ResourceLocation.fromNamespaceAndPath("lifepath", "textures/gui/placeholder/skill.png");
+			new ResourceLocation("lifepath", "textures/gui/placeholder/skill.png");
 
 	@Test
 	void presentTextureWins() {

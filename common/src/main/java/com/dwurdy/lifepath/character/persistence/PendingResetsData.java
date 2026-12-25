@@ -4,13 +4,11 @@ import com.dwurdy.lifepath.LifepathMod;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
@@ -35,24 +33,16 @@ public final class PendingResetsData extends SavedData {
 	public static final String DATA_NAME = "lifepath_pending_resets";
 	private static final String TAG_PENDING = "pending";
 
-	// DataFixTypes can't be null: vanilla's read path unconditionally calls
-	// type.update() once the file exists (NeoForge null-guards it, common's
-	// vanilla jar does not). COMMAND_STORAGE's fixers only touch a `contents`
-	// key, so our `pending` list always passes through untouched — and with
-	// the file stamped at the current DataVersion the update is a no-op.
-	private static final SavedData.Factory<PendingResetsData> FACTORY =
-			new SavedData.Factory<>(PendingResetsData::new, PendingResetsData::load,
-					DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
-
 	private final Set<UUID> pending = new LinkedHashSet<>();
 
 	/** Server-side accessor — the saved-data store lives on the overworld. */
 	public static PendingResetsData get(MinecraftServer server) {
-		return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+		return server.overworld().getDataStorage().computeIfAbsent(
+				PendingResetsData::load, PendingResetsData::new, DATA_NAME);
 	}
 
 	/** Package-visible for the save/load round-trip test; the codec itself is the contract. */
-	static PendingResetsData load(CompoundTag tag, HolderLookup.Provider registries) {
+	static PendingResetsData load(CompoundTag tag) {
 		PendingResetsData data = new PendingResetsData();
 		for (Tag entry : tag.getList(TAG_PENDING, Tag.TAG_STRING)) {
 			try {
@@ -66,7 +56,7 @@ public final class PendingResetsData extends SavedData {
 	}
 
 	@Override
-	public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+	public CompoundTag save(CompoundTag tag) {
 		ListTag list = new ListTag();
 		for (UUID uuid : pending) {
 			list.add(StringTag.valueOf(uuid.toString()));

@@ -19,8 +19,8 @@ import net.minecraft.network.chat.Component;
  * renderer only draws what {@link HudModel} returns.
  */
 class HudModelTest {
-	private static final ResourceLocation TEMP = ResourceLocation.parse("lifepath:temperature");
-	private static final ResourceLocation ABIL = ResourceLocation.parse("lifepath:frost_nova");
+	private static final ResourceLocation TEMP = new ResourceLocation("lifepath:temperature");
+	private static final ResourceLocation ABIL = new ResourceLocation("lifepath:frost_nova");
 
 	private static IdentitySummaryPayload identity(List<ResourceDisplay> res,
 			Map<String, IdentitySummaryPayload.AbilityEntry> abilities) {
@@ -118,7 +118,7 @@ class HudModelTest {
 	void cooldownsShowRemainingSortedAscending() {
 		PlayerCharacterData data = new PlayerCharacterData();
 		data.setCooldown(ABIL, 5_000L);
-		data.setCooldown(ResourceLocation.parse("lifepath:verdant_bloom"), 9_000L);
+		data.setCooldown(new ResourceLocation("lifepath:verdant_bloom"), 9_000L);
 		IdentitySummaryPayload id = identity(List.of(), Map.of(
 				"lifepath:frost_nova", new IdentitySummaryPayload.AbilityEntry(
 						"lifepath:frost_nova", Component.literal("Frost Nova"),

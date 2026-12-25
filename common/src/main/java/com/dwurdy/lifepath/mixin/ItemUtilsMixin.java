@@ -2,7 +2,6 @@ package com.dwurdy.lifepath.mixin;
 
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.species.DietService;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -31,7 +30,7 @@ public abstract class ItemUtilsMixin {
 			InteractionHand hand,
 			CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (player instanceof ServerPlayer sp && stack.has(DataComponents.FOOD)
+		if (player instanceof ServerPlayer sp && stack.isEdible()
 				&& !DietService.allows(CharacterManager.getCharacter(sp), stack)) {
 			DietService.denyFood(sp);
 			cir.setReturnValue(InteractionResultHolder.fail(stack));

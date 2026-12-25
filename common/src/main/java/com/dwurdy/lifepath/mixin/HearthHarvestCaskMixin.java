@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -10,9 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hearth &amp; Harvest cask take-out seam (LP-INT-2), gated by
- * {@code lifepath.compat.hearthandharvest.mixins.json}'s
- * {@code requiredMods}.
+ * Hearth &amp; Harvest cask take-out seam (LP-INT-2), applied by {@code
+ * CompatMixinPlugin} when the mod is there.
  *
  * <p>The aging cask's result slot ({@code CaskResultSlot.onTake}) is the
  * single funnel for aged outputs (wine/cider). Same convention as the
@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 		remap = false)
 public abstract class HearthHarvestCaskMixin {
 
-	@Inject(method = "onTake", at = @At("RETURN"), require = 0)
+	@Inject(method = Srg.ON_TAKE, at = @At("RETURN"), require = 0)
 	private void lifepath$hhCaskTakeOut(Player player, ItemStack stack,
 			CallbackInfo ci) {
 		VanillaGameplayProducers.onCraftOutput(player, stack);

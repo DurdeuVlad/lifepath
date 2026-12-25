@@ -4,12 +4,11 @@ import com.dwurdy.lifepath.event.ActivityDispatcher;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.event.ActivityEvents;
 import com.dwurdy.lifepath.platform.Platform;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * Emit helpers for Esquisse's sketchbook seams. The mod's payload handler
  * queues the real work into {@code enqueueWork} lambdas — the mixins hook the
  * lambda heads and this helper re-derives the same guards the lambda body
- * applies, all reflectively (the payloads, the {@code IPayloadContext} and
+ * applies, all reflectively (the payloads, the {@code PayloadContext} and
  * {@code ModDataComponents} are foreign types): a sketchbook must actually be
  * in a hand, the page index must exist, and a save must have spent pixels —
  * the payload's own pencil/eraser pixel counts — so a forged or no-op packet
@@ -40,13 +39,12 @@ public final class EsquisseSketching {
 	}
 
 	private static final ResourceLocation SKETCHBOOK =
-			ResourceLocation.fromNamespaceAndPath("esquissemod", "sketchbook");
+			new ResourceLocation("esquissemod", "sketchbook");
 	private static final ResourceLocation SKETCHED_PAGE =
-			ResourceLocation.fromNamespaceAndPath("esquissemod", "sketched_page");
+			new ResourceLocation("esquissemod", "sketched_page");
 
-	/** Cached {@code ModDataComponents.SKETCHBOOK_PAGES} component type. */
-	private static volatile DataComponentType<?> pagesType;
-	private static volatile boolean pagesTypeResolved;
+	@Nullable
+	private static volatile PagesReader pagesRead;
 
 	/**
 	 * Sketchbook page save ({@code lambda$handleData$0} head). The payload
@@ -66,7 +64,7 @@ public final class EsquisseSketching {
 	}
 
 	/**
-	 * Page tear-out ({@code lambda$handleTearPage$1} head) — pays only when
+	 * Page tear-out ({@code lambda$handleTearPage$5} head) — pays only when
 	 * the torn page actually holds a sketch ({@code SketchData.isEmpty()}
 	 * mirrors the mod's own empty→{@code empty_page} branch).
 	 */
@@ -124,40 +122,28 @@ public final class EsquisseSketching {
 	}
 
 	/**
-	 * {@code SKETCHBOOK_PAGES} component read — the public static
-	 * {@code Supplier<DataComponentType<List<SketchData>>>} field on
-	 * {@code ModDataComponents}, resolved once and cached.
+	 * The drawn pages. On 1.20.1 the mod keeps them in the stack's NBT behind
+	 * the public static {@code ModDataComponents.SKETCHBOOK_PAGES} key, whose
+	 * {@code getOrDefault(ItemStack, Object)} reads the list.
 	 */
 	@Nullable
 	private static List<?> pages(ItemStack book) {
-		if (!pagesTypeResolved) {
-			synchronized (EsquisseSketching.class) {
-				if (!pagesTypeResolved) {
-					try {
-						Object supplier = Class.forName(
-								"net.avizvul.esquissemod.component.ModDataComponents")
-								.getField("SKETCHBOOK_PAGES").get(null);
-						if (supplier instanceof Supplier<?> s
-								&& s.get() instanceof DataComponentType<?> type) {
-							pagesType = type;
-						}
-					} catch (Throwable t) {
-						// stays unresolved — emits degrade to silence
-					}
-					pagesTypeResolved = true;
-				}
-			}
-		}
-		DataComponentType<?> type = pagesType;
-		if (type == null) {
-			return null;
-		}
 		try {
-			Object value = book.getOrDefault(type, null);
-			return value instanceof List<?> list ? list : null;
-		} catch (Throwable t) {
+			if (pagesRead == null) {
+				Class<?> keys = Class.forName("net.avizvul.esquissemod.component.ModDataComponents");
+				Object key = keys.getField("SKETCHBOOK_PAGES").get(null);
+				Method read = Class.forName("net.avizvul.esquissemod.component.ModDataComponents$Key")
+						.getMethod("getOrDefault", ItemStack.class, Object.class);
+				pagesRead = stack -> read.invoke(key, stack, null);
+			}
+			return pagesRead.read(book) instanceof List<?> list ? list : null;
+		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
 		}
+	}
+
+	private interface PagesReader {
+		Object read(ItemStack book) throws ReflectiveOperationException;
 	}
 
 	/** {@code SketchData.isEmpty()} — reflective; unreadable → not a sketch. */

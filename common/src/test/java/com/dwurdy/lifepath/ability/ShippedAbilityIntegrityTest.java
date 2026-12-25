@@ -82,7 +82,7 @@ class ShippedAbilityIntegrityTest {
 								JsonParser.parseString(Files.readString(file)))
 						.result().orElseThrow(
 								() -> new AssertionError(file + " failed to parse"));
-				ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath",
+				ResourceLocation id = new ResourceLocation("lifepath",
 						file.getFileName().toString().replace(".json", ""));
 				LifepathContent.skills().register(id, SkillDefinition.fromFile(id, parsed));
 			}
@@ -94,7 +94,7 @@ class ShippedAbilityIntegrityTest {
 								JsonParser.parseString(Files.readString(file)))
 						.result().orElseThrow(
 								() -> new AssertionError(file + " failed to parse"));
-				ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath",
+				ResourceLocation id = new ResourceLocation("lifepath",
 						file.getFileName().toString().replace(".json", ""));
 				LifepathContent.resources().register(id,
 						LifepathContent.decodeResource(id, parsed));
@@ -119,7 +119,7 @@ class ShippedAbilityIntegrityTest {
 							JsonParser.parseString(Files.readString(file)))
 					.result().orElseThrow(
 							() -> new AssertionError(file + " failed to parse"));
-			ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath",
+			ResourceLocation id = new ResourceLocation("lifepath",
 					file.getFileName().toString().replace(".json", ""));
 			try {
 				LifepathContent.decodeAbility(id, parsed);
@@ -149,8 +149,11 @@ class ShippedAbilityIntegrityTest {
 						&& value.getAsJsonPrimitive().isString()) {
 					String ref = value.getAsString();
 					if (!ref.startsWith("#")) {
-						ResourceLocation id = ResourceLocation.parse(ref);
-						assertTrue(registry.getOptional(id).isPresent(),
+						ResourceLocation id = new ResourceLocation(ref);
+						boolean found = registry == net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+								? com.dwurdy.lifepath.attribute.ModAttributes.find(id) != null
+								: registry.getOptional(id).isPresent();
+						assertTrue(found,
 								file + ": unknown registry id \"" + ref + "\" in \""
 										+ e.getKey() + "\" — the evaluator silently "
 										+ "no-ops on unresolved ids");
@@ -174,7 +177,7 @@ class ShippedAbilityIntegrityTest {
 		for (Path file : abilityFiles()) {
 			String name = file.getFileName().toString().replace(".json", "");
 			if (name.startsWith("skill_mining_")) {
-				ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath", name);
+				ResourceLocation id = new ResourceLocation("lifepath", name);
 				LifepathContent.abilities().register(id, LifepathContent.decodeAbility(id,
 						AbilityDefinition.AbilityFile.CODEC.parse(JsonOps.INSTANCE,
 								JsonParser.parseString(Files.readString(file)))

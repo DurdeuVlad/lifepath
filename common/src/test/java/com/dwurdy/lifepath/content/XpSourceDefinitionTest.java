@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class XpSourceDefinitionTest {
-	private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("lifepath", "test_src");
+	private static final ResourceLocation ID = new ResourceLocation("lifepath", "test_src");
 
 	private static XpSourceDefinition parse(String json) {
 		var file = XpSourceDefinition.XpSourceFile.CODEC
@@ -39,12 +39,12 @@ class XpSourceDefinitionTest {
 				 "excluded_subjects": ["minecraft:bedrock"]}
 				""");
 		assertEquals(ActivityTypes.MINING, def.activity());
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "mining"), def.skill());
+		assertEquals(new ResourceLocation("lifepath", "mining"), def.skill());
 		assertTrue(def.playerCausedOnly());
 		assertEquals(0.5, def.baseXp());
-		assertEquals(4.0, def.perSubject().get(ResourceLocation.fromNamespaceAndPath("minecraft", "diamond_ore")));
-		assertEquals(Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "ore")), def.requiredTags());
-		assertTrue(def.excludedSubjects().contains(ResourceLocation.fromNamespaceAndPath("minecraft", "bedrock")));
+		assertEquals(4.0, def.perSubject().get(new ResourceLocation("minecraft", "diamond_ore")));
+		assertEquals(Set.of(new ResourceLocation("lifepath", "ore")), def.requiredTags());
+		assertTrue(def.excludedSubjects().contains(new ResourceLocation("minecraft", "bedrock")));
 	}
 
 	@Test
@@ -55,18 +55,18 @@ class XpSourceDefinitionTest {
 				 "required_tags": ["lifepath:ore"],
 				 "excluded_subjects": ["minecraft:bedrock"]}
 				""");
-		ResourceLocation stone = ResourceLocation.fromNamespaceAndPath("minecraft", "stone");
+		ResourceLocation stone = new ResourceLocation("minecraft", "stone");
 		ResourceLocation ore = LifepathMod_id("ore");
 		assertTrue(def.matches(event(ActivityTypes.MINING, stone, Set.of(ore), ActivityEvent.Cause.PLAYER)));
 		assertFalse(def.matches(event(ActivityTypes.FARMING, stone, Set.of(ore), ActivityEvent.Cause.PLAYER)));
 		assertFalse(def.matches(event(ActivityTypes.MINING, stone, Set.of(), ActivityEvent.Cause.PLAYER)));
 		assertFalse(def.matches(event(ActivityTypes.MINING, stone, Set.of(ore), ActivityEvent.Cause.NON_PLAYER)));
-		assertFalse(def.matches(event(ActivityTypes.MINING, ResourceLocation.fromNamespaceAndPath("minecraft", "bedrock"),
+		assertFalse(def.matches(event(ActivityTypes.MINING, new ResourceLocation("minecraft", "bedrock"),
 				Set.of(ore), ActivityEvent.Cause.PLAYER)));
 	}
 
 	private static ResourceLocation LifepathMod_id(String path) {
-		return ResourceLocation.fromNamespaceAndPath("lifepath", path);
+		return new ResourceLocation("lifepath", path);
 	}
 
 	@Test
@@ -75,15 +75,15 @@ class XpSourceDefinitionTest {
 				{"activity": "lifepath:mining", "skill": "lifepath:mining",
 				 "base_xp": 0.25, "per_subject": {"minecraft:diamond_ore": 4.0}}
 				""");
-		assertEquals(4.0, def.amountFor(ResourceLocation.fromNamespaceAndPath("minecraft", "diamond_ore")));
-		assertEquals(0.25, def.amountFor(ResourceLocation.fromNamespaceAndPath("minecraft", "dirt")));
+		assertEquals(4.0, def.amountFor(new ResourceLocation("minecraft", "diamond_ore")));
+		assertEquals(0.25, def.amountFor(new ResourceLocation("minecraft", "dirt")));
 	}
 
 	@Test
 	void shippedSourcesParseAndCoverSpecTable() throws Exception {
 		// The M2-4 mining table from docs/GAMEDESIGN.md §11 must ship verbatim.
 		Path mining = Path.of("src/main/resources/data/lifepath/xp_source/mining.json");
-		var miningDef = XpSourceDefinition.fromFile(ResourceLocation.fromNamespaceAndPath("lifepath", "mining"),
+		var miningDef = XpSourceDefinition.fromFile(new ResourceLocation("lifepath", "mining"),
 				XpSourceDefinition.XpSourceFile.CODEC.parse(JsonOps.INSTANCE,
 						JsonParser.parseString(Files.readString(mining))).result().orElseThrow());
 		Map<String, Double> expected = Map.of(
@@ -91,10 +91,10 @@ class XpSourceDefinitionTest {
 				"iron_ore", 0.60, "gold_ore", 0.80,
 				"diamond_ore", 2.00, "ancient_debris", 4.00);
 		for (var e : expected.entrySet()) {
-			assertEquals(e.getValue(), miningDef.perSubject().get(ResourceLocation.fromNamespaceAndPath("minecraft", e.getKey())),
+			assertEquals(e.getValue(), miningDef.perSubject().get(new ResourceLocation("minecraft", e.getKey())),
 					e.getKey() + " xp");
 		}
-		assertTrue(miningDef.perTag().containsKey(ResourceLocation.fromNamespaceAndPath("minecraft", "diamond_ores")),
+		assertTrue(miningDef.perTag().containsKey(new ResourceLocation("minecraft", "diamond_ores")),
 				"family tags must cover deepslate variants");
 
 		// All shipped xp_source files parse.
@@ -112,10 +112,10 @@ class XpSourceDefinitionTest {
 		// Every per_tag key must name a shipped item tag file — a typo'd tag
 		// silently falls through to base_xp in-game.
 		Path file = Path.of("src/main/resources/data/lifepath/xp_source/smithing.json");
-		var def = XpSourceDefinition.fromFile(ResourceLocation.fromNamespaceAndPath("lifepath", "smithing"),
+		var def = XpSourceDefinition.fromFile(new ResourceLocation("lifepath", "smithing"),
 				XpSourceDefinition.XpSourceFile.CODEC.parse(JsonOps.INSTANCE,
 						JsonParser.parseString(Files.readString(file))).result().orElseThrow());
-		Path tagDir = Path.of("src/main/resources/data/lifepath/tags/item");
+		Path tagDir = Path.of("src/main/resources/data/lifepath/tags/items");
 		for (ResourceLocation tag : def.perTag().keySet()) {
 			if (!tag.getNamespace().equals("lifepath")) {
 				continue;
@@ -139,13 +139,13 @@ class XpSourceDefinitionTest {
 				 "per_subject": {"minecraft:stone": 0.05},
 				 "per_tag": {"minecraft:coal_ores": 0.30}}
 				""");
-		assertEquals(0.05, def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "stone"), Set.of()).amount());
-		assertTrue(def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "stone"), Set.of()).specific());
-		var tagHit = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "deepslate_coal_ore"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("minecraft", "coal_ores")));
+		assertEquals(0.05, def.resolve(new ResourceLocation("minecraft", "stone"), Set.of()).amount());
+		assertTrue(def.resolve(new ResourceLocation("minecraft", "stone"), Set.of()).specific());
+		var tagHit = def.resolve(new ResourceLocation("minecraft", "deepslate_coal_ore"),
+				Set.of(new ResourceLocation("minecraft", "coal_ores")));
 		assertEquals(0.30, tagHit.amount());
 		assertTrue(tagHit.specific());
-		var unmapped = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "dirt"), Set.of());
+		var unmapped = def.resolve(new ResourceLocation("minecraft", "dirt"), Set.of());
 		assertEquals(0.02, unmapped.amount());
 		assertFalse(unmapped.specific());
 	}
@@ -159,9 +159,9 @@ class XpSourceDefinitionTest {
 				 "base_xp": 0.0,
 				 "per_tag": {"minecraft:coal_ores": 0.30, "lifepath:rare_crop": 9.9}}
 				""");
-		var resolved = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "deepslate_coal_ore"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("minecraft", "coal_ores"),
-						ResourceLocation.fromNamespaceAndPath("lifepath", "rare_crop")));
+		var resolved = def.resolve(new ResourceLocation("minecraft", "deepslate_coal_ore"),
+				Set.of(new ResourceLocation("minecraft", "coal_ores"),
+						new ResourceLocation("lifepath", "rare_crop")));
 		assertEquals(0.30, resolved.amount(), "first per_tag entry wins over later matches");
 	}
 
@@ -169,18 +169,18 @@ class XpSourceDefinitionTest {
 	void smithingSourceTierWeightsOrderedByMaterial() throws Exception {
 		// §11.3: iron < diamond < netherite — weight by output tier tag.
 		Path file = Path.of("src/main/resources/data/lifepath/xp_source/smithing.json");
-		var def = XpSourceDefinition.fromFile(ResourceLocation.fromNamespaceAndPath("lifepath", "smithing"),
+		var def = XpSourceDefinition.fromFile(new ResourceLocation("lifepath", "smithing"),
 				XpSourceDefinition.XpSourceFile.CODEC.parse(JsonOps.INSTANCE,
 						JsonParser.parseString(Files.readString(file))).result().orElseThrow());
-		double iron = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "iron_pickaxe"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "smithing_tier_iron"))).amount();
-		double diamond = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "diamond_chestplate"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "smithing_tier_diamond"))).amount();
-		double netherite = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "netherite_chestplate"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "smithing_tier_netherite"))).amount();
+		double iron = def.resolve(new ResourceLocation("minecraft", "iron_pickaxe"),
+				Set.of(new ResourceLocation("lifepath", "smithing_tier_iron"))).amount();
+		double diamond = def.resolve(new ResourceLocation("minecraft", "diamond_chestplate"),
+				Set.of(new ResourceLocation("lifepath", "smithing_tier_diamond"))).amount();
+		double netherite = def.resolve(new ResourceLocation("minecraft", "netherite_chestplate"),
+				Set.of(new ResourceLocation("lifepath", "smithing_tier_netherite"))).amount();
 		assertTrue(iron < diamond && diamond < netherite,
 				"tier weights must order iron < diamond < netherite");
-		assertEquals(0.5, def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "stick"), Set.of()).amount());
+		assertEquals(0.5, def.resolve(new ResourceLocation("minecraft", "stick"), Set.of()).amount());
 	}
 
 	@Test
@@ -188,48 +188,48 @@ class XpSourceDefinitionTest {
 		// The semantic-tag contract: files must ship so modpack authors can extend them.
 		for (String tag : new String[]{"smithing_tier_netherite", "smithing_tier_diamond",
 				"smithing_tier_gold", "smithing_tier_iron", "smithing_materials"}) {
-			assertTrue(Files.exists(Path.of("src/main/resources/data/lifepath/tags/item/"
+			assertTrue(Files.exists(Path.of("src/main/resources/data/lifepath/tags/items/"
 					+ tag + ".json")), tag + " tag file must ship");
 		}
-		assertTrue(Files.exists(Path.of("src/main/resources/data/lifepath/tags/block/smithing_workstations.json")));
+		assertTrue(Files.exists(Path.of("src/main/resources/data/lifepath/tags/blocks/smithing_workstations.json")));
 	}
 
 	@Test
 	void fishingSourceWeightsJunkBelowFishBelowTreasure() throws Exception {
 		Path file = Path.of("src/main/resources/data/lifepath/xp_source/fishing.json");
-		var def = XpSourceDefinition.fromFile(ResourceLocation.fromNamespaceAndPath("lifepath", "fishing"),
+		var def = XpSourceDefinition.fromFile(new ResourceLocation("lifepath", "fishing"),
 				XpSourceDefinition.XpSourceFile.CODEC.parse(JsonOps.INSTANCE,
 						JsonParser.parseString(Files.readString(file))).result().orElseThrow());
-		double junk = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "stick"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "fishing_junk"))).amount();
-		double fish = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "cod"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("minecraft", "fishes"))).amount();
-		double treasure = def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "saddle"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "fishing_treasure"))).amount();
+		double junk = def.resolve(new ResourceLocation("minecraft", "stick"),
+				Set.of(new ResourceLocation("lifepath", "fishing_junk"))).amount();
+		double fish = def.resolve(new ResourceLocation("minecraft", "cod"),
+				Set.of(new ResourceLocation("minecraft", "fishes"))).amount();
+		double treasure = def.resolve(new ResourceLocation("minecraft", "saddle"),
+				Set.of(new ResourceLocation("lifepath", "fishing_treasure"))).amount();
 		assertTrue(junk < fish && fish < treasure,
 				"fishing weights must order junk < common fish < treasure");
-		assertEquals(0.30, def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "air"), Set.of()).amount());
+		assertEquals(0.30, def.resolve(new ResourceLocation("minecraft", "air"), Set.of()).amount());
 
 		// Enchanted treasure fishing_rod overlaps the junk tag — producer adds
 		// fishing_treasure for enchanted catches and treasure is FIRST in
 		// per_tag order, so it must win.
-		assertEquals(2.5, def.resolve(ResourceLocation.fromNamespaceAndPath("minecraft", "fishing_rod"),
-				Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "fishing_treasure"),
-						ResourceLocation.fromNamespaceAndPath("lifepath", "fishing_junk"))).amount());
+		assertEquals(2.5, def.resolve(new ResourceLocation("minecraft", "fishing_rod"),
+				Set.of(new ResourceLocation("lifepath", "fishing_treasure"),
+						new ResourceLocation("lifepath", "fishing_junk"))).amount());
 	}
 
 	@Test
 	void miningSourceRequiresMinableTag() throws Exception {
 		Path file = Path.of("src/main/resources/data/lifepath/xp_source/mining.json");
-		var def = XpSourceDefinition.fromFile(ResourceLocation.fromNamespaceAndPath("lifepath", "mining"),
+		var def = XpSourceDefinition.fromFile(new ResourceLocation("lifepath", "mining"),
 				XpSourceDefinition.XpSourceFile.CODEC.parse(JsonOps.INSTANCE,
 						JsonParser.parseString(Files.readString(file))).result().orElseThrow());
 		// Review fix: breaking crops/dirt must not grant mining XP — the
 		// source is scoped to the shipped lifepath:minable block tag.
-		assertTrue(def.requiredTags().contains(ResourceLocation.fromNamespaceAndPath("lifepath", "minable")));
+		assertTrue(def.requiredTags().contains(new ResourceLocation("lifepath", "minable")));
 		// A farming event carrying no minable tag must not match it.
 		var harvest = new ActivityEvent(null, ActivityTypes.MINING,
-				ResourceLocation.fromNamespaceAndPath("minecraft", "wheat"), Set.of(ResourceLocation.fromNamespaceAndPath("lifepath", "harvested")),
+				new ResourceLocation("minecraft", "wheat"), Set.of(new ResourceLocation("lifepath", "harvested")),
 				ActivityEvent.Cause.PLAYER, 0, Map.of());
 		assertFalse(def.matches(harvest));
 	}
