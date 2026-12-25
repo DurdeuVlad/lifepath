@@ -1,0 +1,7 @@
+{
+	"replace": false,
+	"values": [
+		{ "id": "#forge:nuggets/silver", "required": false },
+		{ "id": "#c:silver_nuggets", "required": false }
+	]
+}

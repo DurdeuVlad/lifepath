@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -22,11 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * item = the feed → {@code lifepath:fed}.
  */
 @Pseudo
-@Mixin(targets = "com.crispytwig.naturalist.server.entity.mob.Dragonfly",
+@Mixin(targets = "com.crispytwig.naturalist.world.entity.animal.dragonfly.Dragonfly",
 		remap = false)
 public abstract class NaturalistDragonflyMixin {
 
-	@Inject(method = "mobInteract", at = @At("TAIL"), require = 0)
+	@Inject(method = Srg.MOB_INTERACT, at = @At("TAIL"), require = 0)
 	private void lifepath$natDragonflyFed(Player player, InteractionHand hand,
 			CallbackInfoReturnable<InteractionResult> cir) {
 		// Verified against naturalist 2.0.4 bytecode: the feed branch is

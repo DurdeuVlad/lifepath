@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = {
 		"alabaster.hearthandharvest.common.block.CornStalkBlock",
-		"alabaster.hearthandharvest.common.block.trellis.GrapeTrellisBlock"},
+		"alabaster.hearthandharvest.common.block.trellis.CropTrellisBlock"},
 		remap = false)
 public abstract class HearthHarvestCropMixin {
 

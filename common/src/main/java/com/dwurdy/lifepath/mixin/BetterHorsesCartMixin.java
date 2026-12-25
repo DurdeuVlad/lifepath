@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.icysbetterhorses.BetterHorsesSupport;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import net.minecraft.world.InteractionHand;
@@ -31,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "icy.betterhorses.net.entity.HorseCartEntity", remap = false)
 public abstract class BetterHorsesCartMixin {
 
-	@Inject(method = "interactAt", at = @At("TAIL"), require = 0)
+	@Inject(method = Srg.INTERACT_AT, at = @At("TAIL"), require = 0)
 	private void lifepath$bhCartTended(Player player, Vec3 hit,
 			InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		InteractionResult result = cir.getReturnValue();

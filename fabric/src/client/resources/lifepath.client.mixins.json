@@ -4,7 +4,7 @@
 	"package": "com.dwurdy.lifepath.client.mixin",
 	"refmap": "client-lifepath-common-refmap.json",
 	"plugin": "com.dwurdy.lifepath.client.mixin.LifepathClientMixinPlugin",
-	"compatibilityLevel": "JAVA_21",
+	"compatibilityLevel": "JAVA_17",
 	"client": [
 		"EntityRenderDispatcherMixin",
 		"MultiPlayerGameModeMorphMixin",

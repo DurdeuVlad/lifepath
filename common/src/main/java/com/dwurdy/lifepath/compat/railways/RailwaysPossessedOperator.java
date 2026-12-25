@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  * ["railways"]} — railways hard-depends on create, so the create adapter is
  * always present when this runs).
  *
- * <p><b>The gap:</b> verified against railways 0.2.1 bytecode —
+ * <p><b>The gap:</b> verified against Steam 'n' Rails 1.7.4 for 1.20.1 —
  * {@code ConductorEntity$RemoteControlGoal} drives trains through
  * {@code CarriageContraptionEntity.control(pos, controls, fakePlayer)}, so
  * {@code CONTROLLED_BY} holds the conductor's {@code FakePlayer} UUID — and
@@ -28,8 +28,8 @@ import org.jetbrains.annotations.Nullable;
  * for every conductor on the server. Unpossessed, that correctly resolves
  * "unattended" (FakePlayers are never in the player list). But railways also
  * lets a real player possess a conductor ({@code ConductorEntity.
- * startViewing(ServerPlayer)} → {@code ServerPlayerPossessionAccess.
- * railways$setPossessedConductor}, server-side) and drive the train through
+ * startViewing(ServerPlayer)}, which sets the player's camera entity on the
+ * server) and drive the train through
  * it — the machine acts then belong to a real operator the create adapter
  * cannot see.
  *
@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
  * {@link #onCarriageControl} at HEAD of {@code control(...)} — the one funnel
  * a conductor's inputs always pass through while it drives. When the caller
  * is a conductor holder ({@code IConductorHoldingFakePlayer}), the possessing
- * {@code ServerPlayer} is found via {@code railways$getPossessedConductor}
+ * {@code ServerPlayer} is found through their camera, which possession points at the conductor,
  * and recorded per carriage entity. {@link #possessedOperator} is consulted
  * by {@code CreateAttendedAutomation.controlledPlayer} only after the normal
  * CONTROLLED_BY player-list lookup fails, and re-verifies the live possession
@@ -58,8 +58,6 @@ public final class RailwaysPossessedOperator {
 
 	private static final String FAKE_HOLDER =
 			"com.railwayteam.railways.content.conductor.IConductorHoldingFakePlayer";
-	private static final String POSSESSION_ACCESS =
-			"com.railwayteam.railways.content.conductor.ServerPlayerPossessionAccess";
 	private static final String CONDUCTOR =
 			"com.railwayteam.railways.content.conductor.ConductorEntity";
 
@@ -67,7 +65,6 @@ public final class RailwaysPossessedOperator {
 	private static volatile boolean cut;
 	@Nullable private static Class<?> fakeHolderClass;
 	@Nullable private static MethodHandle getConductor;           // fake player → ConductorEntity
-	@Nullable private static MethodHandle possessedConductorGet;  // ServerPlayer → ConductorEntity
 
 	/**
 	 * carriage-entity UUID → record of who drives through this carriage's
@@ -105,7 +102,7 @@ public final class RailwaysPossessedOperator {
 				return;
 			}
 			for (ServerPlayer candidate : server.getPlayerList().getPlayers()) {
-				if (possessedConductorGet.invoke(candidate) == conductor) {
+				if (candidate.getCamera() == conductor) {
 					// Records of removed carriages have no eviction hook.
 					if (DRIVING.size() > 512) {
 						DRIVING.clear();
@@ -142,15 +139,7 @@ public final class RailwaysPossessedOperator {
 		if (player == null || !player.isAlive()) {
 			return null;
 		}
-		try {
-			Object possessed = possessedConductorGet.invoke(player);
-			return possessed instanceof Entity possessedEntity
-					&& possessedEntity.getUUID().equals(drive.conductor())
-							? player : null;
-		} catch (Throwable t) {
-			cutOnce(t);
-			return null;
-		}
+		return player.getCamera().getUUID().equals(drive.conductor()) ? player : null;
 	}
 
 	/** One-shot resolution of the foreign members, mirroring the create bridge. */
@@ -167,13 +156,9 @@ public final class RailwaysPossessedOperator {
 			}
 			try {
 				Class<?> holder = Class.forName(FAKE_HOLDER);
-				Class<?> access = Class.forName(POSSESSION_ACCESS);
 				Class<?> conductor = Class.forName(CONDUCTOR);
 				MethodHandles.Lookup lk = MethodHandles.publicLookup();
 				getConductor = lk.findVirtual(holder, "getConductor",
-						MethodType.methodType(conductor));
-				possessedConductorGet = lk.findVirtual(access,
-						"railways$getPossessedConductor",
 						MethodType.methodType(conductor));
 				fakeHolderClass = holder;
 				resolved = true;

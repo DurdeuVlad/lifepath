@@ -1,10 +1,12 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -38,14 +40,14 @@ import org.spongepowered.asm.mixin.injection.At;
 		remap = false)
 public abstract class CreateHorsepowerCrankMixin {
 
-	@WrapOperation(method = "useWithoutItem",
+	@WrapOperation(method = Srg.USE,
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/world/item/LeadItem;bindPlayerMobs(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/InteractionResult;"),
+					target = "Lnet/minecraft/world/item/LeadItem;" + Srg.BIND_PLAYER_MOBS + "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/InteractionResult;"),
 			require = 0)
 	private InteractionResult lifepath$chpHarnessed(Player player, Level level,
 			BlockPos pos, Operation<InteractionResult> original, BlockState state,
 			Level enclosingLevel, BlockPos enclosingPos, Player enclosingPlayer,
-			BlockHitResult hit) {
+			InteractionHand hand, BlockHitResult hit) {
 		// Snapshot BEFORE the bind: bindPlayerMobs re-knots every leashable
 		// it takes to a LeashFenceKnotEntity, so post-call
 		// getLeashHolder() == player can never match (the holder is the

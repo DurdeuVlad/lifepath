@@ -16,8 +16,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -81,8 +80,8 @@ class GateConfigTest {
 
 	@Test
 	void payloadRoundTrips() {
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		GateSyncPayload sent = new GateSyncPayload(List.of(gate()));
 		GateSyncPayload.PACKET_CODEC.encode(buf, sent);
 		assertEquals(sent, GateSyncPayload.PACKET_CODEC.decode(buf));
@@ -96,7 +95,7 @@ class GateConfigTest {
 	@Test
 	void trainingToolsAreNeverGated() throws Exception {
 		try (Stream<Path> tags = Files.walk(
-				Path.of("src/main/resources/data/lifepath/tags/item"))) {
+				Path.of("src/main/resources/data/lifepath/tags/items"))) {
 			for (Path tag : tags.filter(p -> p.toString().contains("_tier_")).toList()) {
 				String json = Files.readString(tag);
 				for (String tool : List.of("fishing_rod", "bow", "brewing_stand")) {

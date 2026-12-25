@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.character;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.dwurdy.lifepath.LifepathMod;
@@ -34,9 +35,9 @@ public final class PlayerCharacterData {
 	public record ResourceState(double current, double min, double max) {
 
 		public static final Codec<ResourceState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Codec.DOUBLE.optionalFieldOf("current", 0.0).forGetter(ResourceState::current),
-				Codec.DOUBLE.optionalFieldOf("min", 0.0).forGetter(ResourceState::min),
-				Codec.DOUBLE.optionalFieldOf("max", 0.0).forGetter(ResourceState::max)
+				StrictCodecs.optional(Codec.DOUBLE, "current", 0.0).forGetter(ResourceState::current),
+				StrictCodecs.optional(Codec.DOUBLE, "min", 0.0).forGetter(ResourceState::min),
+				StrictCodecs.optional(Codec.DOUBLE, "max", 0.0).forGetter(ResourceState::max)
 		).apply(instance, ResourceState::new));
 	}
 
@@ -56,33 +57,28 @@ public final class PlayerCharacterData {
 
 		public static final Codec<MorphState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ResourceLocation.CODEC.fieldOf("form_id").forGetter(MorphState::formId),
-				Codec.BOOL.optionalFieldOf("active", false).forGetter(MorphState::active),
-				Codec.LONG.optionalFieldOf("last_morph_ms", 0L).forGetter(MorphState::lastMorphMs)
+				StrictCodecs.optional(Codec.BOOL, "active", false).forGetter(MorphState::active),
+				StrictCodecs.optional(Codec.LONG, "last_morph_ms", 0L).forGetter(MorphState::lastMorphMs)
 		).apply(instance, MorphState::new));
 	}
 
 	public static final Codec<PlayerCharacterData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			ResourceLocation.CODEC.optionalFieldOf("species_id").forGetter(d -> Optional.ofNullable(d.speciesId)),
-			ResourceLocation.CODEC.optionalFieldOf("specialization_id").forGetter(d -> Optional.ofNullable(d.specializationId)),
-			Codec.unboundedMap(ResourceLocation.CODEC, SkillProgress.CODEC)
-					.optionalFieldOf("skills", Map.of()).forGetter(d -> d.skills),
-			ResourceLocation.CODEC.listOf().optionalFieldOf("traits", List.of()).forGetter(d -> d.traits),
-			// M9-1: condition id -> stage state (v2 shape; v1 string lists are
+			StrictCodecs.optional(ResourceLocation.CODEC, "species_id").forGetter(d -> Optional.ofNullable(d.speciesId)),
+			StrictCodecs.optional(ResourceLocation.CODEC, "specialization_id").forGetter(d -> Optional.ofNullable(d.specializationId)),
+			StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, SkillProgress.CODEC), "skills", Map.of()).forGetter(d -> d.skills),
+			StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "traits", List.of()).forGetter(d -> d.traits),
+			StrictCodecs.optional(// M9-1: condition id -> stage state (v2 shape; v1 string lists are
 			// rewritten by the migration chain).
-			Codec.unboundedMap(ResourceLocation.CODEC, com.dwurdy.lifepath.condition.ConditionState.CODEC)
-					.optionalFieldOf("conditions", Map.of()).forGetter(d -> d.conditions),
-			ResourceLocation.CODEC.listOf().optionalFieldOf("attunements", List.of()).forGetter(d -> d.attunements),
-			ResourceLocation.CODEC.listOf().optionalFieldOf("unlocks", List.of()).forGetter(d -> d.unlocks),
-			Codec.unboundedMap(ResourceLocation.CODEC, ResourceState.CODEC)
-					.optionalFieldOf("resources", Map.of()).forGetter(d -> d.resources),
-			Codec.unboundedMap(ResourceLocation.CODEC, Codec.LONG)
-					.optionalFieldOf("cooldowns", Map.of()).forGetter(d -> d.cooldowns),
-			Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf())
-					.optionalFieldOf("action_signatures", Map.of()).forGetter(d -> d.actionSignatures),
-			// M-1 (morph): optional record — absent on pre-v3 blobs and on
+			Codec.unboundedMap(ResourceLocation.CODEC, com.dwurdy.lifepath.condition.ConditionState.CODEC), "conditions", Map.of()).forGetter(d -> d.conditions),
+			StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "attunements", List.of()).forGetter(d -> d.attunements),
+			StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "unlocks", List.of()).forGetter(d -> d.unlocks),
+			StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, ResourceState.CODEC), "resources", Map.of()).forGetter(d -> d.resources),
+			StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.LONG), "cooldowns", Map.of()).forGetter(d -> d.cooldowns),
+			StrictCodecs.optional(Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf()), "action_signatures", Map.of()).forGetter(d -> d.actionSignatures),
+			StrictCodecs.optional(// M-1 (morph): optional record — absent on pre-v3 blobs and on
 			// characters that never picked a form.
-			MorphState.CODEC.optionalFieldOf("morph").forGetter(d -> Optional.ofNullable(d.morph)),
-			Codec.INT.optionalFieldOf("data_version", 0).forGetter(d -> d.dataVersion)
+			MorphState.CODEC, "morph").forGetter(d -> Optional.ofNullable(d.morph)),
+			StrictCodecs.optional(Codec.INT, "data_version", 0).forGetter(d -> d.dataVersion)
 	).apply(instance, PlayerCharacterData::fromCodec));
 
 	@Nullable

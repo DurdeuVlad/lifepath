@@ -83,7 +83,7 @@ public final class HudModel {
 		for (IdentitySummaryPayload.ResourceDisplay rd : identity.resourceDisplays()) {
 			ResourceLocation id;
 			try {
-				id = ResourceLocation.parse(rd.id());
+				id = new ResourceLocation(rd.id());
 			} catch (Exception e) {
 				continue; // malformed id in payload — skip, never crash the HUD
 			}

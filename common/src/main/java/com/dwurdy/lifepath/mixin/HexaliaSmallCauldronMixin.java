@@ -2,7 +2,6 @@ package com.dwurdy.lifepath.mixin;
 
 import com.dwurdy.lifepath.compat.hexalia.HexaliaTakeSupport;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,14 +32,14 @@ public abstract class HexaliaSmallCauldronMixin {
 
 	@Inject(method = "tryScoopBottle", at = @At("HEAD"), remap = false, require = 0)
 	private void lifepath$captureMixture(ServerLevel level, double x, double y,
-			double z, Player player, InteractionHand hand, ItemStack held,
+			double z, Player player, ItemStack held,
 			CallbackInfoReturnable<Boolean> cir) {
 		lifepath$pendingMixture = HexaliaTakeSupport.readFieldStack(this, "mixtureResult");
 	}
 
 	@Inject(method = "tryScoopBottle", at = @At("RETURN"), remap = false, require = 0)
 	private void lifepath$emitScoop(ServerLevel level, double x, double y,
-			double z, Player player, InteractionHand hand, ItemStack held,
+			double z, Player player, ItemStack held,
 			CallbackInfoReturnable<Boolean> cir) {
 		if (Boolean.TRUE.equals(cir.getReturnValue())) {
 			HexaliaTakeSupport.emitBrewedTake(player, lifepath$pendingMixture);

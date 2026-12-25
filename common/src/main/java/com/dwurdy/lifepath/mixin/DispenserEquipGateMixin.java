@@ -3,7 +3,7 @@ package com.dwurdy.lifepath.mixin;
 import com.dwurdy.lifepath.skill.SkillGates;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.BlockSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,9 +43,9 @@ public abstract class DispenserEquipGateMixin {
 	@Inject(method = "dispenseArmor", at = @At("HEAD"), cancellable = true)
 	private static void lifepath$gateDispenseEquip(BlockSource source,
 			ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-		BlockPos front = source.pos()
-				.relative(source.state().getValue(DispenserBlock.FACING));
-		List<LivingEntity> targets = source.level().getEntitiesOfClass(
+		BlockPos front = source.getPos()
+				.relative(source.getBlockState().getValue(DispenserBlock.FACING));
+		List<LivingEntity> targets = source.getLevel().getEntitiesOfClass(
 				LivingEntity.class, new AABB(front),
 				EntitySelector.NO_SPECTATORS
 						.and(new EntitySelector.MobCanWearArmorEntitySelector(stack)));

@@ -108,7 +108,7 @@ public class CharacterScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		renderBackground(context, mouseX, mouseY, delta);
+		renderBackground(context);
 		int left = width / 2 - 110;
 		int panelW = PANEL_W;
 		IdentitySummaryPayload id = ClientCharacterState.identity();
@@ -308,8 +308,8 @@ public class CharacterScreen extends Screen {
 		}
 		// Widgets draw last — Skills/Choose must sit above the panel.
 		// Rendered explicitly rather than via super.render: Screen.render
-		// calls renderBackground again, and the framebuffer blur pass would
-		// smear everything drawn so far under it.
+		// would draw the widgets below the panel, and other mods add a
+		// background pass to it that would cover the panel.
 		skillsButton.render(context, mouseX, mouseY, delta);
 		selectionButton.render(context, mouseX, mouseY, delta);
 		// Ability tooltip last of all — it must float above widgets too.
@@ -361,7 +361,7 @@ public class CharacterScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY,
-			double horizontalAmount, double verticalAmount) {
+			double verticalAmount) {
 		// Content beyond the panel scrolls; the panel itself never moves.
 		int panelH = Math.min(height - 44, panelHeight(ClientCharacterState.identity()));
 		int max = Math.max(0, panelHeight(ClientCharacterState.identity()) - panelH);

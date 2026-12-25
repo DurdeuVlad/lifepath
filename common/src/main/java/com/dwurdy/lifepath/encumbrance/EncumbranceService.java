@@ -6,11 +6,11 @@ import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import com.dwurdy.lifepath.resource.ResourceService;
+import com.dwurdy.lifepath.util.StackData;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -24,8 +24,8 @@ import org.jetbrains.annotations.Nullable;
  * <p><b>Weights</b> are data: {@code data/<ns>/item_weight/<file>.json} files
  * each contribute a {@code values} map of {@code item_id} or {@code #tag_id}
  * → weight-per-stack-item. Exact item entries win over tag entries; unmapped
- * items use {@code default_item_weight} (config). Containers recurse —
- * {@code CONTAINER} and {@code BUNDLE_CONTENTS} components contribute their
+ * items use {@code default_item_weight} (config). Containers recurse:
+ * shulker boxes and bundles contribute their
  * contents at a discount factor ({@code "<id>@contents"} /
  * {@code "#<tag>@contents"} entries override, else the
  * {@code container_contents_factor} config).
@@ -117,8 +117,8 @@ public final class EncumbranceService {
 
 	/**
 	 * One stack's carried weight: its own weight, plus the weight of
-	 * everything it contains (bundles, shulker boxes, any container exposing
-	 * the vanilla {@code CONTAINER}/{@code BUNDLE_CONTENTS} components).
+	 * everything it contains (bundles, shulker boxes, any block that keeps its
+	 * items in vanilla's format).
 	 * Contents count at the container's discount factor — a sack distributes
 	 * load better than bare arms, but a bag of steel is still heavy.
 	 */
@@ -127,25 +127,19 @@ public final class EncumbranceService {
 			return 0.0;
 		}
 		double w = weightOf(stack) * stack.getCount();
-		if (depth >= MAX_CONTAINER_DEPTH || !stack.has(DataComponents.CONTAINER)
-				&& !stack.has(DataComponents.BUNDLE_CONTENTS)) {
+		if (depth >= MAX_CONTAINER_DEPTH) {
+			return w;
+		}
+		var contents = StackData.contents(stack);
+		if (contents.isEmpty()) {
 			return w;
 		}
 		double factor = contentsFactor(stack);
 		if (factor <= 0.0) {
 			return w;
 		}
-		double inner = 0.0;
-		var container = stack.get(DataComponents.CONTAINER);
-		if (container != null) {
-			inner += container.stream().filter(s -> !s.isEmpty())
-					.mapToDouble(s -> stackWeight(s, depth + 1)).sum();
-		}
-		var bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
-		if (bundle != null) {
-			inner += bundle.itemCopyStream()
-					.mapToDouble(s -> stackWeight(s, depth + 1)).sum();
-		}
+		double inner = contents.stream()
+				.mapToDouble(s -> stackWeight(s, depth + 1)).sum();
 		return w + factor * inner;
 	}
 

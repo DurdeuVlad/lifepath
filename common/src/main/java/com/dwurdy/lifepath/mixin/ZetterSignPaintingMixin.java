@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.zetter.ZetterArtistry;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +27,7 @@ public abstract class ZetterSignPaintingMixin {
 
 	@Inject(method = "processSignPainting(Lme/dantaeusb/zetter/network/packet/CSignPaintingPacket;Lnet/minecraft/server/level/ServerPlayer;)V",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/player/Inventory;setItem(ILnet/minecraft/world/item/ItemStack;)V"),
+					target = "Lnet/minecraft/world/entity/player/Inventory;" + Srg.INVENTORY_SET_ITEM + "(ILnet/minecraft/world/item/ItemStack;)V"),
 			remap = false, require = 0)
 	private static void lifepath$onPaintingSigned(@Coerce Object packet,
 			ServerPlayer player, CallbackInfo ci) {

@@ -22,7 +22,7 @@ class SkillMilestoneServiceTest {
 	private static SkillDefinition.Milestone m(int level, String... refs) {
 		return new SkillDefinition.Milestone(level, "k",
 				java.util.Arrays.stream(refs)
-						.map(ResourceLocation::parse).toList());
+						.map(ResourceLocation::new).toList());
 	}
 
 	@Test
@@ -30,10 +30,10 @@ class SkillMilestoneServiceTest {
 		SkillDefinition d = def(List.of(
 				m(20, "a"), m(40, "b"), m(60, "c")));
 		// crossing 15 -> 45 catches 20 and 40, not 60; boundary is (old, new]
-		assertEquals(List.of(ResourceLocation.parse("a"), ResourceLocation.parse("b")),
+		assertEquals(List.of(new ResourceLocation("a"), new ResourceLocation("b")),
 				SkillMilestoneService.grantsFor(d, 15, 45));
 		assertTrue(SkillMilestoneService.grantsFor(d, 45, 45).isEmpty());
-		assertEquals(List.of(ResourceLocation.parse("c")),
+		assertEquals(List.of(new ResourceLocation("c")),
 				SkillMilestoneService.grantsFor(d, 45, 60));
 	}
 
@@ -41,7 +41,7 @@ class SkillMilestoneServiceTest {
 	void dedupesSharedRefs() {
 		SkillDefinition d = def(List.of(
 				m(20, "shared"), m(25, "shared"), m(40, "b")));
-		assertEquals(List.of(ResourceLocation.parse("shared"), ResourceLocation.parse("b")),
+		assertEquals(List.of(new ResourceLocation("shared"), new ResourceLocation("b")),
 				SkillMilestoneService.grantsFor(d, 0, 60));
 	}
 
@@ -50,7 +50,7 @@ class SkillMilestoneServiceTest {
 		// decay-and-relearn: re-crossing 20 from 20 -> 21 shouldn't refire
 		SkillDefinition d = def(List.of(m(20, "a")));
 		assertTrue(SkillMilestoneService.grantsFor(d, 20, 21).isEmpty());
-		assertEquals(List.of(ResourceLocation.parse("a")),
+		assertEquals(List.of(new ResourceLocation("a")),
 				SkillMilestoneService.grantsFor(d, 19, 21));
 	}
 }

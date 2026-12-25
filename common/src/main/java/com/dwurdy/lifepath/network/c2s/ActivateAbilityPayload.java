@@ -1,10 +1,11 @@
 package com.dwurdy.lifepath.network.c2s;
 
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -21,8 +22,8 @@ public record ActivateAbilityPayload(ResourceLocation abilityId) implements Cust
 			LifepathNetworking.payloadId(LifepathMod.id("ability/activate"));
 	/** "Pick the first owned ACTIVE ability" — resolved server-side only. */
 	public static final ResourceLocation AUTO = LifepathMod.id("ability/auto");
-	public static final StreamCodec<RegistryFriendlyByteBuf, ActivateAbilityPayload> PACKET_CODEC =
-			ResourceLocation.STREAM_CODEC.map(ActivateAbilityPayload::new, ActivateAbilityPayload::abilityId)
+	public static final StreamCodec<FriendlyByteBuf, ActivateAbilityPayload> PACKET_CODEC =
+			ByteBufCodecs.RESOURCE_LOCATION.map(ActivateAbilityPayload::new, ActivateAbilityPayload::abilityId)
 					.cast();
 
 	@Override

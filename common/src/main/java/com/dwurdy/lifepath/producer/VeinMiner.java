@@ -121,7 +121,8 @@ public final class VeinMiner {
 				Block.popResource(level, pos, drop);
 			}
 			veinState.spawnAfterBreak(level, pos, tool, true);
-			tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+			tool.hurtAndBreak(1, player,
+					p -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
 			if (tool.isEmpty()) {
 				break;
 			}

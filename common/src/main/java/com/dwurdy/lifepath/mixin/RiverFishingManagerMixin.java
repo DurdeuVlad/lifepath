@@ -73,12 +73,8 @@ public abstract class RiverFishingManagerMixin {
 	@Unique
 	private static boolean lifepath$isIllegalCatch(ItemStack fish) {
 		try {
-			var data = fish.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-			if (data == null) {
-				return false;
-			}
-			net.minecraft.nbt.CompoundTag tag = data.copyTag();
-			return tag.contains("Legal") && !tag.getBoolean("Legal");
+			net.minecraft.nbt.CompoundTag tag = fish.getTag();
+			return tag != null && tag.contains("Legal") && !tag.getBoolean("Legal");
 		} catch (Throwable t) {
 			return false;
 		}

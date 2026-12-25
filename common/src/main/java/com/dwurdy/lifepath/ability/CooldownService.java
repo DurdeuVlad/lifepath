@@ -184,7 +184,7 @@ public final class CooldownService {
 	 * {@code a:b_c} with {@code a_b:c}).
 	 */
 	public static ResourceLocation scheduleKey(ResourceLocation abilityId) {
-		return ResourceLocation.fromNamespaceAndPath("lifepath",
+		return new ResourceLocation("lifepath",
 				SCHEDULE_PREFIX + abilityId.getNamespace() + "/" + abilityId.getPath());
 	}
 

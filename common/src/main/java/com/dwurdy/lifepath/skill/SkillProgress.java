@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.skill;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -21,13 +22,13 @@ public record SkillProgress(
 		long lastDecayCheckpoint) {
 
 	public static final Codec<SkillProgress> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.DOUBLE.optionalFieldOf("xp", 0.0).forGetter(SkillProgress::xp),
-			Codec.INT.optionalFieldOf("level", 0).forGetter(SkillProgress::level),
-			Codec.INT.optionalFieldOf("highest_level", 0).forGetter(SkillProgress::highestLevel),
-			Codec.INT.optionalFieldOf("protected_floor", 0).forGetter(SkillProgress::protectedFloor),
-			Aptitude.CODEC.optionalFieldOf("aptitude", Aptitude.B).forGetter(SkillProgress::aptitude),
-			Codec.LONG.optionalFieldOf("last_meaningful_use", 0L).forGetter(SkillProgress::lastMeaningfulUse),
-			Codec.LONG.optionalFieldOf("last_decay_checkpoint", 0L).forGetter(SkillProgress::lastDecayCheckpoint)
+			StrictCodecs.optional(Codec.DOUBLE, "xp", 0.0).forGetter(SkillProgress::xp),
+			StrictCodecs.optional(Codec.INT, "level", 0).forGetter(SkillProgress::level),
+			StrictCodecs.optional(Codec.INT, "highest_level", 0).forGetter(SkillProgress::highestLevel),
+			StrictCodecs.optional(Codec.INT, "protected_floor", 0).forGetter(SkillProgress::protectedFloor),
+			StrictCodecs.optional(Aptitude.CODEC, "aptitude", Aptitude.B).forGetter(SkillProgress::aptitude),
+			StrictCodecs.optional(Codec.LONG, "last_meaningful_use", 0L).forGetter(SkillProgress::lastMeaningfulUse),
+			StrictCodecs.optional(Codec.LONG, "last_decay_checkpoint", 0L).forGetter(SkillProgress::lastDecayCheckpoint)
 	).apply(instance, SkillProgress::new));
 
 	/**

@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -76,11 +77,11 @@ public record GateDefinition(
 
 		public static final Codec<GateFile> CODEC = RecordCodecBuilder.create(i -> i.group(
 				ResourceLocation.CODEC.fieldOf("skill").forGetter(GateFile::skill),
-				gateMap().optionalFieldOf("break", Map.of()).forGetter(GateFile::breakGates),
-				gateMap().optionalFieldOf("use", Map.of()).forGetter(GateFile::useGates),
-				gateMap().optionalFieldOf("attack", Map.of()).forGetter(GateFile::attackGates),
-				gateMap().optionalFieldOf("interact", Map.of()).forGetter(GateFile::interactGates),
-				gateMap().optionalFieldOf("equip", Map.of()).forGetter(GateFile::equipGates))
+				StrictCodecs.optional(gateMap(), "break", Map.of()).forGetter(GateFile::breakGates),
+				StrictCodecs.optional(gateMap(), "use", Map.of()).forGetter(GateFile::useGates),
+				StrictCodecs.optional(gateMap(), "attack", Map.of()).forGetter(GateFile::attackGates),
+				StrictCodecs.optional(gateMap(), "interact", Map.of()).forGetter(GateFile::interactGates),
+				StrictCodecs.optional(gateMap(), "equip", Map.of()).forGetter(GateFile::equipGates))
 				.apply(i, GateFile::new));
 
 		/** {@code {"<tag id>": <required level 1..100>}} — keys decode as plain

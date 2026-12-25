@@ -1,6 +1,7 @@
 package com.dwurdy.lifepath.morph;
 
 import com.dwurdy.lifepath.LifepathMod;
+import com.dwurdy.lifepath.attribute.ModAttributes;
 import com.dwurdy.lifepath.ability.AbilityEngine;
 import com.dwurdy.lifepath.ability.CooldownService;
 import com.dwurdy.lifepath.character.CharacterManager;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.jetbrains.annotations.Nullable;
@@ -271,14 +273,14 @@ public final class MorphService {
 	}
 
 	/**
-	 * Lands each form stat as an {@code ADD_VALUE} modifier sized
+	 * Lands each form stat as an {@code ADDITION} modifier sized
 	 * {@code form − player base}, so the effective value equals the form's
 	 * absolute value while equipment/effect modifiers still compose on top.
 	 * Re-application updates in place — never stacks.
 	 */
 	private static void applyStats(ServerPlayer player, MorphFormDefinition form) {
 		for (var entry : form.stats().entrySet()) {
-			var holder = BuiltInRegistries.ATTRIBUTE.getHolder(entry.getKey()).orElse(null);
+			var holder = ModAttributes.find(entry.getKey());
 			AttributeInstance instance = holder == null ? null
 					: player.getAttribute(holder);
 			if (instance == null) {
@@ -286,10 +288,12 @@ public final class MorphService {
 						form.id(), entry.getKey());
 				continue;
 			}
-			instance.addOrUpdateTransientModifier(new AttributeModifier(
+			AttributeModifier modifier = ModAttributes.modifier(
 					modifierId(entry.getKey()),
 					entry.getValue() - instance.getBaseValue(),
-					AttributeModifier.Operation.ADD_VALUE));
+					AttributeModifier.Operation.ADDITION);
+			instance.removeModifier(modifier.getId());
+			instance.addTransientModifier(modifier);
 		}
 	}
 
@@ -298,11 +302,16 @@ public final class MorphService {
 	 * contains — a datapack edit mid-morph can't strand a stale stat.
 	 */
 	private static void removeMorphModifiers(ServerPlayer player) {
-		for (AttributeInstance instance : player.getAttributes().getSyncableAttributes()) {
+		String prefix = LifepathMod.MOD_ID + ":" + MODIFIER_PREFIX;
+		// Every attribute, not only the synced ones: attack damage is not synced.
+		for (Attribute attribute : BuiltInRegistries.ATTRIBUTE) {
+			AttributeInstance instance = player.getAttribute(attribute);
+			if (instance == null) {
+				continue;
+			}
 			for (AttributeModifier mod : java.util.List.copyOf(instance.getModifiers())) {
-				if (mod.id().getNamespace().equals(LifepathMod.MOD_ID)
-						&& mod.id().getPath().startsWith(MODIFIER_PREFIX)) {
-					instance.removeModifier(mod.id());
+				if (mod.getName().startsWith(prefix)) {
+					instance.removeModifier(mod.getId());
 				}
 			}
 		}

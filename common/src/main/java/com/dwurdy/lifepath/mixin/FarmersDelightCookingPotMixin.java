@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 		remap = false)
 public abstract class FarmersDelightCookingPotMixin {
 
-	@Inject(method = "onTake", at = @At("TAIL"), remap = false, require = 0)
+	@Inject(method = Srg.ON_TAKE, at = @At("TAIL"), remap = false, require = 0)
 	private void lifepath$cookingPotTake(Player player, ItemStack stack, CallbackInfo ci) {
 		VanillaGameplayProducers.onCraftOutput(player, stack);
 	}

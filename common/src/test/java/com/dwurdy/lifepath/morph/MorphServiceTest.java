@@ -47,10 +47,10 @@ class MorphServiceTest {
 
 	private static MorphFormDefinition form(String id, double maxHealth) {
 		var file = new MorphFormDefinition.MorphFormFile(
-				ResourceLocation.parse("minecraft:fox"), "Fox",
+				new ResourceLocation("minecraft:fox"), "Fox",
 				Optional.empty(), Optional.empty(),
 				java.util.Map.of(
-						ResourceLocation.parse("minecraft:generic.max_health"), maxHealth));
+						new ResourceLocation("minecraft:generic.max_health"), maxHealth));
 		return MorphFormDefinition.fromFile(LifepathMod.id(id), file);
 	}
 
@@ -100,7 +100,7 @@ class MorphServiceTest {
 	void morphModifierIdsAreNamespacedPerAttribute() {
 		assertEquals("lifepath:morph/minecraft_generic.max_health",
 				MorphService.modifierId(
-						ResourceLocation.parse("minecraft:generic.max_health")).toString());
+						new ResourceLocation("minecraft:generic.max_health")).toString());
 	}
 
 	@Test

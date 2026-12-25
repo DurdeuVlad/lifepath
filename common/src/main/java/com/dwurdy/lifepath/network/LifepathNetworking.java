@@ -2,9 +2,9 @@ package com.dwurdy.lifepath.network;
 
 import com.dwurdy.lifepath.platform.Platform;
 import java.util.function.BiConsumer;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -40,13 +40,13 @@ public final class LifepathNetworking {
 
 	/** Registers a server → client payload type. Call during common mod init. */
 	public static <T extends CustomPacketPayload> void registerS2C(
-			CustomPacketPayload.Type<T> id, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+			CustomPacketPayload.Type<T> id, StreamCodec<? super FriendlyByteBuf, T> codec) {
 		Platform.get().registerS2C(id, codec);
 	}
 
 	/** Registers a client → server payload type. Call during common mod init. */
 	public static <T extends CustomPacketPayload> void registerC2S(
-			CustomPacketPayload.Type<T> id, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+			CustomPacketPayload.Type<T> id, StreamCodec<? super FriendlyByteBuf, T> codec) {
 		Platform.get().registerC2S(id, codec);
 	}
 

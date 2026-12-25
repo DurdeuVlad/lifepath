@@ -105,9 +105,31 @@ public final class DietService {
 	}
 
 	/**
+	 * The player finishes a food item, called by each loader's
+	 * {@code PlayerEatMixin} right before the nutrition lands. Returns
+	 * false when the diet denies it: denied food feeds nothing.
+	 */
+	public static boolean onEat(net.minecraft.world.entity.player.Player eater,
+			ItemStack stack) {
+		if (!(eater instanceof ServerPlayer player)) {
+			return true;
+		}
+		// Item-type condition cures and acquisition count the eaten item
+		// whether or not the diet lets it feed the player.
+		com.dwurdy.lifepath.condition.ConditionService
+				.onItemEaten(player, stack, System.currentTimeMillis());
+		if (allows(com.dwurdy.lifepath.character.CharacterManager
+				.getCharacter(player), stack)) {
+			return true;
+		}
+		denyFood(player);
+		return false;
+	}
+
+	/**
 	 * Beta-10 ferrovore path: right-clicking an allowed item that isn't
 	 * vanilla food consumes one and feeds directly — vanilla never starts an
-	 * eat on items without a FOOD component, so {@code automaton_foods} were
+	 * eat on inedible items, so {@code automaton_foods} were
 	 * dead clicks. Requires a diet with {@code nutrition > 0} that actually
 	 * allows the stack; returns true when a consume happened.
 	 */
@@ -116,7 +138,7 @@ public final class DietService {
 				.getCharacter(player);
 		var diets = effectiveDiets(data);
 		if (diets.isEmpty() || stack.isEmpty()
-				|| stack.has(net.minecraft.core.component.DataComponents.FOOD)
+				|| stack.isEdible()
 				|| player.getFoodData().getFoodLevel() >= 20) {
 			return false;
 		}

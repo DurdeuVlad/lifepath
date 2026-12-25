@@ -1,0 +1,7 @@
+{
+	"replace": false,
+	"values": [
+		{ "id": "#forge:storage_blocks/steel", "required": false },
+		{ "id": "#c:steel_storage_blocks", "required": false }
+	]
+}

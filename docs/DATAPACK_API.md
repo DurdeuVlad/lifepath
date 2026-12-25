@@ -480,7 +480,7 @@ Blocks: `lifepath:minable`, `forageable`, `harvestable`, `click_harvest`,
 Two files — no Java, and nothing to copy from the mod jar.
 
 ```jsonc
-// 1. data/lifepath/tags/block/minable.json
+// 1. data/lifepath/tags/blocks/minable.json
 // A datapack file under the lifepath namespace *extends* the shipped tag —
 // packs stack on the same id, so this appends, it doesn't replace.
 { "replace": false, "values": ["mymod:mythril_ore"] }

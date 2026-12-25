@@ -1,6 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,14 +24,14 @@ public abstract class PlayerAdvancementTrackerMixin {
 	private ServerPlayer player;
 
 	@Shadow
-	public abstract AdvancementProgress getOrStartProgress(AdvancementHolder advancement);
+	public abstract AdvancementProgress getOrStartProgress(Advancement advancement);
 
-	@Inject(method = "award(Lnet/minecraft/advancements/AdvancementHolder;Ljava/lang/String;)Z", at = @At("RETURN"))
-	private void lifepath$unlockOnAdvancement(AdvancementHolder advancement,
+	@Inject(method = "award(Lnet/minecraft/advancements/Advancement;Ljava/lang/String;)Z", at = @At("RETURN"))
+	private void lifepath$unlockOnAdvancement(Advancement advancement,
 			String criterionName, CallbackInfoReturnable<Boolean> cir) {
 		if (Boolean.TRUE.equals(cir.getReturnValue()) && getOrStartProgress(advancement).isDone()) {
 			com.dwurdy.lifepath.unlock.UnlockService
-					.onAdvancement(player, advancement.id(), System.currentTimeMillis());
+					.onAdvancement(player, advancement.getId(), System.currentTimeMillis());
 		}
 	}
 }

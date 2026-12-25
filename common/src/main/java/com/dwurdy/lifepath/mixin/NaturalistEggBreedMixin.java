@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -24,11 +25,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code animal}/{@code partner} are {@code BreedGoal}'s protected fields.
  */
 @Pseudo
-@Mixin(targets = "com.crispytwig.naturalist.server.entity.ai.goal.EggLayingBreedGoal",
+@Mixin(targets = "com.crispytwig.naturalist.world.entity.ai.goal.EggLayingBreedGoal",
 		remap = false)
 public abstract class NaturalistEggBreedMixin {
 
-	@Inject(method = "breed", at = @At("TAIL"), require = 0)
+	@Inject(method = Srg.BREED, at = @At("TAIL"), require = 0)
 	private void lifepath$natEggBred(CallbackInfo ci) {
 		BreedGoalAccessor goal = (BreedGoalAccessor) this;
 		HusbandryProducers.onExternalBreeding(goal.lifepath$animal(),

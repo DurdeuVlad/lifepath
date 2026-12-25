@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.firstaid.FirstAidMedical;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,7 +46,7 @@ public abstract class FirstAidRescueMixin {
 
 	@Inject(method = "completeRescue(Lnet/minecraft/server/level/ServerPlayer;Lichttt/mods/firstaid/common/EventHandler$InteractionTarget;)V",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/server/level/ServerPlayer;displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V"),
+					target = "Lnet/minecraft/server/level/ServerPlayer;" + Srg.DISPLAY_CLIENT_MESSAGE + "(Lnet/minecraft/network/chat/Component;Z)V"),
 			remap = false, require = 0)
 	private static void lifepath$onRescue(ServerPlayer rescuer,
 			@Coerce Object target, CallbackInfo ci) {
@@ -66,7 +67,7 @@ public abstract class FirstAidRescueMixin {
 
 	@Inject(method = "attemptSelfDefibrillator(Lnet/minecraft/server/level/ServerPlayer;)V",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/server/level/ServerPlayer;displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V"),
+					target = "Lnet/minecraft/server/level/ServerPlayer;" + Srg.DISPLAY_CLIENT_MESSAGE + "(Lnet/minecraft/network/chat/Component;Z)V"),
 			remap = false, require = 0)
 	private static void lifepath$onSelfDefib(ServerPlayer player, CallbackInfo ci) {
 		try {

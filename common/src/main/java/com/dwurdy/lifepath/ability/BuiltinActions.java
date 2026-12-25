@@ -2,6 +2,7 @@ package com.dwurdy.lifepath.ability;
 
 import com.google.gson.JsonObject;
 import com.dwurdy.lifepath.LifepathMod;
+import com.dwurdy.lifepath.attribute.ModAttributes;
 import com.dwurdy.lifepath.ability.AbilityVocabulary.TargetContext;
 import com.dwurdy.lifepath.network.s2c.HighlightEntitiesPayload;
 import com.dwurdy.lifepath.network.LifepathNetworking;
@@ -68,7 +69,7 @@ final class BuiltinActions {
 			if (!(target.entity() instanceof LivingEntity le) || effect == null) {
 				return;
 			}
-			var entry = BuiltInRegistries.MOB_EFFECT.getHolder(effect).orElse(null);
+			var entry = BuiltInRegistries.MOB_EFFECT.getOptional(effect).orElse(null);
 			if (entry == null) {
 				return;
 			}
@@ -97,12 +98,12 @@ final class BuiltinActions {
 				var key = net.minecraft.tags.TagKey.create(
 						net.minecraft.core.registries.Registries.MOB_EFFECT, tag);
 				le.getActiveEffectsMap().keySet().stream()
-						.filter(e -> e.is(key)).toList()
+						.filter(e -> BuiltInRegistries.MOB_EFFECT.wrapAsHolder(e).is(key)).toList()
 						.forEach(le::removeEffect);
 			} else {
 				ResourceLocation effect = ResourceLocation.tryParse(idOrTag);
 				if (effect != null) {
-					BuiltInRegistries.MOB_EFFECT.getHolder(effect)
+					BuiltInRegistries.MOB_EFFECT.getOptional(effect)
 							.ifPresent(le::removeEffect);
 				}
 			}
@@ -115,12 +116,12 @@ final class BuiltinActions {
 					|| opName == null || !hasNumber(params, "value")) {
 				return;
 			}
-			var entry = BuiltInRegistries.ATTRIBUTE.getHolder(attribute).orElse(null);
+			var entry = ModAttributes.find(attribute);
 			var instance = entry == null ? null : le.getAttribute(entry);
 			AttributeModifier.Operation op = switch (opName) {
-				case "add_value" -> AttributeModifier.Operation.ADD_VALUE;
-				case "add_multiplied_base" -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
-				case "add_multiplied_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+				case "add_value" -> AttributeModifier.Operation.ADDITION;
+				case "add_multiplied_base" -> AttributeModifier.Operation.MULTIPLY_BASE;
+				case "add_multiplied_total" -> AttributeModifier.Operation.MULTIPLY_TOTAL;
 				default -> null;
 			};
 			if (instance == null || op == null) {
@@ -134,9 +135,9 @@ final class BuiltinActions {
 							.replace(':', '_')
 					+ "/" + attribute.toString().replace(':', '_'));
 			double value = num(params, "value", 0);
-			instance.removeModifier(modifierId); // re-application replaces, never stacks
+			instance.removeModifier(ModAttributes.modifierUuid(modifierId)); // re-application replaces, never stacks
 			instance.addTransientModifier(
-					new AttributeModifier(modifierId, value, op));
+					ModAttributes.modifier(modifierId, value, op));
 			if (hasNumber(params, "duration_ticks") && le.level() instanceof ServerLevel) {
 				// Keyed by the MODIFIED entity — expiry must find the target,
 				// not the caster. Recast replaces the pending entry so the
@@ -270,7 +271,7 @@ final class BuiltinActions {
 			for (int i = 0; i < rolls; i++) {
 				var state = world.getBlockState(pos);
 				if (state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock f
-						&& f.isValidBonemealTarget(world, pos, state)) {
+						&& f.isValidBonemealTarget(world, pos, state, false)) {
 					f.performBonemeal(world, world.getRandom(), pos, state);
 				} else {
 					break;
@@ -559,10 +560,10 @@ final class BuiltinActions {
 			if (!(entity instanceof LivingEntity le)) {
 				continue; // gone or unloaded — temporary modifiers die with the entity
 			}
-			var entry = BuiltInRegistries.ATTRIBUTE.getHolder(e.attribute()).orElse(null);
+			var entry = ModAttributes.find(e.attribute());
 			var instance = entry == null ? null : le.getAttribute(entry);
 			if (instance != null) {
-				instance.removeModifier(e.modifierId());
+				instance.removeModifier(ModAttributes.modifierUuid(e.modifierId()));
 			}
 		}
 	}

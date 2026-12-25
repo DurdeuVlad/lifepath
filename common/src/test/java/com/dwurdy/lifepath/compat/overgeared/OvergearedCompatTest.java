@@ -43,7 +43,7 @@ class OvergearedCompatTest {
 	@Test
 	void overgearedResultRepublishesAsSmithing() {
 		wireAdapter();
-		ResourceLocation forged = ResourceLocation.fromNamespaceAndPath("overgeared", "steel_sword");
+		ResourceLocation forged = new ResourceLocation("overgeared", "steel_sword");
 		ActivityDispatcher.publish(ActivityEvents.crafting(null, forged));
 		assertEquals(2, seen.size(), "original crafting + translated smithing");
 		ActivityEvent re = seen.stream()
@@ -61,7 +61,7 @@ class OvergearedCompatTest {
 		// the id namespace needn't be overgeared.
 		wireAdapter();
 		ActivityEvent ev = new ActivityEvent(null, ActivityTypes.CRAFTING,
-				ResourceLocation.fromNamespaceAndPath("somefuturemod", "forged_plate"),
+				new ResourceLocation("somefuturemod", "forged_plate"),
 				Set.of(LifepathMod.id("forged_outputs")),
 				ActivityEvent.Cause.PLAYER, 0L, Map.of());
 		ActivityDispatcher.publish(ev);
@@ -74,9 +74,9 @@ class OvergearedCompatTest {
 	void vanillaAndUnrelatedEventsAreUntouched() {
 		wireAdapter();
 		ActivityDispatcher.publish(ActivityEvents.crafting(null,
-				ResourceLocation.fromNamespaceAndPath("minecraft", "crafting_table")));
+				new ResourceLocation("minecraft", "crafting_table")));
 		ActivityDispatcher.publish(new ActivityEvent(null,
-				ActivityTypes.MINING, ResourceLocation.fromNamespaceAndPath("minecraft", "iron_ore"),
+				ActivityTypes.MINING, new ResourceLocation("minecraft", "iron_ore"),
 				Set.of(), ActivityEvent.Cause.PLAYER, 0L, Map.of()));
 		assertEquals(2, seen.size(), "no translations for unrelated events");
 		assertTrue(seen.stream().allMatch(e -> e.type() != ActivityTypes.SMITHING));

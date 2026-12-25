@@ -210,9 +210,9 @@ class SelectionServiceTest {
 	private static MorphFormDefinition form(String path) {
 		return MorphFormDefinition.fromFile(LifepathMod.id(path),
 				new MorphFormDefinition.MorphFormFile(
-						ResourceLocation.parse("minecraft:fox"), "Fox",
+						new ResourceLocation("minecraft:fox"), "Fox",
 						Optional.of("Sneaky."), Optional.empty(), Map.of(
-								ResourceLocation.parse("minecraft:generic.max_health"),
+								new ResourceLocation("minecraft:generic.max_health"),
 								10.0)));
 	}
 

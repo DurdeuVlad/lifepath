@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -69,9 +70,9 @@ public record ResourceDefinition(ResourceLocation id, String displayName,
 	public record BandEffect(ResourceLocation effect, int durationTicks, int amplifier) {
 		public static final Codec<BandEffect> CODEC = RecordCodecBuilder.create(i -> i.group(
 				ResourceLocation.CODEC.fieldOf("effect").forGetter(BandEffect::effect),
-				Codec.intRange(1, 20 * 3600).optionalFieldOf("duration_ticks", 60)
+				StrictCodecs.optional(Codec.intRange(1, 20 * 3600), "duration_ticks", 60)
 						.forGetter(BandEffect::durationTicks),
-				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0)
+				StrictCodecs.optional(Codec.intRange(0, 255), "amplifier", 0)
 						.forGetter(BandEffect::amplifier))
 				.apply(i, BandEffect::new));
 	}
@@ -93,11 +94,11 @@ public record ResourceDefinition(ResourceLocation id, String displayName,
 		}
 
 		public static final Codec<Band> CODEC = RecordCodecBuilder.create(i -> i.group(
-				Codec.STRING.optionalFieldOf("name", "").forGetter(Band::name),
+				StrictCodecs.optional(Codec.STRING, "name", "").forGetter(Band::name),
 				RANGE.fieldOf("range").forGetter(b -> List.of(b.lo(), b.hi())),
-				BandEffect.CODEC.listOf().optionalFieldOf("effects", List.of())
+				StrictCodecs.optional(BandEffect.CODEC.listOf(), "effects", List.of())
 						.forGetter(Band::effects),
-				SpecNode.CODEC.listOf().optionalFieldOf("actions", List.of())
+				StrictCodecs.optional(SpecNode.CODEC.listOf(), "actions", List.of())
 						.forGetter(Band::actions))
 				.apply(i, (name, range, effects, actions) -> new Band(name,
 						range.get(0), range.get(1), effects, actions)));
@@ -111,17 +112,17 @@ public record ResourceDefinition(ResourceLocation id, String displayName,
 				Codec.doubleRange(-1.0e9, 1.0e9);
 
 		public static final Codec<ResourceFile> CODEC = RecordCodecBuilder.create(i -> i.group(
-				Codec.STRING.optionalFieldOf("display_name", "")
+				StrictCodecs.optional(Codec.STRING, "display_name", "")
 						.forGetter(ResourceFile::displayName),
 				BOUNDED_DOUBLE.fieldOf("min").forGetter(ResourceFile::min),
 				BOUNDED_DOUBLE.fieldOf("max").forGetter(ResourceFile::max),
-				BOUNDED_DOUBLE.optionalFieldOf("default")
+				StrictCodecs.optional(BOUNDED_DOUBLE, "default")
 						.forGetter(f -> java.util.Optional.of(f.defaultValue())),
-				BOUNDED_DOUBLE.optionalFieldOf("regen_per_second", 0.0)
+				StrictCodecs.optional(BOUNDED_DOUBLE, "regen_per_second", 0.0)
 						.forGetter(ResourceFile::regenPerSecond),
-				Band.CODEC.listOf().optionalFieldOf("bands", List.of())
+				StrictCodecs.optional(Band.CODEC.listOf(), "bands", List.of())
 						.forGetter(ResourceFile::bands),
-				Codec.STRING.optionalFieldOf("icon")
+				StrictCodecs.optional(Codec.STRING, "icon")
 						.forGetter(ResourceFile::icon))
 				.apply(i, (name, min, max, def, regen, bands, icon) -> new ResourceFile(name,
 						min, max, def.orElse(min), regen, bands, icon)));

@@ -124,7 +124,7 @@ public class SelectionScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		renderBackground(context, mouseX, mouseY, delta);
+		renderBackground(context);
 		// A fresh catalog means the server answered the last request — a
 		// denial re-arms the close gate, an accepted pick clears it via the
 		// outstanding check itself.
@@ -178,8 +178,8 @@ public class SelectionScreen extends Screen {
 		confirmButton.setY(buttonY);
 		// Widgets draw last — Confirm must sit above the panel/footer.
 		// Rendered explicitly rather than via super.render: Screen.render
-		// calls renderBackground again, and the framebuffer blur pass would
-		// smear everything drawn so far (cards, title, footer) under it.
+		// would draw the widgets below the panel, and other mods add a
+		// background pass to it that would cover the cards and the title.
 		confirmButton.render(context, mouseX, mouseY, delta);
 	}
 
@@ -471,7 +471,7 @@ public class SelectionScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY,
-			double horizontalAmount, double verticalAmount) {
+			double verticalAmount) {
 		int max = maxScroll(gridBottom() - (panelTop() + HEADER_H));
 		scroll = (int) Math.max(0, Math.min(max, scroll - verticalAmount * 20));
 		return true;

@@ -505,21 +505,21 @@ class AbilityEngineTest {
 				{"display_name": "NegCost", "trigger": {"type": "active"},
 				 "cost": {"resource": "lifepath:stamina", "amount": -5.0},
 				 "target": {"type": "lifepath:self"}, "actions": []}
-				""")).isError());
+				""")).error().isPresent());
 		assertTrue(AbilityDefinition.AbilityFile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("""
 				{"display_name": "NegCd", "trigger": {"type": "active"},
 				 "cooldown": {"seconds": -1.0},
 				 "target": {"type": "lifepath:self"}, "actions": []}
-				""")).isError());
+				""")).error().isPresent());
 		assertTrue(AbilityDefinition.AbilityFile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("""
 				{"display_name": "NaN", "trigger": {"type": "passive"},
 				 "resource_interactions": [{"resource": "lifepath:stamina", "per_second": NaN}],
 				 "target": {"type": "lifepath:self"}, "actions": []}
-				""")).isError());
+				""")).error().isPresent());
 		assertTrue(AbilityDefinition.AbilityFile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("""
 				{"display_name": "ZeroInterval", "trigger": {"type": "passive", "interval_ticks": 0},
 				 "target": {"type": "lifepath:self"}, "actions": []}
-				""")).isError());
+				""")).error().isPresent());
 	}
 
 	@Test
@@ -535,9 +535,9 @@ class AbilityEngineTest {
 
 		// Missing/invalid 'type' fails at parse time — malformed never loads.
 		assertTrue(AbilityDefinition.SpecNode.CODEC.parse(JsonOps.INSTANCE,
-				JsonParser.parseString("{\"biome\": \"x\"}")).isError());
+				JsonParser.parseString("{\"biome\": \"x\"}")).error().isPresent());
 		assertTrue(AbilityDefinition.SpecNode.CODEC.parse(JsonOps.INSTANCE,
-				JsonParser.parseString("{\"type\": \"!!not-an-id\"}")).isError());
+				JsonParser.parseString("{\"type\": \"!!not-an-id\"}")).error().isPresent());
 	}
 
 	@Test

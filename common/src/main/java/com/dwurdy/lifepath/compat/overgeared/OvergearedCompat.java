@@ -46,7 +46,7 @@ public final class OvergearedCompat implements ExternalActivityAdapter {
 	public static final String MOD_ID = "overgeared";
 	/** Pseudo workstation id stamped on translated forging events. */
 	public static final ResourceLocation FORGE_WORKSTATION =
-			ResourceLocation.fromNamespaceAndPath(MOD_ID, "smithing_anvil");
+			new ResourceLocation(MOD_ID, "smithing_anvil");
 	/** Marker attr so logs/debug can trace adapter-emitted events. */
 	public static final String ATTR = "compat";
 	public static final String ATTR_VALUE = "overgeared";

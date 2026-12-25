@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,16 +28,16 @@ public abstract class BrewinChewinKegJeiTransferMixin {
 
 	@WrapOperation(method = "setItems", at = @At(value = "INVOKE",
 			target = "Lumpaz/brewinandchewin/integration/jei/transfer/FermentingTransferServer;"
-					+ "extractFromFluidTank(Lnet/minecraft/world/level/Level;"
+					+ "extractFromFluidTank("
 					+ "Ljava/util/List;"
 					+ "Lumpaz/brewinandchewin/common/block/entity/container/KegMenu;"
 					+ "ZLumpaz/brewinandchewin/common/crafting/KegFermentingRecipe;)"
 					+ "Ljava/util/List;"),
 			remap = false, require = 0)
-	private static List<ItemStack> lifepath$emitOnExtract(Level level, List<ItemStack> containers,
+	private static List<ItemStack> lifepath$emitOnExtract(List<ItemStack> containers,
 			@Coerce Object menu, boolean forRecipe, @Coerce Object recipe, Operation<List<ItemStack>> original,
 			Player player) {
-		List<ItemStack> produced = original.call(level, containers, menu, forRecipe, recipe);
+		List<ItemStack> produced = original.call(containers, menu, forRecipe, recipe);
 		if (produced != null) {
 			for (ItemStack s : produced) {
 				KaleidoscopeTakeSupport.emitTake(player, s);

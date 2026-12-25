@@ -71,7 +71,7 @@ public class SkillsScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		renderBackground(context, mouseX, mouseY, delta);
+		renderBackground(context);
 		int left = width / 2 - 120;
 		int top = panelTop();
 		int panelW = 240;
@@ -241,7 +241,7 @@ public class SkillsScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY,
-			double horizontalAmount, double verticalAmount) {
+			double verticalAmount) {
 		scroll = (int) Math.max(0, Math.min(maxScroll(), scroll - verticalAmount * ROW_H));
 		return true;
 	}

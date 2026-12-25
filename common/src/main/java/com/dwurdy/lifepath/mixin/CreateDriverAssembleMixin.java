@@ -1,14 +1,14 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.create.CreateAssemblySupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@code PASS_TO_DEFAULT_BLOCK_INTERACTION} depending on the block, then
  * on the server the empty-hand path calls
  * {@code withBlockEntityDo(level, pos, be -> be.assembleNextTick = true)}
- * and returns {@code ItemInteractionResult.SUCCESS}. One mixin over all
+ * and returns {@code InteractionResult.SUCCESS}. One mixin over all
  * seven drivers covers every manual contraption assembly — mechanical,
  * windmill and clockwork bearings, piston, pulley, gantry carriage and
  * elevator pulley.
@@ -56,14 +56,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 		remap = false)
 public abstract class CreateDriverAssembleMixin {
 
-	@Inject(method = "useItemOn(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/ItemInteractionResult;",
+	@Inject(method = Srg.USE,
 			at = @At("RETURN"), remap = false, require = 0)
-	private void lifepath$onDriverAssemble(ItemStack stack, BlockState state,
+	private void lifepath$onDriverAssemble(BlockState state,
 			Level level, BlockPos pos, Player player, InteractionHand hand,
 			BlockHitResult hit,
-			CallbackInfoReturnable<ItemInteractionResult> cir) {
-		if (cir.getReturnValue() != ItemInteractionResult.SUCCESS
-				|| level.isClientSide() || !stack.isEmpty()
+			CallbackInfoReturnable<InteractionResult> cir) {
+		if (cir.getReturnValue() != InteractionResult.SUCCESS
+				|| level.isClientSide() || !player.getItemInHand(hand).isEmpty()
 				|| !(player instanceof ServerPlayer serverPlayer)) {
 			return;
 		}

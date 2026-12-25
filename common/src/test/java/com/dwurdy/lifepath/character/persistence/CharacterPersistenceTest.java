@@ -56,8 +56,8 @@ class CharacterPersistenceTest {
 	@Test
 	void scheduleMarkersSurviveSanitize() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		ResourceLocation marker = ResourceLocation.fromNamespaceAndPath("lifepath", "schedule/lifepath/passive_x");
-		ResourceLocation real = ResourceLocation.fromNamespaceAndPath("lifepath", "real_ability");
+		ResourceLocation marker = new ResourceLocation("lifepath", "schedule/lifepath/passive_x");
+		ResourceLocation real = new ResourceLocation("lifepath", "real_ability");
 		data.setCooldown(marker, 123L);
 		data.setCooldown(real, 456L);
 		CharacterPersistence.setContentIndex((domain, id) -> false); // strictest: all unknown
@@ -86,8 +86,8 @@ class CharacterPersistenceTest {
 			PlayerCharacterData sanitized = CharacterPersistence.deserialize(
 					CharacterPersistence.serialize(data));
 
-			assertTrue(sanitized.skills().containsKey(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill")));
-			assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "test_species"), sanitized.speciesId());
+			assertTrue(sanitized.skills().containsKey(new ResourceLocation("lifepath", "test_skill")));
+			assertEquals(new ResourceLocation("lifepath", "test_species"), sanitized.speciesId());
 			assertNull(sanitized.specializationId());
 			assertTrue(sanitized.traits().isEmpty());
 			assertTrue(sanitized.resources().isEmpty());
@@ -106,7 +106,7 @@ class CharacterPersistenceTest {
 	void unknownMorphFormDropsOnLoad() {
 		PlayerCharacterData data = sampleData();
 		data.setMorph(new PlayerCharacterData.MorphState(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "fox"), true, 42L));
+				new ResourceLocation("lifepath", "fox"), true, 42L));
 		CharacterPersistence.setContentIndex(new ContentIndex() {
 			@Override
 			public boolean exists(String domain, ResourceLocation id) {
@@ -145,7 +145,7 @@ class CharacterPersistenceTest {
 			PlayerCharacterData sanitized = CharacterPersistence.deserialize(
 					CharacterPersistence.serialize(data));
 			assertTrue(sanitized.unlocks()
-					.contains(ResourceLocation.fromNamespaceAndPath("lifepath", "u1")),
+					.contains(new ResourceLocation("lifepath", "u1")),
 					"a held unlock id must survive relog while its content exists");
 		} finally {
 			CharacterPersistence.setContentIndex(ContentIndex.PERMISSIVE);
@@ -177,13 +177,13 @@ class CharacterPersistenceTest {
 
 		assertEquals(LifepathMod.DATA_VERSION, data.dataVersion(),
 				"migrated blob must stamp the current data version");
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "human"), data.speciesId());
-		assertTrue(data.conditionState(ResourceLocation.fromNamespaceAndPath("lifepath", "vampirism")) != null,
+		assertEquals(new ResourceLocation("lifepath", "human"), data.speciesId());
+		assertTrue(data.conditionState(new ResourceLocation("lifepath", "vampirism")) != null,
 				"v1 bare condition ids must become v2 condition state entries");
 		assertEquals(0, data.conditionState(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "vampirism")).stage(),
+				new ResourceLocation("lifepath", "vampirism")).stage(),
 				"migrated conditions land at stage 0");
-		assertTrue(data.unlocks().contains(ResourceLocation.fromNamespaceAndPath("lifepath", "phantom")),
+		assertTrue(data.unlocks().contains(new ResourceLocation("lifepath", "phantom")),
 				"unlocks were already a bare id list in v1 and survive untouched");
 	}
 
@@ -208,7 +208,7 @@ class CharacterPersistenceTest {
 					"removed species id -> null, not crash or dangling ref");
 			// The rest of the blob is untouched — drop is surgical.
 			assertTrue(sanitized.skills()
-					.containsKey(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill")),
+					.containsKey(new ResourceLocation("lifepath", "test_skill")),
 					"unrelated known content survives the same load");
 			assertEquals(LifepathMod.DATA_VERSION, sanitized.dataVersion());
 		} finally {
@@ -218,7 +218,7 @@ class CharacterPersistenceTest {
 
 	@Test
 	void knownSkillWithBrokenInvariantsIsRepairedOnLoad() {
-		ResourceLocation skill = ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill");
+		ResourceLocation skill = new ResourceLocation("lifepath", "test_skill");
 		SkillDefinition.SkillDefinitionFile file = SkillDefinition.SkillDefinitionFile.CODEC
 				.parse(JsonOps.INSTANCE, JsonParser.parseString(
 						"{\"display_name\": \"T\", \"category\": \"gathering\", \"max_level\": 60}"))
@@ -257,8 +257,8 @@ class CharacterPersistenceTest {
 		PlayerCharacterData decoded = CharacterPersistence.deserialize(raw);
 
 		assertEquals(2, decoded.conditionStates().size());
-		assertEquals(0, decoded.conditionState(ResourceLocation.fromNamespaceAndPath("lifepath", "vampirism")).stage());
-		assertEquals(0, decoded.conditionState(ResourceLocation.fromNamespaceAndPath("lifepath", "lycanthropy")).stage());
+		assertEquals(0, decoded.conditionState(new ResourceLocation("lifepath", "vampirism")).stage());
+		assertEquals(0, decoded.conditionState(new ResourceLocation("lifepath", "lycanthropy")).stage());
 	}
 
 	@Test
@@ -306,9 +306,9 @@ class CharacterPersistenceTest {
 		PlayerCharacterData decoded = CharacterPersistence.deserialize(raw);
 
 		assertEquals(Aptitude.B, decoded.skills()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill")).aptitude());
+				.get(new ResourceLocation("lifepath", "test_skill")).aptitude());
 		assertEquals(10.0, decoded.skills()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill")).xp());
+				.get(new ResourceLocation("lifepath", "test_skill")).xp());
 	}
 
 	private long backupFiles() {
@@ -321,17 +321,17 @@ class CharacterPersistenceTest {
 
 	private static PlayerCharacterData sampleData() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_species"));
-		data.setSpecializationId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_spec"));
-		data.setSkillProgress(ResourceLocation.fromNamespaceAndPath("lifepath", "test_skill"),
+		data.setSpeciesId(new ResourceLocation("lifepath", "test_species"));
+		data.setSpecializationId(new ResourceLocation("lifepath", "test_spec"));
+		data.setSkillProgress(new ResourceLocation("lifepath", "test_skill"),
 				new SkillProgress(10.0, 2, 3, 1, Aptitude.A, 42L));
-		data.addId(ListKind.TRAITS, ResourceLocation.fromNamespaceAndPath("lifepath", "t1"));
-		data.addId(ListKind.UNLOCKS, ResourceLocation.fromNamespaceAndPath("lifepath", "u1"));
-		data.setResource(ResourceLocation.fromNamespaceAndPath("lifepath", "mana"), new ResourceState(5.0, 0.0, 10.0));
+		data.addId(ListKind.TRAITS, new ResourceLocation("lifepath", "t1"));
+		data.addId(ListKind.UNLOCKS, new ResourceLocation("lifepath", "u1"));
+		data.setResource(new ResourceLocation("lifepath", "mana"), new ResourceState(5.0, 0.0, 10.0));
 		// Live cooldown (M4-4): entries with <= persist_min_seconds remaining at
 		// load are dropped by sanitize, so the round-trip fixture must use a
 		// genuinely live expiry.
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "ab1"),
+		data.setCooldown(new ResourceLocation("lifepath", "ab1"),
 				System.currentTimeMillis() + 60_000L);
 		data.setDataVersion(LifepathMod.DATA_VERSION);
 		return data;

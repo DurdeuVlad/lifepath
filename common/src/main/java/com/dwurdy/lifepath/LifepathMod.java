@@ -84,11 +84,13 @@ public final class LifepathMod {
 				.define("band_legendary", 95, value -> value > 0 && value <= 100,
 						"First level of the Legendary band.")
 				.defineProfiled("global_xp_multiplier", 5.0, 1.0,
-						value -> value instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1000,
+						value -> ((Object) value) instanceof Number n
+								&& n.doubleValue() >= 0 && n.doubleValue() <= 1000,
 						"Global XP multiplier applied by the lifepath:global_multiplier modifier."
 								+ " 0 disables all XP gain; sane values are 0.1–10.")
 				.defineProfiled("early_level_boost", 4.0, 1.0,
-						value -> value instanceof Number n && n.doubleValue() >= 1 && n.doubleValue() <= 100,
+						value -> ((Object) value) instanceof Number n
+								&& n.doubleValue() >= 1 && n.doubleValue() <= 100,
 						"XP multiplier at level 0. It fades out evenly until level 20, so the"
 								+ " first levels of every skill come quickly. 1 turns it off.")
 				.define("mining_xp_multiplier", 1.0, v -> v >= 0 && v <= 1000,
@@ -384,7 +386,7 @@ public final class LifepathMod {
 	}
 
 	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 
 	public static String modVersion() {

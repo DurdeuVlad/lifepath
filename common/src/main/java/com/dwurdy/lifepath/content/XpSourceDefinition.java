@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -105,7 +106,7 @@ public record XpSourceDefinition(
 		public static final Codec<ConditionalBonus> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ResourceLocation.CODEC.fieldOf("tag").forGetter(ConditionalBonus::tag),
 				AbilityDefinition.SpecNode.CODEC.fieldOf("when").forGetter(ConditionalBonus::when),
-				Codec.doubleRange(0.0, 1e15).optionalFieldOf("multiplier", 1.0)
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1e15), "multiplier", 1.0)
 						.forGetter(ConditionalBonus::multiplier)
 		).apply(instance, ConditionalBonus::new));
 	}
@@ -124,17 +125,15 @@ public record XpSourceDefinition(
 		public static final Codec<XpSourceFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ResourceLocation.CODEC.fieldOf("activity").forGetter(XpSourceFile::activity),
 				ResourceLocation.CODEC.fieldOf("skill").forGetter(XpSourceFile::skill),
-				Codec.BOOL.optionalFieldOf("player_caused_only", false).forGetter(XpSourceFile::playerCausedOnly),
-				Codec.doubleRange(0.0, 1e15).optionalFieldOf("base_xp", 0.0).forGetter(XpSourceFile::baseXp),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1e15))
-						.optionalFieldOf("per_subject", Map.of()).forGetter(XpSourceFile::perSubject),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1e15))
-						.optionalFieldOf("per_tag", Map.of()).forGetter(XpSourceFile::perTag),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("required_tags", List.of())
+				StrictCodecs.optional(Codec.BOOL, "player_caused_only", false).forGetter(XpSourceFile::playerCausedOnly),
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1e15), "base_xp", 0.0).forGetter(XpSourceFile::baseXp),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1e15)), "per_subject", Map.of()).forGetter(XpSourceFile::perSubject),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1e15)), "per_tag", Map.of()).forGetter(XpSourceFile::perTag),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "required_tags", List.of())
 						.forGetter(XpSourceFile::requiredTags),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("excluded_subjects", List.of())
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "excluded_subjects", List.of())
 						.forGetter(XpSourceFile::excludedSubjects),
-				ConditionalBonus.CODEC.listOf().optionalFieldOf("conditional_bonuses", List.of())
+				StrictCodecs.optional(ConditionalBonus.CODEC.listOf(), "conditional_bonuses", List.of())
 						.forGetter(XpSourceFile::conditionalBonuses)
 		).apply(instance, XpSourceFile::new));
 	}

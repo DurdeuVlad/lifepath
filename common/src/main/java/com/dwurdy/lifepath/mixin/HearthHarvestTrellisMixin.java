@@ -4,7 +4,7 @@ import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -39,7 +39,7 @@ public abstract class HearthHarvestTrellisMixin {
 	@Inject(method = "applyPlant", at = @At("RETURN"), require = 0)
 	private void lifepath$hhTrellisPlanted(ItemStack stack, BlockState state,
 			Level level, BlockPos pos, Player player, @Coerce Object plant,
-			CallbackInfoReturnable<ItemInteractionResult> cir) {
+			CallbackInfoReturnable<InteractionResult> cir) {
 		if (!cir.getReturnValue().consumesAction()
 				|| !(player instanceof ServerPlayer sp)
 				|| !(level instanceof ServerLevel world)) {

@@ -1,17 +1,17 @@
 package com.dwurdy.lifepath.mixin;
 
-import com.dwurdy.lifepath.LifepathMod;
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.kaleidoscope.KaleidoscopeTakeSupport;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import java.lang.reflect.Field;
 import java.util.List;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.recipebook.ServerPlaceRecipe;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
@@ -29,9 +29,14 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 @Pseudo
 @Mixin(targets = "umpaz.brewinandchewin.common.block.entity.container.KegPlaceRecipe",
 		remap = false)
-public abstract class BrewinChewinKegPlaceRecipeMixin {
+public abstract class BrewinChewinKegPlaceRecipeMixin extends ServerPlaceRecipe<Container> {
 
-	@WrapOperation(method = "handleRecipeClicked", at = @At(value = "INVOKE",
+	private BrewinChewinKegPlaceRecipeMixin(RecipeBookMenu<Container> menu) {
+		super(menu);
+	}
+
+
+	@WrapOperation(method = Srg.HANDLE_RECIPE_CLICKED, at = @At(value = "INVOKE",
 			target = "Lumpaz/brewinandchewin/common/block/entity/KegBlockEntity;"
 					+ "extractInGui(Lnet/minecraft/world/item/ItemStack;I)"
 					+ "Ljava/util/List;"),
@@ -39,7 +44,7 @@ public abstract class BrewinChewinKegPlaceRecipeMixin {
 	private List<ItemStack> lifepath$emitOnExtract(@Coerce Object keg, ItemStack container, int count,
 			Operation<List<ItemStack>> original) {
 		List<ItemStack> produced = original.call(keg, container, count);
-		Player player = lifepath$resolvePlayer();
+		Player player = this.inventory == null ? null : this.inventory.player;
 		if (produced != null && player != null) {
 			for (ItemStack s : produced) {
 				KaleidoscopeTakeSupport.emitTake(player, s);
@@ -53,25 +58,4 @@ public abstract class BrewinChewinKegPlaceRecipeMixin {
 	 * superclass — read it reflectively so a Mojmap rename degrades to a debug
 	 * log instead of a hard failure.
 	 */
-	@Unique
-	private Player lifepath$resolvePlayer() {
-		Class<?> type = getClass();
-		while (type != null) {
-			try {
-				Field inventory = type.getDeclaredField("inventory");
-				inventory.setAccessible(true);
-				if (inventory.get(this) instanceof Inventory inv) {
-					return inv.player;
-				}
-				return null;
-			} catch (NoSuchFieldException e) {
-				type = type.getSuperclass();
-			} catch (ReflectiveOperationException | ClassCastException e) {
-				LifepathMod.LOGGER.debug("BnC keg recipe-place player lookup failed: {}",
-						e.toString());
-				return null;
-			}
-		}
-		return null;
-	}
 }

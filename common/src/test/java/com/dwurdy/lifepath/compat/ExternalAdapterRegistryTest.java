@@ -27,7 +27,7 @@ class ExternalAdapterRegistryTest {
 		ExternalAdapterRegistry.register(new ExternalActivityAdapter() {
 			@Override
 			public ResourceLocation id() {
-				return ResourceLocation.fromNamespaceAndPath("example", "adapter");
+				return new ResourceLocation("example", "adapter");
 			}
 
 			@Override
@@ -37,7 +37,7 @@ class ExternalAdapterRegistryTest {
 		});
 		ExternalAdapterRegistry.init();
 		assertTrue(called.get());
-		assertEquals(java.util.List.of(ResourceLocation.fromNamespaceAndPath("example", "adapter")),
+		assertEquals(java.util.List.of(new ResourceLocation("example", "adapter")),
 				ExternalAdapterRegistry.registeredIds());
 	}
 
@@ -47,7 +47,7 @@ class ExternalAdapterRegistryTest {
 		ExternalAdapterRegistry.register(new ExternalActivityAdapter() {
 			@Override
 			public ResourceLocation id() {
-				return ResourceLocation.fromNamespaceAndPath("example", "bad");
+				return new ResourceLocation("example", "bad");
 			}
 
 			@Override
@@ -58,7 +58,7 @@ class ExternalAdapterRegistryTest {
 		ExternalAdapterRegistry.register(new ExternalActivityAdapter() {
 			@Override
 			public ResourceLocation id() {
-				return ResourceLocation.fromNamespaceAndPath("example", "good");
+				return new ResourceLocation("example", "good");
 			}
 
 			@Override

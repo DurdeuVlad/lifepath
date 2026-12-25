@@ -74,35 +74,35 @@ class DebugCommandsTest {
 	@Test
 	void clearAllRemovesCooldownsButKeepsScheduleMarkers() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "a"), 5000L);
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "b"), 6000L);
-		data.setCooldown(CooldownService.scheduleKey(ResourceLocation.fromNamespaceAndPath("lifepath", "p")),
+		data.setCooldown(new ResourceLocation("lifepath", "a"), 5000L);
+		data.setCooldown(new ResourceLocation("lifepath", "b"), 6000L);
+		data.setCooldown(CooldownService.scheduleKey(new ResourceLocation("lifepath", "p")),
 				7000L);
 
 		int n = CooldownService.clearAll(data);
 
 		assertEquals(2, n);
-		assertFalse(data.cooldowns().containsKey(ResourceLocation.fromNamespaceAndPath("lifepath", "a")));
-		assertFalse(data.cooldowns().containsKey(ResourceLocation.fromNamespaceAndPath("lifepath", "b")));
+		assertFalse(data.cooldowns().containsKey(new ResourceLocation("lifepath", "a")));
+		assertFalse(data.cooldowns().containsKey(new ResourceLocation("lifepath", "b")));
 		// Schedule markers are engine bookkeeping — a cooldown clear must not
 		// reset passive cadence.
 		assertTrue(data.cooldowns()
-				.containsKey(CooldownService.scheduleKey(ResourceLocation.fromNamespaceAndPath("lifepath", "p"))));
+				.containsKey(CooldownService.scheduleKey(new ResourceLocation("lifepath", "p"))));
 	}
 
 	@Test
 	void clearOneRemovesOnlyNamedCooldown() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "a"), 5000L);
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "b"), 6000L);
+		data.setCooldown(new ResourceLocation("lifepath", "a"), 5000L);
+		data.setCooldown(new ResourceLocation("lifepath", "b"), 6000L);
 
-		assertTrue(CooldownService.clear(data, ResourceLocation.fromNamespaceAndPath("lifepath", "a")));
-		assertFalse(CooldownService.clear(data, ResourceLocation.fromNamespaceAndPath("lifepath", "absent")));
-		assertFalse(data.cooldowns().containsKey(ResourceLocation.fromNamespaceAndPath("lifepath", "a")));
-		assertTrue(data.cooldowns().containsKey(ResourceLocation.fromNamespaceAndPath("lifepath", "b")));
+		assertTrue(CooldownService.clear(data, new ResourceLocation("lifepath", "a")));
+		assertFalse(CooldownService.clear(data, new ResourceLocation("lifepath", "absent")));
+		assertFalse(data.cooldowns().containsKey(new ResourceLocation("lifepath", "a")));
+		assertTrue(data.cooldowns().containsKey(new ResourceLocation("lifepath", "b")));
 		// A schedule key must never be clearable as if it were a cooldown.
 		ResourceLocation marker =
-				CooldownService.scheduleKey(ResourceLocation.fromNamespaceAndPath("lifepath", "p"));
+				CooldownService.scheduleKey(new ResourceLocation("lifepath", "p"));
 		data.setCooldown(marker, 7000L);
 		assertFalse(CooldownService.clear(data, marker));
 		assertTrue(data.cooldowns().containsKey(marker));

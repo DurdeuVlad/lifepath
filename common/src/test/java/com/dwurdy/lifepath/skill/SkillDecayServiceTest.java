@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
  * takes {@code now} explicitly so offline-elapsed behavior is deterministic.
  */
 class SkillDecayServiceTest {
-	private static final ResourceLocation SKILL = ResourceLocation.fromNamespaceAndPath("lifepath", "decaytest");
-	private static final ResourceLocation CURVE = ResourceLocation.fromNamespaceAndPath("lifepath", "decay_curve");
+	private static final ResourceLocation SKILL = new ResourceLocation("lifepath", "decaytest");
+	private static final ResourceLocation CURVE = new ResourceLocation("lifepath", "decay_curve");
 	private static final long DAY = 86_400_000L;
 	private static final long GRACE = 48L * 3_600_000L;
 	private static final long T0 = 1_700_000_000_000L;
@@ -150,7 +150,7 @@ class SkillDecayServiceTest {
 		// D grade decays ×1.25; a spec with 60% resistance on this skill halves it.
 		com.dwurdy.lifepath.content.SpecializationDefinition spec =
 				new com.dwurdy.lifepath.content.SpecializationDefinition(
-						ResourceLocation.fromNamespaceAndPath("lifepath", "s"), "S", Map.of(), Map.of(), Map.of(),
+						new ResourceLocation("lifepath", "s"), "S", Map.of(), Map.of(), Map.of(),
 						Map.of(SKILL, 0.6), Map.of(), List.of());
 		LifepathContent.specializations().register(spec.id(), spec);
 		data.setSpecializationId(spec.id());
@@ -161,7 +161,7 @@ class SkillDecayServiceTest {
 		assertEquals(59.5, p.xp() / 10.0, 0.001);
 	}
 
-	private static final ResourceLocation SKILL_B = ResourceLocation.fromNamespaceAndPath("lifepath", "decaytest_b");
+	private static final ResourceLocation SKILL_B = new ResourceLocation("lifepath", "decaytest_b");
 
 	private static void registerSecondSkill() {
 		LifepathContent.skills().register(SKILL_B, new SkillDefinition(SKILL_B, "B",
@@ -188,7 +188,7 @@ class SkillDecayServiceTest {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		com.dwurdy.lifepath.content.SpecializationDefinition spec =
 				new com.dwurdy.lifepath.content.SpecializationDefinition(
-						ResourceLocation.fromNamespaceAndPath("lifepath", "s"), "S", Map.of(), Map.of(),
+						new ResourceLocation("lifepath", "s"), "S", Map.of(), Map.of(),
 						Map.of(SKILL, 1.35), Map.of(), Map.of(), List.of());
 		LifepathContent.specializations().register(spec.id(), spec);
 		data.setSpecializationId(spec.id());
@@ -207,7 +207,7 @@ class SkillDecayServiceTest {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		com.dwurdy.lifepath.content.SpecializationDefinition spec =
 				new com.dwurdy.lifepath.content.SpecializationDefinition(
-						ResourceLocation.fromNamespaceAndPath("lifepath", "s"), "S", Map.of(), Map.of(), Map.of(),
+						new ResourceLocation("lifepath", "s"), "S", Map.of(), Map.of(), Map.of(),
 						Map.of(SKILL_B, 0.6), Map.of(), List.of());
 		LifepathContent.specializations().register(spec.id(), spec);
 		data.setSpecializationId(spec.id());
@@ -227,7 +227,7 @@ class SkillDecayServiceTest {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		com.dwurdy.lifepath.content.SpecializationDefinition spec =
 				new com.dwurdy.lifepath.content.SpecializationDefinition(
-						ResourceLocation.fromNamespaceAndPath("lifepath", "wanderer"), "W",
+						new ResourceLocation("lifepath", "wanderer"), "W",
 						Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), List.of());
 		LifepathContent.specializations().register(spec.id(), spec);
 		data.setSpecializationId(spec.id());
@@ -347,7 +347,7 @@ class SkillDecayServiceTest {
 		// Untracked skill → null, no throw.
 		assertEquals(null, SkillDecayService.applyLazy(data, SKILL, T0));
 		// Skill with no definition: checkpointed untouched.
-		ResourceLocation ghost = ResourceLocation.fromNamespaceAndPath("lifepath", "ghost");
+		ResourceLocation ghost = new ResourceLocation("lifepath", "ghost");
 		data.setSkillProgress(ghost, atLevel(50, T0));
 		SkillProgress p = SkillDecayService.applyLazy(data, ghost, T0 + GRACE + 30 * DAY);
 		assertEquals(50, p.level());

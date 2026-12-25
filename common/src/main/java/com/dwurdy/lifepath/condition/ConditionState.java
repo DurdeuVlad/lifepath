@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.condition;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -14,9 +15,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 public record ConditionState(int stage, long stageStartedAtMs, int eventProgress) {
 
 	public static final Codec<ConditionState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.INT.optionalFieldOf("stage", 0).forGetter(ConditionState::stage),
-			Codec.LONG.optionalFieldOf("stage_started_at", 0L).forGetter(ConditionState::stageStartedAtMs),
-			Codec.INT.optionalFieldOf("event_progress", 0).forGetter(ConditionState::eventProgress)
+			StrictCodecs.optional(Codec.INT, "stage", 0).forGetter(ConditionState::stage),
+			StrictCodecs.optional(Codec.LONG, "stage_started_at", 0L).forGetter(ConditionState::stageStartedAtMs),
+			StrictCodecs.optional(Codec.INT, "event_progress", 0).forGetter(ConditionState::eventProgress)
 	).apply(instance, ConditionState::new));
 
 	public static ConditionState fresh(long nowMs) {

@@ -1,8 +1,9 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.kaleidoscope.KaleidoscopeTakeSupport;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,12 +38,12 @@ public abstract class KaleidoscopeTavernShakerMixin {
 	@Unique
 	private ItemStack lifepath$pendingResult;
 
-	@Inject(method = "useItemOn", at = @At("HEAD"), remap = false, require = 0)
-	private void lifepath$captureResult(ItemStack stack, BlockState state, Level level,
+	@Inject(method = Srg.USE, at = @At("HEAD"), remap = false, require = 0)
+	private void lifepath$captureResult(BlockState state, Level level,
 			BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult,
-			CallbackInfoReturnable<ItemInteractionResult> cir) {
+			CallbackInfoReturnable<InteractionResult> cir) {
 		lifepath$pendingResult = null;
-		if (hand != InteractionHand.MAIN_HAND || !stack.isEmpty() || level.isClientSide()) {
+		if (hand != InteractionHand.MAIN_HAND || !player.getItemInHand(hand).isEmpty() || level.isClientSide()) {
 			return;
 		}
 		BlockEntity be = level.getBlockEntity(pos);
@@ -51,12 +52,12 @@ public abstract class KaleidoscopeTavernShakerMixin {
 		}
 	}
 
-	@Inject(method = "useItemOn", at = @At("RETURN"), remap = false, require = 0)
-	private void lifepath$emit(ItemStack stack, BlockState state, Level level,
+	@Inject(method = Srg.USE, at = @At("RETURN"), remap = false, require = 0)
+	private void lifepath$emit(BlockState state, Level level,
 			BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult,
-			CallbackInfoReturnable<ItemInteractionResult> cir) {
+			CallbackInfoReturnable<InteractionResult> cir) {
 		if (lifepath$pendingResult != null
-				&& cir.getReturnValue() == ItemInteractionResult.SUCCESS) {
+				&& cir.getReturnValue() == InteractionResult.SUCCESS) {
 			KaleidoscopeTakeSupport.emitTake(player, lifepath$pendingResult);
 		}
 		lifepath$pendingResult = null;

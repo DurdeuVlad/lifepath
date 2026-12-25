@@ -45,12 +45,9 @@ public final class PotionBundleBrewing {
 		Set<ResourceLocation> itemTags = stack.getTags()
 				.map(TagKey::location).collect(Collectors.toCollection(HashSet::new));
 		itemTags.add(LifepathMod.id("brewed"));
-		var contents = stack.get(
-				net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-		if (contents != null) {
-			contents.potion().flatMap(h -> h.unwrapKey())
-					.ifPresent(key -> itemTags.add(
-							LifepathMod.id("potion/" + key.location().getPath())));
+		ResourceLocation potion = com.dwurdy.lifepath.util.StackData.potionId(stack);
+		if (potion != null) {
+			itemTags.add(LifepathMod.id("potion/" + potion.getPath()));
 		}
 		ActivityDispatcher.publish(ActivityEvents.brewing(
 				serverPlayer, itemId, itemTags, ActivityEvent.Cause.PLAYER));

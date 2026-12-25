@@ -84,7 +84,7 @@ public final class ClientIcons {
 	}
 
 	private static ResourceLocation placeholderId(String domain) {
-		return ResourceLocation.fromNamespaceAndPath(LifepathMod.MOD_ID,
+		return new ResourceLocation(LifepathMod.MOD_ID,
 				"textures/gui/placeholder/" + domain + ".png");
 	}
 

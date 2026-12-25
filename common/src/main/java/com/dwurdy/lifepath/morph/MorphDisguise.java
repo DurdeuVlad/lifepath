@@ -2,6 +2,7 @@ package com.dwurdy.lifepath.morph;
 
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.content.MorphFormDefinition;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.FurnaceResultSlot;
@@ -27,11 +29,8 @@ import org.jetbrains.annotations.Nullable;
  * lifecycle transition. Runs on both sides — the server uses it for the
  * real collision box, clients for render + local simulation.
  *
- * <p>{@code EntityDimensions} already carries the animal's eye height
- * (the record's {@code eyeHeight} component), so returning the form's
- * dims fixes hitbox AND camera height in one seam —
- * {@code Entity.refreshDimensions} copies {@code dims.eyeHeight()} into
- * the entity's {@code eyeHeight} field.
+ * <p>{@code Entity.refreshDimensions} asks for the hitbox and the eye height
+ * separately on 1.20.1, so both have an answer here.
  */
 public final class MorphDisguise {
 	private MorphDisguise() {
@@ -130,9 +129,9 @@ public final class MorphDisguise {
 		if (typeId == null) {
 			return null;
 		}
-		// getHolder, not get: ENTITY_TYPE is a DefaultedRegistry — get()
+		// getOptional, not get: ENTITY_TYPE is a DefaultedRegistry — get()
 		// answers AIR for unknown ids rather than null.
-		var holder = BuiltInRegistries.ENTITY_TYPE.getHolder(typeId).orElse(null);
+		var holder = BuiltInRegistries.ENTITY_TYPE.getOptional(typeId).orElse(null);
 		if (holder == null) {
 			if (WARNED.add(typeId)) {
 				LifepathMod.LOGGER.warn("morph disguise entity type {} not in registry"
@@ -140,7 +139,35 @@ public final class MorphDisguise {
 			}
 			return null;
 		}
-		return holder.value().getDimensions();
+		return holder.getDimensions();
+	}
+
+	/** Standing eye heights by disguise type. 1.20.1 has no per-type value. */
+	private static final Map<EntityType<?>, Float> EYE_HEIGHTS = new ConcurrentHashMap<>();
+
+	/**
+	 * The eye height of the player's disguise, or {@code original} when not
+	 * morphed. Before 1.20.5 {@link EntityDimensions} has no eye height, only
+	 * an entity knows its own, so one is created per type and never spawned.
+	 */
+	public static float eyeHeightFor(Player player, float original) {
+		ResourceLocation typeId = MorphDisguised.typeIdOf(player);
+		EntityType<?> type = typeId == null ? null
+				: BuiltInRegistries.ENTITY_TYPE.getOptional(typeId).orElse(null);
+		if (type == null) {
+			return original;
+		}
+		return EYE_HEIGHTS.computeIfAbsent(type, t -> {
+			try {
+				Entity sample = t.create(player.level());
+				if (sample != null) {
+					return sample.getEyeHeight();
+				}
+			} catch (RuntimeException e) {
+				LifepathMod.LOGGER.warn("morph disguise {} has no readable eye height", typeId, e);
+			}
+			return t.getDimensions().height * 0.85f;
+		});
 	}
 
 	/**

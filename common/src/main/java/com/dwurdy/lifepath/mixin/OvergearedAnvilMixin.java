@@ -3,10 +3,8 @@ package com.dwurdy.lifepath.mixin;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.overgeared.OvergearedCompat;
 import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
-import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -78,9 +76,8 @@ public abstract class OvergearedAnvilMixin {
 			if (recipe == null) {
 				return;
 			}
-			Method getResultItem = recipe.getClass()
-					.getMethod("getResultItem", HolderLookup.Provider.class);
-			Object result = getResultItem.invoke(recipe, level.registryAccess());
+			Object result = ((net.minecraft.world.item.crafting.Recipe<?>) recipe)
+					.getResultItem(level.registryAccess());
 			if (!(result instanceof ItemStack stack) || stack.isEmpty()) {
 				return;
 			}
@@ -166,7 +163,7 @@ public abstract class OvergearedAnvilMixin {
 		net.minecraft.resources.ResourceLocation itemId =
 				net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(expected);
 		int preExisting = fromSlot && !preCraft.isEmpty()
-				&& ItemStack.isSameItemSameComponents(preCraft, produced)
+				&& ItemStack.isSameItemSameTags(preCraft, produced)
 				? preCraft.getCount() : 0;
 		int crafted = produced.getCount() - preExisting;
 		if (crafted <= 0) {
@@ -184,7 +181,7 @@ public abstract class OvergearedAnvilMixin {
 					com.dwurdy.lifepath.event.ActivityTypes.SMITHING, itemId,
 					tags, fresh);
 			lifepath$biasForgingQuality(fresh, applied.effectiveQualityTier());
-			produced.applyComponents(fresh.getComponentsPatch());
+			produced.setTag(fresh.getTag());
 			produced.setCount(Math.min(preExisting + fresh.getCount(),
 					produced.getMaxStackSize()));
 			return;

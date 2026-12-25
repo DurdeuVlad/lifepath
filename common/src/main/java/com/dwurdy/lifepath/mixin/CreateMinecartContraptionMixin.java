@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.create.CreateAssemblySupport;
 import net.minecraft.resources.ResourceLocation;
@@ -33,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 		remap = false)
 public abstract class CreateMinecartContraptionMixin {
 
-	@Inject(method = "useOn(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;",
+	@Inject(method = Srg.USE_ON,
 			at = @At("RETURN"), remap = false, require = 0)
 	private void lifepath$onContraptionDeployed(UseOnContext context,
 			CallbackInfoReturnable<InteractionResult> cir) {
@@ -44,7 +45,7 @@ public abstract class CreateMinecartContraptionMixin {
 		}
 		try {
 			CreateAssemblySupport.onDeploy(player, context.getClickedPos(),
-					ResourceLocation.fromNamespaceAndPath("create",
+					new ResourceLocation("create",
 							"minecart_contraption"),
 					"minecart");
 		} catch (Throwable t) {

@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -28,7 +29,7 @@ public abstract class TrottingWagonsMountMixin {
 
 	@WrapOperation(method = "tryMountMob",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/Mob;startRiding(Lnet/minecraft/world/entity/Entity;)Z"),
+					target = "Lnet/minecraft/world/entity/Mob;" + Srg.START_RIDING + "(Lnet/minecraft/world/entity/Entity;)Z"),
 			require = 0)
 	private boolean lifepath$twLoaded(Mob mob, Entity vehicle,
 			Operation<Boolean> original, Player player) {

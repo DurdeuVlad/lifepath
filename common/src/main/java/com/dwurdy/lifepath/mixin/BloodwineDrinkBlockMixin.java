@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.bloodwine.BloodwineTakeSupport;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -36,12 +37,12 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 		remap = false)
 public abstract class BloodwineDrinkBlockMixin {
 
-	@WrapOperation(method = "useItemOn", at = @At(value = "INVOKE",
+	@WrapOperation(method = Srg.USE, at = @At(value = "INVOKE",
 			target = "Lcom/github/kaleidoscope_bloodwine/blockentity/BloodDrinkBlockEntity;"
 					+ "removeItem()Lnet/minecraft/world/item/ItemStack;"),
 			remap = false, require = 0)
 	private ItemStack lifepath$emitOnTake(@Coerce Object drinkBe,
-			Operation<ItemStack> original, ItemStack heldStack, BlockState state,
+			Operation<ItemStack> original, BlockState state,
 			Level level, BlockPos pos, Player player, InteractionHand hand,
 			BlockHitResult hitResult) {
 		ItemStack removed = original.call(drinkBe);

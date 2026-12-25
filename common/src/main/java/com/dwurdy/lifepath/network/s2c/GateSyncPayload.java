@@ -6,10 +6,10 @@ import com.dwurdy.lifepath.network.LifepathNetworking;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -23,14 +23,14 @@ public record GateSyncPayload(List<GateDefinition> gates) implements CustomPacke
 	public static final CustomPacketPayload.Type<GateSyncPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("sync/gates"));
 
-	private static final StreamCodec<RegistryFriendlyByteBuf, Map<ResourceLocation, Integer>> LEVELS =
-			ByteBufCodecs.map(LinkedHashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.VAR_INT);
+	private static final StreamCodec<FriendlyByteBuf, Map<ResourceLocation, Integer>> LEVELS =
+			ByteBufCodecs.map(LinkedHashMap::new, ByteBufCodecs.RESOURCE_LOCATION, ByteBufCodecs.VAR_INT);
 
 	// StreamCodec.composite stops at six fields; a gate has seven.
-	private static final StreamCodec<RegistryFriendlyByteBuf, GateDefinition> GATE = StreamCodec.of(
+	private static final StreamCodec<FriendlyByteBuf, GateDefinition> GATE = StreamCodec.of(
 			(buf, gate) -> {
-				ResourceLocation.STREAM_CODEC.encode(buf, gate.id());
-				ResourceLocation.STREAM_CODEC.encode(buf, gate.skill());
+				ByteBufCodecs.RESOURCE_LOCATION.encode(buf, gate.id());
+				ByteBufCodecs.RESOURCE_LOCATION.encode(buf, gate.skill());
 				LEVELS.encode(buf, gate.breakGates());
 				LEVELS.encode(buf, gate.useGates());
 				LEVELS.encode(buf, gate.attackGates());
@@ -38,12 +38,12 @@ public record GateSyncPayload(List<GateDefinition> gates) implements CustomPacke
 				LEVELS.encode(buf, gate.equipGates());
 			},
 			buf -> new GateDefinition(
-					ResourceLocation.STREAM_CODEC.decode(buf),
-					ResourceLocation.STREAM_CODEC.decode(buf),
+					ByteBufCodecs.RESOURCE_LOCATION.decode(buf),
+					ByteBufCodecs.RESOURCE_LOCATION.decode(buf),
 					LEVELS.decode(buf), LEVELS.decode(buf), LEVELS.decode(buf),
 					LEVELS.decode(buf), LEVELS.decode(buf)));
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, GateSyncPayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, GateSyncPayload> PACKET_CODEC =
 			StreamCodec.composite(GATE.apply(ByteBufCodecs.list()),
 					GateSyncPayload::gates, GateSyncPayload::new);
 

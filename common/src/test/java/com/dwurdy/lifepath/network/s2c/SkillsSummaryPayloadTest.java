@@ -6,8 +6,7 @@ import com.dwurdy.lifepath.network.s2c.SkillsSummaryPayload.SkillCard;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -52,8 +51,8 @@ class SkillsSummaryPayloadTest {
 										0.0, 0.5, "masterwork", true, 0.5, 0.1)),
 						List.of(0, 1, 20, 40, 60, 80, 95)));
 
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		SkillsSummaryPayload.PACKET_CODEC.encode(buf,
 				new SkillsSummaryPayload(List.of(card)));
 		SkillCard d = SkillsSummaryPayload.PACKET_CODEC.decode(buf).skills().get(0);
@@ -80,8 +79,8 @@ class SkillsSummaryPayloadTest {
 				new SkillCard.Progress(1, 5.0, 45.0, 45.0, 0, 0L),
 				new SkillCard.Details(10, "", List.of(), List.of(), List.of(),
 						List.of(), List.of(0, 1, 20, 40, 60, 80, 95)));
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		SkillsSummaryPayload.PACKET_CODEC.encode(buf,
 				new SkillsSummaryPayload(List.of(card)));
 		assertEquals(card, SkillsSummaryPayload.PACKET_CODEC.decode(buf)
@@ -104,8 +103,8 @@ class SkillsSummaryPayloadTest {
 				List.of(card("archery", 1), card("mining", 2), card("smithing", 1)));
 
 		SkillsSummaryPayload update = now.since(before);
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		SkillsSummaryPayload.PACKET_CODEC.encode(buf, update);
 		SkillsSummaryPayload received = SkillsSummaryPayload.PACKET_CODEC.decode(buf);
 

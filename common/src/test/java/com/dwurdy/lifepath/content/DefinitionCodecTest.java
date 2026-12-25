@@ -44,8 +44,8 @@ class DefinitionCodecTest {
 
 		assertEquals(Visibility.HIDDEN, file.visibility());
 		assertEquals(Selection.UNLOCKED, file.selection());
-		assertEquals(Aptitude.A, file.minAptitudes().get(ResourceLocation.fromNamespaceAndPath("lifepath", "foraging")));
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "photosynthetic"), file.dietRules().orElseThrow());
+		assertEquals(Aptitude.A, file.minAptitudes().get(new ResourceLocation("lifepath", "foraging")));
+		assertEquals(new ResourceLocation("lifepath", "photosynthetic"), file.dietRules().orElseThrow());
 	}
 
 	@Test
@@ -63,12 +63,12 @@ class DefinitionCodecTest {
 						}
 						""")).result().orElseThrow();
 
-		assertEquals(3, file.startingSkills().get(ResourceLocation.fromNamespaceAndPath("lifepath", "foraging")));
-		assertEquals(Aptitude.B, file.aptitudes().get(ResourceLocation.fromNamespaceAndPath("lifepath", "foraging")));
-		assertEquals(1.25, file.xpModifiers().get(ResourceLocation.fromNamespaceAndPath("lifepath", "foraging")));
-		assertEquals(0.5, file.decayModifiers().get(ResourceLocation.fromNamespaceAndPath("lifepath", "foraging")));
-		assertEquals(5, file.protectedFloors().get(ResourceLocation.fromNamespaceAndPath("lifepath", "foraging")));
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "keen_eye"), file.signatureRefs().get(0));
+		assertEquals(3, file.startingSkills().get(new ResourceLocation("lifepath", "foraging")));
+		assertEquals(Aptitude.B, file.aptitudes().get(new ResourceLocation("lifepath", "foraging")));
+		assertEquals(1.25, file.xpModifiers().get(new ResourceLocation("lifepath", "foraging")));
+		assertEquals(0.5, file.decayModifiers().get(new ResourceLocation("lifepath", "foraging")));
+		assertEquals(5, file.protectedFloors().get(new ResourceLocation("lifepath", "foraging")));
+		assertEquals(new ResourceLocation("lifepath", "keen_eye"), file.signatureRefs().get(0));
 	}
 
 	@Test
@@ -89,7 +89,7 @@ class DefinitionCodecTest {
 		assertEquals(1, file.milestones().size());
 		assertEquals(10, file.milestones().get(0).level());
 		assertEquals("lifepath.skill.trained_eye", file.milestones().get(0).descriptionKey());
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "e1"), file.milestones().get(0).effectRefs().get(0));
+		assertEquals(new ResourceLocation("lifepath", "e1"), file.milestones().get(0).effectRefs().get(0));
 		assertTrue(file.levelCurve().isEmpty());
 		assertTrue(file.xpSources().isEmpty());
 	}

@@ -3,10 +3,10 @@ package com.dwurdy.lifepath.network.s2c;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
 import java.util.List;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * S2C "highlight these entities" (M4-3). Sent ONLY to the players who should
@@ -19,7 +19,7 @@ public record HighlightEntitiesPayload(List<Integer> entityIds, int durationTick
 		implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<HighlightEntitiesPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("ability/highlight"));
-	public static final StreamCodec<RegistryFriendlyByteBuf, HighlightEntitiesPayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, HighlightEntitiesPayload> PACKET_CODEC =
 			StreamCodec.composite(
 					ByteBufCodecs.INT.apply(ByteBufCodecs.list()),
 					HighlightEntitiesPayload::entityIds,

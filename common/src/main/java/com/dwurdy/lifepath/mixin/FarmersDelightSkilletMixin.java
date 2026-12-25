@@ -1,10 +1,11 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -29,13 +30,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "vectorwing.farmersdelight.common.block.SkilletBlock", remap = false)
 public abstract class FarmersDelightSkilletMixin {
 
-	@Inject(method = "useItemOn",
+	@Inject(method = Srg.USE,
 			at = @At(value = "INVOKE",
 					target = "Lvectorwing/farmersdelight/common/block/entity/SkilletBlockEntity;removeItem()Lnet/minecraft/world/item/ItemStack;"),
 			remap = false, require = 0)
-	private void lifepath$skilletTake(ItemStack held, BlockState state, Level level,
+	private void lifepath$skilletTake(BlockState state, Level level,
 			BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit,
-			CallbackInfoReturnable<ItemInteractionResult> cir) {
+			CallbackInfoReturnable<InteractionResult> cir) {
 		if (level.isClientSide()) {
 			return;
 		}

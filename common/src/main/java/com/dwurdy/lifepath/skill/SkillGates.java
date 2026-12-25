@@ -179,8 +179,7 @@ public final class SkillGates {
 	public static Denial denialForInteract(@Nullable Player player, @Nullable Entity target) {
 		return target == null ? null
 				: scan(player, "interact", GateDefinition::interactGates,
-						tag -> target.getType().builtInRegistryHolder()
-								.is(TagKey.create(Registries.ENTITY_TYPE, tag)));
+						tag -> com.dwurdy.lifepath.util.EntityTags.has(target, tag));
 	}
 
 	/** The first {@code equip} gate this stack fails, or {@code null} when

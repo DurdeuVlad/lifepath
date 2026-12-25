@@ -2,11 +2,11 @@ package com.dwurdy.lifepath.mixin;
 
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.scholar.ScholarScribing;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -26,9 +26,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 		remap = false)
 public abstract class ScholarLecternEditMixin {
 
-	@Inject(method = "handle(Lnet/minecraft/network/protocol/PacketFlow;Lnet/minecraft/world/entity/player/Player;)Z",
+	@Inject(method = "handle(Lio/github/mortuusars/scholar/network/PacketDirection;Lnet/minecraft/world/entity/player/Player;)Z",
 			at = @At("RETURN"), remap = false, require = 0)
-	private void lifepath$onLecternEdit(PacketFlow flow, Player player,
+	private void lifepath$onLecternEdit(@Coerce Object direction, Player player,
 			CallbackInfoReturnable<Boolean> cir) {
 		try {
 			ScholarScribing.emitLecternEdit(this, player, cir.getReturnValueZ());

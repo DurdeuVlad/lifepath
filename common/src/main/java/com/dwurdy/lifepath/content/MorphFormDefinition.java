@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -64,10 +65,9 @@ public record MorphFormDefinition(
 		public static final Codec<MorphFormFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ResourceLocation.CODEC.fieldOf("entity_type").forGetter(MorphFormFile::entityType),
 				Codec.STRING.fieldOf("display_name").forGetter(MorphFormFile::displayName),
-				Codec.STRING.optionalFieldOf("description").forGetter(MorphFormFile::description),
-				Codec.STRING.optionalFieldOf("icon").forGetter(MorphFormFile::icon),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1.0e6))
-						.optionalFieldOf("stats", Map.of()).forGetter(MorphFormFile::stats)
+				StrictCodecs.optional(Codec.STRING, "description").forGetter(MorphFormFile::description),
+				StrictCodecs.optional(Codec.STRING, "icon").forGetter(MorphFormFile::icon),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1.0e6)), "stats", Map.of()).forGetter(MorphFormFile::stats)
 		).apply(instance, MorphFormFile::new));
 	}
 }

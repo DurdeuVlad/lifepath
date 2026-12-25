@@ -59,14 +59,14 @@ class CharacterCommandsTest {
 	@Test
 	void describePrintsEveryPersistedField() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_species"));
-		data.setSpecializationId(ResourceLocation.fromNamespaceAndPath("lifepath", "test_spec"));
-		data.setSkillProgress(ResourceLocation.fromNamespaceAndPath("lifepath", "s"),
+		data.setSpeciesId(new ResourceLocation("lifepath", "test_species"));
+		data.setSpecializationId(new ResourceLocation("lifepath", "test_spec"));
+		data.setSkillProgress(new ResourceLocation("lifepath", "s"),
 				new SkillProgress(12.5, 3, 4, 2, Aptitude.A, 1_700_000_000_000L));
-		data.addId(PlayerCharacterData.ListKind.TRAITS, ResourceLocation.fromNamespaceAndPath("lifepath", "t1"));
-		data.addId(PlayerCharacterData.ListKind.UNLOCKS, ResourceLocation.fromNamespaceAndPath("lifepath", "u1"));
-		data.setResource(ResourceLocation.fromNamespaceAndPath("lifepath", "mana"), new ResourceState(5.0, 0.0, 10.0));
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "ab"), 1500L);
+		data.addId(PlayerCharacterData.ListKind.TRAITS, new ResourceLocation("lifepath", "t1"));
+		data.addId(PlayerCharacterData.ListKind.UNLOCKS, new ResourceLocation("lifepath", "u1"));
+		data.setResource(new ResourceLocation("lifepath", "mana"), new ResourceState(5.0, 0.0, 10.0));
+		data.setCooldown(new ResourceLocation("lifepath", "ab"), 1500L);
 
 		List<Component> lines = CharacterCommands.describe(data, 1000L);
 		String all = lines.stream().map(Component::getString).reduce("", (a, b) -> a + "\n" + b);
@@ -88,7 +88,7 @@ class CharacterCommandsTest {
 	@Test
 	void describeShowsExpiredCooldownsAsExpired() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setCooldown(ResourceLocation.fromNamespaceAndPath("lifepath", "ab"), 500L);
+		data.setCooldown(new ResourceLocation("lifepath", "ab"), 500L);
 
 		String all = CharacterCommands.describe(data, 1000L).stream()
 				.map(Component::getString).reduce("", (a, b) -> a + "\n" + b);
@@ -99,8 +99,8 @@ class CharacterCommandsTest {
 	@Test
 	void modelResetRestoresDefaults() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
-		data.setSpeciesId(ResourceLocation.fromNamespaceAndPath("lifepath", "x"));
-		data.setSkillProgress(ResourceLocation.fromNamespaceAndPath("lifepath", "s"),
+		data.setSpeciesId(new ResourceLocation("lifepath", "x"));
+		data.setSkillProgress(new ResourceLocation("lifepath", "s"),
 				new SkillProgress(9.0, 2, 2, 1, Aptitude.S, 5L));
 		data.setDataVersion(0);
 

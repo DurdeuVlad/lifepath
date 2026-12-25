@@ -330,23 +330,22 @@ public final class SelectionService {
 	 */
 	private static List<Component> morphDetails(MorphFormDefinition def) {
 		List<Component> lines = new ArrayList<>();
-		// getHolder, not get: ENTITY_TYPE is a DefaultedRegistry — get()
+		// getOptional, not get: ENTITY_TYPE is a DefaultedRegistry — get()
 		// answers AIR for unknown ids rather than null.
-		var entityType = BuiltInRegistries.ENTITY_TYPE.getHolder(def.entityType())
+		var entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(def.entityType())
 				.orElse(null);
 		if (entityType != null) {
-			lines.add(Component.translatable(entityType.value().getDescriptionId()));
+			lines.add(Component.translatable(entityType.getDescriptionId()));
 		}
 		for (var stat : def.stats().entrySet()) {
-			var holder = BuiltInRegistries.ATTRIBUTE.getHolder(stat.getKey())
-					.orElse(null);
+			var holder = com.dwurdy.lifepath.attribute.ModAttributes.find(stat.getKey());
 			if (holder == null) {
 				continue;
 			}
 			double v = stat.getValue();
 			String value = v == Math.rint(v) ? Long.toString((long) v)
 					: String.format(java.util.Locale.ROOT, "%.2f", v);
-			lines.add(Component.translatable(holder.value().getDescriptionId())
+			lines.add(Component.translatable(holder.getDescriptionId())
 					.append(Component.literal(": " + value)));
 		}
 		return cap(lines);

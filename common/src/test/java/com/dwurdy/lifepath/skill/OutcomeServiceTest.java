@@ -254,7 +254,7 @@ class OutcomeServiceTest {
 	}
 
 	private static ResourceLocation rl(String ns, String path) {
-		return ResourceLocation.fromNamespaceAndPath(ns, path);
+		return new ResourceLocation(ns, path);
 	}
 
 	private static void skillsConfig(java.nio.file.Path dir, boolean penalties, String stamps)
@@ -312,10 +312,10 @@ class OutcomeServiceTest {
 					net.minecraft.world.item.Items.IRON_SWORD);
 			OutcomeService.applyDrop("Ana", random, master, ore);
 			OutcomeService.applyDrop("Ana", random, master, sword);
-			assertTrue(net.minecraft.world.item.ItemStack.isSameItemSameComponents(ore,
+			assertTrue(net.minecraft.world.item.ItemStack.isSameItemSameTags(ore,
 					new net.minecraft.world.item.ItemStack(
 							net.minecraft.world.item.Items.RAW_IRON)));
-			assertTrue(sword.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
+			assertTrue(sword.hasTag());
 		} finally {
 			com.dwurdy.lifepath.config.LifepathConfig.resetForTests();
 		}

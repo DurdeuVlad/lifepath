@@ -7,12 +7,9 @@ import com.dwurdy.lifepath.event.ActivityTypes;
 import com.dwurdy.lifepath.platform.Platform;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -25,7 +22,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.FireworkRocketItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.InstrumentItem;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.RecordItem;
 import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -90,13 +89,13 @@ public final class VanillaCareProducers {
 					BuiltInRegistries.BLOCK.getKey(state.getBlock()), Set.of());
 		} else if (state.getBlock() instanceof JukeboxBlock
 				&& !state.getValue(JukeboxBlock.HAS_RECORD)
-				&& held.has(DataComponents.JUKEBOX_PLAYABLE)) {
+				&& held.getItem() instanceof RecordItem) {
 			playTune(player, held);
 		}
 	}
 
 	private static void onUseItem(ServerPlayer player, ItemStack held) {
-		if (held.has(DataComponents.INSTRUMENT)) {
+		if (held.getItem() instanceof InstrumentItem) {
 			playTune(player, held);
 		} else if (held.is(Items.SPYGLASS)) {
 			LivingEntity subject = lookedAt(player);
@@ -158,7 +157,8 @@ public final class VanillaCareProducers {
 		}
 		boolean healing = false;
 		for (MobEffectInstance effect : effects) {
-			healing |= effect.is(MobEffects.HEAL) || effect.is(MobEffects.REGENERATION);
+			healing |= effect.getEffect() == MobEffects.HEAL
+					|| effect.getEffect() == MobEffects.REGENERATION;
 		}
 		if (!healing) {
 			return;
@@ -188,8 +188,7 @@ public final class VanillaCareProducers {
 	}
 
 	private static Set<ResourceLocation> typeTags(Entity entity) {
-		return entity.getType().builtInRegistryHolder().tags()
-				.map(TagKey::location).collect(Collectors.toUnmodifiableSet());
+		return com.dwurdy.lifepath.util.EntityTags.of(entity);
 	}
 
 	private static boolean isAutomation(ServerPlayer player) {

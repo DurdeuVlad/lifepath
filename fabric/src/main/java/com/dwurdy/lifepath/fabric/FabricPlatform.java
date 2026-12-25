@@ -26,9 +26,9 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.core.BlockPos;
@@ -108,14 +108,14 @@ public final class FabricPlatform implements PlatformServices {
 	@Override
 	public <T extends CustomPacketPayload> void registerS2C(
 			CustomPacketPayload.Type<T> id,
-			StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+			StreamCodec<? super FriendlyByteBuf, T> codec) {
 		PayloadTypeRegistry.playS2C().register(id, codec);
 	}
 
 	@Override
 	public <T extends CustomPacketPayload> void registerC2S(
 			CustomPacketPayload.Type<T> id,
-			StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+			StreamCodec<? super FriendlyByteBuf, T> codec) {
 		PayloadTypeRegistry.playC2S().register(id, codec);
 	}
 

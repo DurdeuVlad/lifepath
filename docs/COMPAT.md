@@ -83,7 +83,7 @@ Pack authors add foreign items to Lifepath tags — proven by
 result carrying `#lifepath:forged_outputs` translates with zero Java):
 
 ```jsonc
-// data/lifepath/tags/item/forged_outputs.json
+// data/lifepath/tags/items/forged_outputs.json
 { "id": "mymod:forged_ingot", "required": false }
 ```
 

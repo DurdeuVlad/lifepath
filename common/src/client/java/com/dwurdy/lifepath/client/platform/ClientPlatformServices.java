@@ -2,11 +2,10 @@ package com.dwurdy.lifepath.client.platform;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -53,6 +52,6 @@ public interface ClientPlatformServices {
 
 	@FunctionalInterface
 	interface HudRenderListener {
-		void render(GuiGraphics graphics, DeltaTracker delta);
+		void render(GuiGraphics graphics, float partialTick);
 	}
 }

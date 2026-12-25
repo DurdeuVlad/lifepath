@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,11 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Attributed to whoever takes the meal.
  */
 @Pseudo
-@Mixin(targets = "com.baisylia.cookscollection.block.entity.screen.ModResultSlot",
+@Mixin(targets = "com.baisylia.cookscollection.screen.slot.ModResultSlot",
 		remap = false)
 public abstract class CooksCollectionOvenMixin {
 
-	@Inject(method = "onTake", at = @At("TAIL"), remap = false, require = 0)
+	@Inject(method = Srg.ON_TAKE, at = @At("TAIL"), remap = false, require = 0)
 	private void lifepath$ovenTake(Player player, ItemStack stack, CallbackInfo ci) {
 		VanillaGameplayProducers.onCraftOutput(player, stack);
 	}

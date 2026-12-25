@@ -17,10 +17,10 @@ import net.minecraft.network.chat.Component;
  * condition changes become messages; first sync is a silent baseline.
  */
 class FeedbackServiceTest {
-	private static final ResourceLocation ICE = ResourceLocation.parse("lifepath:iceborn");
-	private static final ResourceLocation HUMAN = ResourceLocation.parse("lifepath:human");
-	private static final ResourceLocation MINER = ResourceLocation.parse("lifepath:miner");
-	private static final ResourceLocation CHILL = ResourceLocation.parse("lifepath:chilled");
+	private static final ResourceLocation ICE = new ResourceLocation("lifepath:iceborn");
+	private static final ResourceLocation HUMAN = new ResourceLocation("lifepath:human");
+	private static final ResourceLocation MINER = new ResourceLocation("lifepath:miner");
+	private static final ResourceLocation CHILL = new ResourceLocation("lifepath:chilled");
 
 	private static FeedbackService.Prev prev(PlayerCharacterData d) {
 		// Prev is private — construct through the public diff seam's shape.

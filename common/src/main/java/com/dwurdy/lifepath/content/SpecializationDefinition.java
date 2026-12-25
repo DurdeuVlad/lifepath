@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.dwurdy.lifepath.skill.Aptitude;
@@ -92,16 +93,16 @@ public record SpecializationDefinition(
 
 		public static final Codec<SpecializationDefinitionFile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.STRING.fieldOf("display_name").forGetter(SpecializationDefinitionFile::displayName),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(0, 10000)).optionalFieldOf("starting_skills", Map.of()).forGetter(SpecializationDefinitionFile::startingSkills),
-				Codec.unboundedMap(ResourceLocation.CODEC, Aptitude.CODEC).optionalFieldOf("aptitudes", Map.of()).forGetter(SpecializationDefinitionFile::aptitudes),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 100.0)).optionalFieldOf("xp_modifiers", Map.of()).forGetter(SpecializationDefinitionFile::xpModifiers),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1.0)).optionalFieldOf("decay_modifiers", Map.of()).forGetter(SpecializationDefinitionFile::decayModifiers),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(0, 10000)).optionalFieldOf("protected_floors", Map.of()).forGetter(SpecializationDefinitionFile::protectedFloors),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("signature", List.of()).forGetter(SpecializationDefinitionFile::signatureRefs),
-			Codec.doubleRange(0.0, 100.0).optionalFieldOf("capacity_multiplier", 1.0).forGetter(SpecializationDefinitionFile::capacityMultiplier),
-			Codec.STRING.optionalFieldOf("icon").forGetter(SpecializationDefinitionFile::icon),
-			Codec.STRING.listOf().optionalFieldOf("strengths", List.of()).forGetter(SpecializationDefinitionFile::strengths),
-			Codec.STRING.listOf().optionalFieldOf("weaknesses", List.of()).forGetter(SpecializationDefinitionFile::weaknesses)
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(0, 10000)), "starting_skills", Map.of()).forGetter(SpecializationDefinitionFile::startingSkills),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Aptitude.CODEC), "aptitudes", Map.of()).forGetter(SpecializationDefinitionFile::aptitudes),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 100.0)), "xp_modifiers", Map.of()).forGetter(SpecializationDefinitionFile::xpModifiers),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1.0)), "decay_modifiers", Map.of()).forGetter(SpecializationDefinitionFile::decayModifiers),
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(0, 10000)), "protected_floors", Map.of()).forGetter(SpecializationDefinitionFile::protectedFloors),
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "signature", List.of()).forGetter(SpecializationDefinitionFile::signatureRefs),
+			StrictCodecs.optional(Codec.doubleRange(0.0, 100.0), "capacity_multiplier", 1.0).forGetter(SpecializationDefinitionFile::capacityMultiplier),
+			StrictCodecs.optional(Codec.STRING, "icon").forGetter(SpecializationDefinitionFile::icon),
+			StrictCodecs.optional(Codec.STRING.listOf(), "strengths", List.of()).forGetter(SpecializationDefinitionFile::strengths),
+			StrictCodecs.optional(Codec.STRING.listOf(), "weaknesses", List.of()).forGetter(SpecializationDefinitionFile::weaknesses)
 		).apply(instance, SpecializationDefinitionFile::new));
 	}
 }

@@ -3,7 +3,7 @@ package com.dwurdy.lifepath.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.dwurdy.lifepath.LifepathMod;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 import org.junit.jupiter.api.Test;
 
 class LifepathNetworkingTest {

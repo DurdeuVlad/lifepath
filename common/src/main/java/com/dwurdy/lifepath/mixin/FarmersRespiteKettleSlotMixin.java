@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.farmersrespite.FarmersRespiteTakeSupport;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -22,11 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * the taking player; hopper extraction bypasses the slot entirely.
  */
 @Pseudo
-@Mixin(targets = "com.farmersrespite.common.block.entity.container.KettleResultSlot",
+@Mixin(targets = "umpaz.farmersrespite.common.block.entity.container.KettleResultSlot",
 		remap = false)
 public abstract class FarmersRespiteKettleSlotMixin {
 
-	@Inject(method = "onTake", at = @At("TAIL"), remap = false, require = 0)
+	@Inject(method = Srg.ON_TAKE, at = @At("TAIL"), remap = false, require = 0)
 	private void lifepath$emitOnTake(Player player, ItemStack stack,
 			CallbackInfo ci) {
 		FarmersRespiteTakeSupport.emitBrewedTake(player, stack);

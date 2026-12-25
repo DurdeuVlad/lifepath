@@ -94,7 +94,7 @@ public final class KaleidoscopeTakeSupport {
 			int unaccounted = b.getCount();
 			for (int i = 0; i < remaining.size() && unaccounted > 0; i++) {
 				ItemStack a = remaining.get(i);
-				if (!a.isEmpty() && ItemStack.isSameItemSameComponents(b, a)) {
+				if (!a.isEmpty() && ItemStack.isSameItemSameTags(b, a)) {
 					int consumed = Math.min(a.getCount(), unaccounted);
 					unaccounted -= consumed;
 					if (consumed >= a.getCount()) {

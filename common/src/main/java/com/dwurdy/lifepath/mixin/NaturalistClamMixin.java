@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -24,11 +25,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * consumes but is gated out (creative-only tooling).
  */
 @Pseudo
-@Mixin(targets = "com.crispytwig.naturalist.server.entity.mob.Clam",
+@Mixin(targets = "com.crispytwig.naturalist.world.entity.animal.clam.Clam",
 		remap = false)
 public abstract class NaturalistClamMixin {
 
-	@Inject(method = "mobInteract", at = @At("TAIL"), require = 0)
+	@Inject(method = Srg.MOB_INTERACT, at = @At("TAIL"), require = 0)
 	private void lifepath$natClamTaken(Player player, InteractionHand hand,
 			CallbackInfoReturnable<InteractionResult> cir) {
 		if (!cir.getReturnValue().consumesAction()

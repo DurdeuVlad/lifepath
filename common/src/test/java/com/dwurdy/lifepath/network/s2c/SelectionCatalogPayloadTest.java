@@ -6,8 +6,7 @@ import com.dwurdy.lifepath.network.s2c.SelectionCatalogPayload.Entry;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -46,7 +45,7 @@ class SelectionCatalogPayloadTest {
 						"lifepath:textures/gui/specialization/smith.png",
 						List.of(Component.translatable(
 								"text.lifepath.detail.skill_start_apt",
-								"smithing", 20, "A")),
+								"smithing", "20", "A")),
 						Entry.AVAILABLE)),
 				List.of(new Entry("lifepath:fox", Component.literal("Fox"),
 								Component.literal("Sneaky."),
@@ -55,8 +54,8 @@ class SelectionCatalogPayloadTest {
 						Entry.AVAILABLE)),
 				java.util.Set.of("lifepath:anima"));
 
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		SelectionCatalogPayload.PACKET_CODEC.encode(buf, p);
 		SelectionCatalogPayload d = SelectionCatalogPayload.PACKET_CODEC.decode(buf);
 
@@ -70,8 +69,8 @@ class SelectionCatalogPayloadTest {
 
 	@Test
 	void emptyPayloadRoundTrips() {
-		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-				Unpooled.buffer(), RegistryAccess.EMPTY);
+		FriendlyByteBuf buf = new FriendlyByteBuf(
+				Unpooled.buffer());
 		SelectionCatalogPayload p = SelectionCatalogPayload.empty();
 		SelectionCatalogPayload.PACKET_CODEC.encode(buf, p);
 		SelectionCatalogPayload d = SelectionCatalogPayload.PACKET_CODEC.decode(buf);

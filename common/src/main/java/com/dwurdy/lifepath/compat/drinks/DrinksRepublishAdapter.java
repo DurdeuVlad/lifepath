@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
  * the taken stack's real item tags ({@code output.getTags()} mapped to
  * locations — see {@code VanillaGameplayProducers.onCraftOutput}), and item
  * tag membership includes datapack-loaded tags, so a drink listed in
- * {@code data/lifepath/tags/item/brewable_drinks.json} already carries the
+ * {@code data/lifepath/tags/items/brewable_drinks.json} already carries the
  * marker on its crafting event. No emitter changes are needed and the
  * adapter never resolves registries — the event's tag set is the whole
  * contract, so pack data owns which outputs count as brewed drinks.
@@ -52,7 +52,7 @@ public final class DrinksRepublishAdapter implements ExternalActivityAdapter {
 	/**
 	 * The datapack tag marker — a crafting event whose tag set contains this
 	 * is republished as brewing. Data file:
-	 * {@code data/lifepath/tags/item/brewable_drinks.json}.
+	 * {@code data/lifepath/tags/items/brewable_drinks.json}.
 	 */
 	public static final ResourceLocation BREWABLE_DRINKS =
 			LifepathMod.id("brewable_drinks");

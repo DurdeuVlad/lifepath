@@ -16,8 +16,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class SkillServiceTest {
-	private static final ResourceLocation MINING = ResourceLocation.fromNamespaceAndPath("lifepath", "mining");
-	private static final ResourceLocation UNKNOWN = ResourceLocation.fromNamespaceAndPath("lifepath", "does_not_exist");
+	private static final ResourceLocation MINING = new ResourceLocation("lifepath", "mining");
+	private static final ResourceLocation UNKNOWN = new ResourceLocation("lifepath", "does_not_exist");
 
 	private static void registerSkill(ResourceLocation id, int maxLevel) {
 		SkillDefinition.SkillDefinitionFile file = SkillDefinition.SkillDefinitionFile.CODEC

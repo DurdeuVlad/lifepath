@@ -60,7 +60,7 @@ public abstract class CreateStationAssembleMixin {
 				return;
 			}
 			CreateAssemblySupport.onAssembleRequest(player, self.getBlockPos(),
-					ResourceLocation.fromNamespaceAndPath("create",
+					new ResourceLocation("create",
 							"track_station"),
 					"station");
 		} catch (Throwable t) {

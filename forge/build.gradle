@@ -1,0 +1,120 @@
+plugins {
+	id 'net.neoforged.moddev.legacyforge' version "${mdg_version}"
+}
+
+// Forge 1.20.1. Players' Forge runs SRG names, so common's sources are
+// compiled here and the finished jar is reobfuscated, mixin refmap included.
+legacyForge {
+	version = "${minecraft_version}-${forge_version}"
+
+	runs {
+		client {
+			client()
+			// Auto-join the dev dedicated server for live verification;
+			// pairs with online-mode=false in run/server.properties.
+			programArguments.addAll('--quickPlayMultiplayer',
+					providers.gradleProperty('server').getOrElse('localhost:25565'),
+					'--width', '1280', '--height', '720')
+		}
+		client2 {
+			client()
+			// Second distinct player for two-client sync checks.
+			programArguments.addAll('--username', 'Dev2',
+					'--uuid', '380df991-f603-344c-a090-369bad2a924b',
+					'--quickPlayMultiplayer', 'localhost:25565')
+		}
+		server {
+			server()
+		}
+	}
+
+	mods {
+		lifepath {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+repositories {
+	maven { url = 'https://maven.neoforged.net/releases/' }
+	mavenCentral()
+}
+
+evaluationDependsOn(':common')
+def commonMain = project(':common').sourceSets.main
+def commonClient = project(':common').sourceSets.client
+
+sourceSets {
+	main {
+		java {
+			srcDirs commonMain.java.srcDirs, commonClient.java.srcDirs
+		}
+	}
+}
+
+mixin {
+	add sourceSets.main, 'lifepath.refmap.json'
+	config 'lifepath.mixins.json'
+	config 'lifepath.client.mixins.json'
+	config 'lifepath.compat.mixins.json'
+}
+
+dependencies {
+	annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
+
+	// Forge 47 does not ship MixinExtras (Fabric Loader does): bundle it.
+	compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+	annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+	implementation "io.github.llamalad7:mixinextras-forge:${mixinextras_version}"
+	jarJar("io.github.llamalad7:mixinextras-forge") {
+		version {
+			strictly "[${mixinextras_version},)"
+			prefer "${mixinextras_version}"
+		}
+	}
+	compileOnly "org.jetbrains:annotations:24.1.0"
+	// TOML config parsing uses the night-config that Forge ships.
+}
+
+processResources {
+	// Common's processed resources: datapack, assets, generated lang files.
+	from commonMain.output.resourcesDir
+	from commonClient.output.resourcesDir
+	dependsOn ':common:processResources', ':common:processClientResources'
+	inputs.property "version", project.version
+	filesMatching("META-INF/mods.toml") {
+		expand "version": project.version
+	}
+}
+
+java {
+	withSourcesJar()
+}
+
+base {
+	archivesName = "${archives_base_name}"
+}
+
+// Artifact names: lifepath-<ver>-forge.jar is the reobfuscated jar players
+// install; the jar in Mojang names is a build product, kept in devlibs.
+def finalName = "${archives_base_name}-${project.version}"
+tasks.named('jar') {
+	archiveClassifier = 'forge-dev'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+	manifest {
+		attributes 'MixinConfigs': 'lifepath.mixins.json,lifepath.client.mixins.json,lifepath.compat.mixins.json',
+				'Implementation-Title': 'Lifepath',
+				'Implementation-Version': project.version
+	}
+	// LGPL-3.0 §4(b): object code must ship with copies of both the LGPL
+	// and the GPL it extends; NOTICE carries the copyright statement.
+	from rootProject.files("LICENSE", "LICENSE.GPL", "NOTICE")
+}
+tasks.named('reobfJar') {
+	archiveFileName = "${finalName}-forge.jar"
+	destinationDirectory = layout.buildDirectory.dir('libs')
+}
+tasks.named('sourcesJar') {
+	archiveClassifier = 'forge-sources'
+	duplicatesStrategy = 'exclude'
+}

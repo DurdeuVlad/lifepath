@@ -27,9 +27,8 @@ public abstract class PlayerMorphMixin implements MorphDisguised {
 			SynchedEntityData.defineId(Player.class, EntityDataSerializers.STRING);
 
 	@Inject(method = "defineSynchedData", at = @At("TAIL"))
-	private void lifepath$defineMorphData(SynchedEntityData.Builder builder,
-			CallbackInfo ci) {
-		builder.define(lifepath$MORPH_ENTITY_TYPE, "");
+	private void lifepath$defineMorphData(CallbackInfo ci) {
+		((Entity) (Object) this).getEntityData().define(lifepath$MORPH_ENTITY_TYPE, "");
 	}
 
 	/** Parse cache for {@link #lifepath$morphTypeId()} — the raw synced

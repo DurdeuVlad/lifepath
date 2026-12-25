@@ -4,7 +4,7 @@ import com.dwurdy.lifepath.client.platform.ClientPlatform;
 import com.dwurdy.lifepath.platform.ClientOnly;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * Client-side counterpart of {@code LifepathNetworking}: registers receivers

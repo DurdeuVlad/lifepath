@@ -4,12 +4,11 @@ import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.network.LifepathNetworking;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.dwurdy.lifepath.network.wire.ByteBufCodecs;
+import com.dwurdy.lifepath.network.wire.StreamCodec;
+import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
 
 /**
  * Server-resolved display strings for the M6-1 character screen
@@ -46,12 +45,12 @@ public record IdentitySummaryPayload(IdentityCore identity,
 	 */
 	public record Entry(String id, Component name, String icon,
 			Component description) {
-		public static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC =
+		public static final StreamCodec<FriendlyByteBuf, Entry> CODEC =
 				StreamCodec.composite(
 						ByteBufCodecs.STRING_UTF8, Entry::id,
-						ComponentSerialization.TRUSTED_STREAM_CODEC, Entry::name,
+						ByteBufCodecs.COMPONENT, Entry::name,
 						ByteBufCodecs.STRING_UTF8, Entry::icon,
-						ComponentSerialization.TRUSTED_STREAM_CODEC,
+						ByteBufCodecs.COMPONENT,
 								Entry::description,
 						Entry::new);
 	}
@@ -63,14 +62,14 @@ public record IdentitySummaryPayload(IdentityCore identity,
 	 */
 	public record AbilityEntry(String id, Component name, String icon,
 			boolean active, Component description) {
-		public static final StreamCodec<RegistryFriendlyByteBuf, AbilityEntry> CODEC =
+		public static final StreamCodec<FriendlyByteBuf, AbilityEntry> CODEC =
 				StreamCodec.composite(
 						ByteBufCodecs.STRING_UTF8, AbilityEntry::id,
-						ComponentSerialization.TRUSTED_STREAM_CODEC,
+						ByteBufCodecs.COMPONENT,
 								AbilityEntry::name,
 						ByteBufCodecs.STRING_UTF8, AbilityEntry::icon,
 						ByteBufCodecs.BOOL, AbilityEntry::active,
-						ComponentSerialization.TRUSTED_STREAM_CODEC,
+						ByteBufCodecs.COMPONENT,
 								AbilityEntry::description,
 						AbilityEntry::new);
 	}
@@ -87,11 +86,11 @@ public record IdentitySummaryPayload(IdentityCore identity,
 		public static final MorphView EMPTY =
 				new MorphView("", "", Component.empty(), "", false);
 
-		static final StreamCodec<RegistryFriendlyByteBuf, MorphView> CODEC =
+		static final StreamCodec<FriendlyByteBuf, MorphView> CODEC =
 				StreamCodec.composite(
 						ByteBufCodecs.STRING_UTF8, MorphView::formId,
 						ByteBufCodecs.STRING_UTF8, MorphView::entityType,
-						ComponentSerialization.TRUSTED_STREAM_CODEC, MorphView::name,
+						ByteBufCodecs.COMPONENT, MorphView::name,
 						ByteBufCodecs.STRING_UTF8, MorphView::icon,
 						ByteBufCodecs.BOOL, MorphView::active,
 						MorphView::new);
@@ -100,14 +99,14 @@ public record IdentitySummaryPayload(IdentityCore identity,
 	/** Static display info for one resource def (M6-3 HUD; icon added M12-3). */
 	public record ResourceDisplay(String id, Component name, double defaultValue,
 			int restBandIndex, List<Component> bandNames, String icon) {
-		static final StreamCodec<RegistryFriendlyByteBuf, ResourceDisplay> CODEC =
+		static final StreamCodec<FriendlyByteBuf, ResourceDisplay> CODEC =
 				StreamCodec.composite(
 						ByteBufCodecs.STRING_UTF8, ResourceDisplay::id,
-						ComponentSerialization.TRUSTED_STREAM_CODEC,
+						ByteBufCodecs.COMPONENT,
 								ResourceDisplay::name,
 						ByteBufCodecs.DOUBLE, ResourceDisplay::defaultValue,
 						ByteBufCodecs.INT, ResourceDisplay::restBandIndex,
-						ComponentSerialization.TRUSTED_STREAM_CODEC
+						ByteBufCodecs.COMPONENT
 								.apply(ByteBufCodecs.list()),
 								ResourceDisplay::bandNames,
 						ByteBufCodecs.STRING_UTF8, ResourceDisplay::icon,
@@ -122,39 +121,39 @@ public record IdentitySummaryPayload(IdentityCore identity,
 			String specId, Component specName, String specIcon,
 			java.util.List<Component> speciesKit) {
 		// Mixed arity — past PacketCodec.tuple's arity, so write it out.
-		private static final StreamCodec<RegistryFriendlyByteBuf, IdentityCore> CORE_CODEC =
+		private static final StreamCodec<FriendlyByteBuf, IdentityCore> CORE_CODEC =
 				StreamCodec.of(
 						(buf, c) -> {
 							ByteBufCodecs.STRING_UTF8.encode(buf, c.speciesId());
-							ComponentSerialization.TRUSTED_STREAM_CODEC
+							ByteBufCodecs.COMPONENT
 									.encode(buf, c.speciesName());
-							ComponentSerialization.TRUSTED_STREAM_CODEC
+							ByteBufCodecs.COMPONENT
 									.encode(buf, c.speciesDescription());
 							ByteBufCodecs.STRING_UTF8.encode(buf, c.speciesIcon());
 							ByteBufCodecs.STRING_UTF8.encode(buf, c.specId());
-							ComponentSerialization.TRUSTED_STREAM_CODEC
+							ByteBufCodecs.COMPONENT
 									.encode(buf, c.specName());
 							ByteBufCodecs.STRING_UTF8.encode(buf, c.specIcon());
-							ComponentSerialization.TRUSTED_STREAM_CODEC
+							ByteBufCodecs.COMPONENT
 									.apply(ByteBufCodecs.list())
 									.encode(buf, c.speciesKit());
 						},
 						buf -> new IdentityCore(
 								ByteBufCodecs.STRING_UTF8.decode(buf),
-								ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
-								ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
+								ByteBufCodecs.COMPONENT.decode(buf),
+								ByteBufCodecs.COMPONENT.decode(buf),
 								ByteBufCodecs.STRING_UTF8.decode(buf),
 								ByteBufCodecs.STRING_UTF8.decode(buf),
-								ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
+								ByteBufCodecs.COMPONENT.decode(buf),
 								ByteBufCodecs.STRING_UTF8.decode(buf),
-								ComponentSerialization.TRUSTED_STREAM_CODEC
+								ByteBufCodecs.COMPONENT
 										.apply(ByteBufCodecs.list()).decode(buf)));
 	}
 
 	public static final CustomPacketPayload.Type<IdentitySummaryPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("sync/identity"));
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, IdentitySummaryPayload> PACKET_CODEC =
+	public static final StreamCodec<FriendlyByteBuf, IdentitySummaryPayload> PACKET_CODEC =
 			StreamCodec.composite(
 					IdentityCore.CORE_CODEC, IdentitySummaryPayload::identity,
 					Entry.CODEC.apply(ByteBufCodecs.list()),

@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.compat.tobacconist.TobacconistTakeSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -9,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Tobacconist hanging-bundle break harvest → crafting XP (NeoForge-only,
@@ -30,11 +31,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 		remap = false)
 public abstract class TobacconistHangingTobaccoMixin {
 
-	@Inject(method = "playerWillDestroy", at = @At("HEAD"), remap = false,
+	@Inject(method = Srg.PLAYER_WILL_DESTROY, at = @At("HEAD"), remap = false,
 			require = 0)
 	private void lifepath$emitBundleHarvest(Level level, BlockPos pos,
 			BlockState state, Player player,
-			CallbackInfoReturnable<BlockState> cir) {
+			CallbackInfo cir) {
 		if (level.isClientSide() || player == null || player.isCreative()) {
 			return;
 		}

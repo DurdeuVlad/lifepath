@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.HusbandryProducers;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -39,7 +40,7 @@ public abstract class TrottingWagonsLoadMixin {
 	/** Sneak-click load: mob → wagon seat. */
 	@WrapOperation(method = "lambda$onEntityInteract$1",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/Entity;startRiding(Lnet/minecraft/world/entity/Entity;)Z"),
+					target = "Lnet/minecraft/world/entity/Entity;" + Srg.START_RIDING + "(Lnet/minecraft/world/entity/Entity;)Z"),
 			require = 0)
 	private static boolean lifepath$twLoadedEntity(Entity rider, Entity wagon,
 			Operation<Boolean> original, Level level, Entity entity,
@@ -54,7 +55,7 @@ public abstract class TrottingWagonsLoadMixin {
 	/** Sneak-click unload: riding mob leaves the wagon. */
 	@WrapOperation(method = "onEntityInteract",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/Entity;stopRiding()V"),
+					target = "Lnet/minecraft/world/entity/Entity;" + Srg.STOP_RIDING + "()V"),
 			require = 0)
 	private static void lifepath$twUnloadedEntity(Entity rider,
 			Operation<Void> original, @Coerce Object event) {

@@ -145,7 +145,7 @@ class DamageTakenTest {
 				var parsed = AbilityDefinition.AbilityFile.CODEC.parse(JsonOps.INSTANCE,
 						JsonParser.parseString(Files.readString(f))).result()
 						.orElseThrow(() -> new AssertionError(f + " failed to parse"));
-				ResourceLocation id = ResourceLocation.fromNamespaceAndPath("lifepath",
+				ResourceLocation id = new ResourceLocation("lifepath",
 						f.getFileName().toString().replace(".json", ""));
 				var def = LifepathContent.decodeAbility(id, parsed);
 				assertTrue(AbilityVocabulary.unknownNodeTypes(def).isEmpty(),

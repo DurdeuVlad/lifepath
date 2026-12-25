@@ -177,8 +177,8 @@ public final class AttunementService {
 	private static boolean entityMatches(Entity entity, String idOrTag) {
 		if (idOrTag.startsWith("#")) {
 			ResourceLocation tagId = ResourceLocation.tryParse(idOrTag.substring(1));
-			return tagId != null && entity.getType().builtInRegistryHolder()
-					.is(TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), tagId));
+			return tagId != null && com.dwurdy.lifepath.util.EntityTags
+					.has(entity, tagId);
 		}
 		ResourceLocation id = ResourceLocation.tryParse(idOrTag);
 		return id != null && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).equals(id);

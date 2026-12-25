@@ -17,7 +17,7 @@ class GateDefinitionTest {
 				JsonParser.parseString("{\"skill\": \"lifepath:mining\"}"))
 				.result().orElseThrow();
 
-		assertEquals(ResourceLocation.fromNamespaceAndPath("lifepath", "mining"),
+		assertEquals(new ResourceLocation("lifepath", "mining"),
 				file.skill());
 		assertTrue(file.breakGates().isEmpty());
 		assertTrue(file.useGates().isEmpty());
@@ -41,14 +41,14 @@ class GateDefinitionTest {
 						""")).result().orElseThrow();
 
 		assertEquals(20, file.breakGates()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "ore_tier_iron")));
+				.get(new ResourceLocation("lifepath", "ore_tier_iron")));
 		assertEquals(2, file.useGates().size());
 		assertEquals(40, file.attackGates()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "weapon_tier_diamond")));
+				.get(new ResourceLocation("lifepath", "weapon_tier_diamond")));
 		assertEquals(30, file.interactGates()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "husbandry_exotic")));
+				.get(new ResourceLocation("lifepath", "husbandry_exotic")));
 		assertEquals(50, file.equipGates()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "armor_tier_diamond")));
+				.get(new ResourceLocation("lifepath", "armor_tier_diamond")));
 	}
 
 	@Test
@@ -69,7 +69,7 @@ class GateDefinitionTest {
 				JsonParser.parseString("{\"skill\": \"lifepath:mining\"}"))
 				.result().orElseThrow();
 		assertThrows(IllegalArgumentException.class, () -> GateDefinition.fromFile(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "mining"), file));
+				new ResourceLocation("lifepath", "mining"), file));
 	}
 
 	@Test
@@ -79,8 +79,8 @@ class GateDefinitionTest {
 						"{\"skill\": \"lifepath:mining\", \"break\": {\"lifepath:t\": 20}}"))
 				.result().orElseThrow();
 		var def = GateDefinition.fromFile(
-				ResourceLocation.fromNamespaceAndPath("lifepath", "mining"), file);
+				new ResourceLocation("lifepath", "mining"), file);
 		assertEquals(20, def.breakGates()
-				.get(ResourceLocation.fromNamespaceAndPath("lifepath", "t")));
+				.get(new ResourceLocation("lifepath", "t")));
 	}
 }

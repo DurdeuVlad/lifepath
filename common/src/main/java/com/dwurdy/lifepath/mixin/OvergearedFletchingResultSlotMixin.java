@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.compat.overgeared.OvergearedStationSupport;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 		remap = false)
 public abstract class OvergearedFletchingResultSlotMixin {
 
-	@Inject(method = "onTake(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V",
+	@Inject(method = Srg.ON_TAKE,
 			at = @At("HEAD"), remap = false, require = 0)
 	private void lifepath$fletchingOutput(Player player, ItemStack stack,
 			CallbackInfo ci) {

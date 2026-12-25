@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.content;
 
+import com.dwurdy.lifepath.util.StrictCodecs;
 import com.dwurdy.lifepath.skill.RankBands;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -61,19 +62,19 @@ public record OutcomeRuleDefinition(
 				1.0, 0.0, 0.5, Optional.empty(), false, 1.0, 0.0);
 
 		public static final Codec<BandModifiers> CODEC = RecordCodecBuilder.create(i -> i.group(
-				Codec.doubleRange(0.0, 8.0).optionalFieldOf("output_count_mult", 1.0)
+				StrictCodecs.optional(Codec.doubleRange(0.0, 8.0), "output_count_mult", 1.0)
 						.forGetter(BandModifiers::outputCountMult),
-				Codec.doubleRange(0.0, 1.0).optionalFieldOf("failure_chance", 0.0)
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1.0), "failure_chance", 0.0)
 						.forGetter(BandModifiers::failureChance),
-				Codec.doubleRange(0.0, 1.0).optionalFieldOf("failure_count_mult", 0.5)
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1.0), "failure_count_mult", 0.5)
 						.forGetter(BandModifiers::failureCountMult),
-				Codec.STRING.optionalFieldOf("quality_tier")
+				StrictCodecs.optional(Codec.STRING, "quality_tier")
 						.forGetter(BandModifiers::qualityTier),
-				Codec.BOOL.optionalFieldOf("sign_items", false)
+				StrictCodecs.optional(Codec.BOOL, "sign_items", false)
 						.forGetter(BandModifiers::signItems),
-				Codec.doubleRange(0.0, 4.0).optionalFieldOf("anvil_cost_mult", 1.0)
+				StrictCodecs.optional(Codec.doubleRange(0.0, 4.0), "anvil_cost_mult", 1.0)
 						.forGetter(BandModifiers::anvilCostMult),
-				Codec.doubleRange(0.0, 1.0).optionalFieldOf("junk_upgrade_chance", 0.0)
+				StrictCodecs.optional(Codec.doubleRange(0.0, 1.0), "junk_upgrade_chance", 0.0)
 						.forGetter(BandModifiers::junkUpgradeChance))
 				.apply(i, BandModifiers::new));
 	}
@@ -142,20 +143,19 @@ public record OutcomeRuleDefinition(
 
 		public static final Codec<OutcomeRuleFile> CODEC = RecordCodecBuilder.create(i -> i.group(
 				ResourceLocation.CODEC.fieldOf("skill").forGetter(OutcomeRuleFile::skill),
-				ResourceLocation.CODEC.optionalFieldOf("activity")
+				StrictCodecs.optional(ResourceLocation.CODEC, "activity")
 						.forGetter(OutcomeRuleFile::activity),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("subjects", List.of())
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "subjects", List.of())
 						.forGetter(OutcomeRuleFile::subjects),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("required_tags", List.of())
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "required_tags", List.of())
 						.forGetter(OutcomeRuleFile::requiredTags),
-				ResourceLocation.CODEC.listOf().optionalFieldOf("excluded_subjects", List.of())
+				StrictCodecs.optional(ResourceLocation.CODEC.listOf(), "excluded_subjects", List.of())
 						.forGetter(OutcomeRuleFile::excludedSubjects),
 				Codec.unboundedMap(Codec.STRING, BandModifiers.CODEC)
 						.fieldOf("bands").forGetter(OutcomeRuleFile::bands),
-				Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT)
-						.optionalFieldOf("material_gates", Map.of())
+				StrictCodecs.optional(Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT), "material_gates", Map.of())
 						.forGetter(OutcomeRuleFile::materialGates),
-				Codec.INT.optionalFieldOf("blueprint_min_level", -1)
+				StrictCodecs.optional(Codec.INT, "blueprint_min_level", -1)
 						.forGetter(OutcomeRuleFile::blueprintMinLevel))
 				.apply(i, OutcomeRuleFile::new));
 	}
