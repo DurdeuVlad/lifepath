@@ -3,7 +3,10 @@ package com.dwurdy.lifepath.fabric;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.platform.PlatformServices;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -12,14 +15,13 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
@@ -35,6 +37,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -43,8 +48,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Fabric adapter for the platform seam (M13-3). Installed by
  * {@code FabricLifepath#onInitialize} before {@code LifepathMod.init()}.
- * Every method is a one-to-one bridge onto the Fabric API — no logic lives
- * here.
+ * The methods bridge onto the Fabric API and hold no game logic.
  */
 public final class FabricPlatform implements PlatformServices {
 
@@ -76,6 +80,13 @@ public final class FabricPlatform implements PlatformServices {
 		return FabricLoader.getInstance().getEntrypoints(key, type);
 	}
 
+	/** Fabric 1.20.1 has none of these attributes; Lifepath registers its own. */
+	@Override
+	@Nullable
+	public Attribute loaderAttribute(ResourceLocation id) {
+		return null;
+	}
+
 	// ---- persistence ---------------------------------------------------
 
 	private AttachmentType<CompoundTag> characterData;
@@ -105,32 +116,69 @@ public final class FabricPlatform implements PlatformServices {
 
 	// ---- networking ----------------------------------------------------
 
+	/** Payload id to its codec, both directions. */
+	private static final Map<ResourceLocation, StreamCodec<FriendlyByteBuf, CustomPacketPayload>>
+			CODECS = new HashMap<>();
+
 	@Override
 	public <T extends CustomPacketPayload> void registerS2C(
 			CustomPacketPayload.Type<T> id,
 			StreamCodec<? super FriendlyByteBuf, T> codec) {
-		PayloadTypeRegistry.playS2C().register(id, codec);
+		registerCodec(id, codec);
 	}
 
 	@Override
 	public <T extends CustomPacketPayload> void registerC2S(
 			CustomPacketPayload.Type<T> id,
 			StreamCodec<? super FriendlyByteBuf, T> codec) {
-		PayloadTypeRegistry.playC2S().register(id, codec);
+		registerCodec(id, codec);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T extends CustomPacketPayload> void registerCodec(
+			CustomPacketPayload.Type<T> id, StreamCodec<? super FriendlyByteBuf, T> codec) {
+		if (CODECS.putIfAbsent(id.id(),
+				(StreamCodec<FriendlyByteBuf, CustomPacketPayload>) (StreamCodec<?, ?>) codec) != null) {
+			throw new IllegalStateException("duplicate payload " + id.id());
+		}
+	}
+
+	/** Reads a payload; on the network thread, before the buffer is released. */
+	@SuppressWarnings("unchecked")
+	public static <T extends CustomPacketPayload> T read(CustomPacketPayload.Type<T> id,
+			FriendlyByteBuf buf) {
+		return (T) codec(id.id()).decode(buf);
+	}
+
+	public static FriendlyByteBuf write(CustomPacketPayload payload) {
+		FriendlyByteBuf buf = PacketByteBufs.create();
+		codec(payload.type().id()).encode(buf, payload);
+		return buf;
+	}
+
+	private static StreamCodec<FriendlyByteBuf, CustomPacketPayload> codec(ResourceLocation id) {
+		var codec = CODECS.get(id);
+		if (codec == null) {
+			throw new IllegalStateException("payload " + id + " was never registered");
+		}
+		return codec;
 	}
 
 	@Override
 	public <T extends CustomPacketPayload> void onC2S(
 			CustomPacketPayload.Type<T> id, BiConsumer<T, ServerPlayer> handler) {
-		if (!ServerPlayNetworking.registerGlobalReceiver(id,
-				(payload, context) -> handler.accept(payload, context.player()))) {
+		if (!ServerPlayNetworking.registerGlobalReceiver(id.id(),
+				(server, player, listener, buf, sender) -> {
+					T payload = read(id, buf);
+					server.execute(() -> handler.accept(payload, player));
+				})) {
 			throw new IllegalStateException("duplicate C2S receiver for payload " + id.id());
 		}
 	}
 
 	@Override
 	public void sendTo(ServerPlayer player, CustomPacketPayload payload) {
-		ServerPlayNetworking.send(player, payload);
+		ServerPlayNetworking.send(player, payload.type().id(), write(payload));
 	}
 
 	// ---- server lifecycle ----------------------------------------------
@@ -205,9 +253,20 @@ public final class FabricPlatform implements PlatformServices {
 						listener.onKilledOther(world, entity, killedEntity));
 	}
 
+	private static final List<LivingDamageListener> DAMAGE_LISTENERS = new ArrayList<>();
+
 	@Override
 	public void onLivingDamage(LivingDamageListener listener) {
-		ServerLivingEntityEvents.AFTER_DAMAGE.register(listener::afterDamage);
+		DAMAGE_LISTENERS.add(listener);
+	}
+
+	/** Called by {@code AfterDamageMixin}, on the server and the client. */
+	public static void afterDamage(LivingEntity entity, DamageSource source,
+			float dealt, float taken, boolean blocked) {
+		if (!entity.level().isClientSide()) {
+			DAMAGE_LISTENERS.forEach(listener ->
+					listener.afterDamage(entity, source, dealt, taken, blocked));
+		}
 	}
 
 	@Override

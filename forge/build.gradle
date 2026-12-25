@@ -95,9 +95,9 @@ base {
 	archivesName = "${archives_base_name}"
 }
 
-// Artifact names: lifepath-<ver>-forge.jar is the reobfuscated jar players
+// Artifact names: lifepath-<ver>+mc1.20.1-forge.jar is the reobfuscated jar players
 // install; the jar in Mojang names is a build product, kept in devlibs.
-def finalName = "${archives_base_name}-${project.version}"
+def finalName = "${archives_base_name}-${project.version}+mc${minecraft_version}"
 tasks.named('jar') {
 	archiveClassifier = 'forge-dev'
 	destinationDirectory = layout.buildDirectory.dir('devlibs')
@@ -115,6 +115,6 @@ tasks.named('reobfJar') {
 	destinationDirectory = layout.buildDirectory.dir('libs')
 }
 tasks.named('sourcesJar') {
-	archiveClassifier = 'forge-sources'
+	archiveFileName = "${finalName}-forge-sources.jar"
 	duplicatesStrategy = 'exclude'
 }
