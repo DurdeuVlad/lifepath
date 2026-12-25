@@ -66,6 +66,8 @@ dependencies {
 // with it on the server that tools/ci/boot_server.sh starts.
 tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	runDir = file('run-prod-client')
+	// On CI Loom would open a display of its own, out of the test's reach.
+	useXVFB = false
 	programArgs.addAll '--username', 'Fabi', '--quickPlayMultiplayer', 'localhost:25599',
 			'--width', '1280', '--height', '720'
 }
