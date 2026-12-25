@@ -9,6 +9,28 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.3.2+mc1.20.1] - 2026-12-25
+
+Scrolling in the skills screens is clean now. Only the players' game needs this
+update: 1.3.2 works with servers on 1.3.0.
+
+### Fixed
+
+- **Scrolling the skills list left cut-off text behind.** Slivers of the rows
+  above and below showed at the edges of the list. It now moves by whole rows,
+  so every skill you see is complete, and slow touchpad scrolling still works.
+- **Skill names and levels touched the next row.** Rows have a little more room.
+- **The skill page and the character page cut their lines in half while
+  scrolling,** and hidden lines on the skill page still opened their tooltip
+  over the title. Only complete lines show now, and only lines you can see
+  have a tooltip.
+- **Tooltips flashed from skill to skill while scrolling.** They wait until the
+  list stands still.
+
+### Added
+
+- The skill page has a scroll bar when it is longer than the window.
+
 ## [1.3.0+mc1.20.1] - 2026-12-25
 
 Lifepath 1.3.0 for Minecraft 1.20.1, on Forge and Fabric. Everything from
