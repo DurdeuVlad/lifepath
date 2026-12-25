@@ -74,6 +74,7 @@ if [ -n "${CLIENT_TEST:-}" ]; then
   export DISPLAY=:97 LIBGL_ALWAYS_SOFTWARE=1
   Xvfb "$DISPLAY" -screen 0 1280x720x24 > /dev/null 2>&1 &
   xvfb=$!
+  for _ in $(seq 50); do [ -S "/tmp/.X11-unix/X${DISPLAY#:}" ] && break; sleep 0.2; done
   # The jar as players run it, with the names Fabric uses, not a dev client.
   "$repo/gradlew" -p "$repo" :fabric:prodClient --console=plain > client.log 2>&1 &
   client=$!
@@ -87,7 +88,8 @@ if [ -n "${CLIENT_TEST:-}" ]; then
   wait "$client" 2>/dev/null || true
   kill "$xvfb"
   mkdir -p "$repo/build/client-test"
-  cp ./*.png client.log "$repo/build/client-test/" || true
+  find . -maxdepth 1 -name '*.png' -exec cp {} "$repo/build/client-test/" \;
+  cp client.log "$repo/build/client-test/" || true
   if [ "$result" -ne 0 ]; then
     echo "::error::the $loader client test failed"
     tail -60 client.log
