@@ -45,6 +45,9 @@ public class CharacterScreen extends Screen {
 	private static final int PANEL = 0xC0101015;
 	private static final int PANEL_EDGE = 0xFF3A3A44;
 	private static final int PANEL_W = 220;
+	private static final int LINE_H = 11;
+	/** Text height with its shadow. */
+	private static final int TEXT_H = 9;
 
 	/** Clickable active-ability rows, rebuilt every render pass. */
 	private final List<AbilityRow> abilityRows = new ArrayList<>();
@@ -55,6 +58,10 @@ public class CharacterScreen extends Screen {
 	 *  the fixed title/key-hint chrome (Beta-10: the panel used to grow past
 	 *  the screen and push the Skills tab off the bottom). */
 	private int scroll;
+	/** Screen edges of the scrolling body, set every render pass. */
+	private int bodyTop;
+	private int bodyBottom;
+	private final WheelSteps wheel = new WheelSteps();
 
 	/** The skills entry point — re-anchored under the panel each render so
 	 *  growing/shrinking content never leaves it stranded or overlapped. */
@@ -138,15 +145,14 @@ public class CharacterScreen extends Screen {
 				Component.translatable("screen.lifepath.character.title"),
 				width / 2, top + 4, ACCENT);
 
-		// Clip the body region only — title band and the key hint below stay
-		// fixed while content scrolls under them. Tooltips are captured
-		// while rows render and drawn after the scissor closes.
-		context.enableScissor(left - 4, top + 16, left + panelW + 4,
-				top + panelH - 16);
+		// Title band and key hint stay fixed while the body scrolls. A row
+		// draws only when all of it is inside the body, so scrolling never
+		// cuts text in half. Tooltips are captured while rows render and
+		// drawn last.
 		List<net.minecraft.util.FormattedCharSequence> deferredTip = null;
 		int y = top + 22 - scroll;
-		int bodyTop = top + 16;
-		int bodyBottom = top + panelH - 16;
+		bodyTop = top + 16;
+		bodyBottom = top + panelH - 16;
 
 		// --- Species (the identity hero line) ---
 		y = section(context, left, y,
@@ -156,19 +162,14 @@ public class CharacterScreen extends Screen {
 					Component.translatable("screen.lifepath.character.no_species"), DIM);
 		} else {
 			int rowTop = y;
-			ClientIcons.resolve("species", core.speciesIcon())
-					.ifPresent(tex -> context.blit(tex, left + 6, rowTop - 1,
-							0, 0, 16, 16, 16, 16));
-			context.drawString(font,
-					GuiText.fit(font, core.speciesName(), panelW - 32),
-					left + 26, rowTop + 4, TEXT);
+			heroRow(context, left, rowTop, "species", core.speciesIcon(),
+					core.speciesName());
 			y = rowTop + 18;
 			// M12-2: the description is displaced from the default view —
 			// hover the hero row to read it (name stays always-on).
 			if (!core.speciesDescription().getString().isEmpty() && mouseX >= left
 					&& mouseX <= left + panelW && mouseY >= rowTop - 2
-					&& mouseY <= rowTop + 16 && mouseY >= bodyTop
-					&& mouseY <= bodyBottom) {
+					&& mouseY <= rowTop + 16 && shows(rowTop - 1, 16)) {
 				deferredTip = font.split(
 						core.speciesDescription(), panelW - 8);
 			}
@@ -177,8 +178,7 @@ public class CharacterScreen extends Screen {
 			// otherwise read as "nothing" once the picker closes.
 			for (Component kitLine : core.speciesKit()) {
 				for (var wrapped : font.split(kitLine, panelW - 14)) {
-					context.drawString(font, wrapped, left + 8, y,
-							TEXT);
+					text(context, wrapped, left + 8, y, TEXT);
 					y += 10;
 				}
 			}
@@ -191,13 +191,8 @@ public class CharacterScreen extends Screen {
 			y = line(context, left, y,
 					Component.translatable("screen.lifepath.character.no_specialization"), DIM);
 		} else {
-			final int specRowY = y;
-			ClientIcons.resolve("specialization", core.specIcon())
-					.ifPresent(tex -> context.blit(tex, left + 6,
-							specRowY - 1, 0, 0, 16, 16, 16, 16));
-			context.drawString(font,
-					GuiText.fit(font, core.specName(), panelW - 32),
-					left + 26, y + 4, TEXT);
+			heroRow(context, left, y, "specialization", core.specIcon(),
+					core.specName());
 			y += 18;
 			if (!id.specFocus().isEmpty()) {
 				String focusNames = id.specFocus().stream()
@@ -211,7 +206,7 @@ public class CharacterScreen extends Screen {
 		if (core.specName().getString().isEmpty()) {
 			for (var wrapped : font.split(Component.translatable(
 					"screen.lifepath.character.spec_note"), panelW - 8)) {
-				context.drawString(font, wrapped, left + 6, y, DIM);
+				text(context, wrapped, left + 6, y, DIM);
 				y += 10;
 			}
 		}
@@ -231,27 +226,23 @@ public class CharacterScreen extends Screen {
 						: e.id().equals(selected.toString()));
 				abilityIndex++;
 				final int rowY = y;
-				ClientIcons.resolve("ability", e.icon())
-						.ifPresent(tex -> context.blit(tex, left + 6,
-								rowY, 10, 10, 0, 0, 16, 16, 16, 16));
 				Component label = e.active()
 						? (sel ? Component.literal("> ").append(e.name())
 								: e.name())
 						: Component.translatable(
 								"screen.lifepath.character.ability_passive",
 								e.name());
-				context.drawString(font, GuiText.fit(font, label, panelW - 25),
-						left + 19, y + 1, sel ? ACCENT : (e.active() ? TEXT : DIM));
+				iconRow(context, left, rowY, "ability", e.icon(), label,
+						sel ? ACCENT : (e.active() ? TEXT : DIM));
 				// Only visible rows are clickable/hoverable — a scrolled-out
 				// row's screen rect would otherwise eat clicks meant for the
 				// buttons below the panel.
-				boolean rowVisible = rowY + 11 > bodyTop && rowY < bodyBottom;
+				boolean rowVisible = shows(rowY, LINE_H);
 				if (e.active() && rowVisible) {
 					abilityRows.add(new AbilityRow(e.id(), left, rowY, panelW, 11));
 				}
 				if (rowVisible && mouseX >= left && mouseX < left + panelW
-						&& mouseY >= rowY && mouseY < rowY + 11
-						&& mouseY >= bodyTop && mouseY < bodyBottom) {
+						&& mouseY >= rowY && mouseY < rowY + 11) {
 					hoveredAbility = row;
 				}
 				y += 11;
@@ -259,7 +250,7 @@ public class CharacterScreen extends Screen {
 			if (showAbilitiesHint(id)) {
 				// Wrapped, not clipped — a truncated hint teaches nothing.
 				for (var wrapped : font.split(abilitiesHint(), panelW - 8)) {
-					context.drawString(font, wrapped, left + 6, y, DIM);
+					text(context, wrapped, left + 6, y, DIM);
 					y += 10;
 				}
 			}
@@ -276,7 +267,6 @@ public class CharacterScreen extends Screen {
 				"screen.lifepath.character.traits", "trait",
 				id.sections().getOrDefault(IdentitySummary.SECTION_TRAITS, List.of()));
 
-		context.disableScissor();
 		// Scroll affordance — a 2px track + thumb on the panel edge, only
 		// when content actually overflows.
 		int contentH = panelHeight(id);
@@ -290,7 +280,7 @@ public class CharacterScreen extends Screen {
 			context.fill(left + panelW + 1, thumbY, left + panelW + 3,
 					thumbY + thumbH, 0xFF8A8A9A);
 		}
-		if (deferredTip != null) {
+		if (deferredTip != null && !wheel.justMoved()) {
 			context.renderTooltip(font, deferredTip, mouseX, mouseY);
 		}
 
@@ -313,7 +303,7 @@ public class CharacterScreen extends Screen {
 		skillsButton.render(context, mouseX, mouseY, delta);
 		selectionButton.render(context, mouseX, mouseY, delta);
 		// Ability tooltip last of all — it must float above widgets too.
-		if (hoveredAbility != null) {
+		if (hoveredAbility != null && !wheel.justMoved()) {
 			renderAbilityTooltip(context, hoveredAbility, mouseX, mouseY);
 		}
 	}
@@ -365,7 +355,10 @@ public class CharacterScreen extends Screen {
 		// Content beyond the panel scrolls; the panel itself never moves.
 		int panelH = Math.min(height - 44, panelHeight(ClientCharacterState.identity()));
 		int max = Math.max(0, panelHeight(ClientCharacterState.identity()) - panelH);
-		scroll = Math.max(0, Math.min(max, scroll - (int) (verticalAmount * 12)));
+		if (max > 0) {
+			scroll = Math.max(0, Math.min(max,
+					scroll - wheel.steps(verticalAmount) * LINE_H));
+		}
 		return true;
 	}
 
@@ -446,14 +439,49 @@ public class CharacterScreen extends Screen {
 		return entries.isEmpty() ? 0 : 4 + 11 + 11 * entries.size();
 	}
 
+	/** True when a row of this height is fully inside the scrolling body. */
+	private boolean shows(int y, int h) {
+		return y >= bodyTop && y + h <= bodyBottom;
+	}
+
+	private void text(GuiGraphics context, net.minecraft.util.FormattedCharSequence text,
+			int x, int y, int color) {
+		if (shows(y, TEXT_H)) {
+			context.drawString(font, text, x, y, color);
+		}
+	}
+
+	/** Species or specialization: a full-size icon with the name beside it. */
+	private void heroRow(GuiGraphics context, int x, int y, String domain,
+			String icon, Component name) {
+		if (!shows(y - 1, 16)) {
+			return;
+		}
+		ClientIcons.resolve(domain, icon).ifPresent(tex -> context.blit(tex,
+				x + 6, y - 1, 0, 0, 16, 16, 16, 16));
+		text(context, GuiText.fit(font, name, PANEL_W - 32), x + 26, y + 4, TEXT);
+	}
+
+	/** Ability, condition, attunement or trait: a small icon with its name. */
+	private void iconRow(GuiGraphics context, int x, int y, String domain,
+			String icon, Component name, int color) {
+		if (!shows(y, LINE_H)) {
+			return;
+		}
+		// 9-arg overload: draw box 10x10 sampling the whole 16x16 sprite
+		// (the 8-arg form would crop, not scale).
+		ClientIcons.resolve(domain, icon).ifPresent(tex -> context.blit(tex,
+				x + 6, y, 10, 10, 0, 0, 16, 16, 16, 16));
+		text(context, GuiText.fit(font, name, PANEL_W - 25), x + 19, y + 1, color);
+	}
+
 	private int section(GuiGraphics context, int x, int y, Component label) {
-		context.drawString(font, label, x, y, ACCENT);
+		text(context, label.getVisualOrderText(), x, y, ACCENT);
 		return y + 11;
 	}
 
 	private int line(GuiGraphics context, int x, int y, Component text, int color) {
-		context.drawString(font, GuiText.fit(font, text, PANEL_W - 8),
-				x + 6, y, color);
+		text(context, GuiText.fit(font, text, PANEL_W - 8), x + 6, y, color);
 		return y + 11;
 	}
 
@@ -464,14 +492,7 @@ public class CharacterScreen extends Screen {
 		}
 		y = section(context, x, y + 4, Component.translatable(key));
 		for (IdentitySummaryPayload.Entry e : entries) {
-			final int rowY = y;
-			// 9-arg overload: draw box 10x10 sampling the whole 16x16 sprite
-			// (the 8-arg form would crop, not scale).
-			ClientIcons.resolve(domain, e.icon())
-					.ifPresent(tex -> context.blit(tex, x + 6, rowY,
-							10, 10, 0, 0, 16, 16, 16, 16));
-			context.drawString(font, GuiText.fit(font, e.name(), PANEL_W - 25),
-					x + 19, y + 1, TEXT);
+			iconRow(context, x, y, domain, e.icon(), e.name(), TEXT);
 			y += 11;
 		}
 		return y;
