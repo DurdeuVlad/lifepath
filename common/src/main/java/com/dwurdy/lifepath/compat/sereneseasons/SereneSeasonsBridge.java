@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import org.jetbrains.annotations.Nullable;
@@ -46,7 +47,6 @@ public final class SereneSeasonsBridge {
 	@Nullable private static MethodHandle getSubSeason;     // ISeasonState → SubSeason
 	@Nullable private static MethodHandle getTropical;      // ISeasonState → TropicalSeason
 	@Nullable private static MethodHandle usesTropical;     // SeasonHelper(Holder<Biome>) → boolean
-	@Nullable private static MethodHandle subName;          // SubSeason → String
 	@Nullable private static MethodHandle enumName;         // Enum → String
 
 	/**
@@ -78,8 +78,10 @@ public final class SereneSeasonsBridge {
 						|| (t.endsWith("_dry") && wanted.contains("dry"));
 			}
 			Object sub = getSubSeason.invoke(state);
-			if (sub != null && wanted.contains(
-					((String) subName.invoke(sub)).toLowerCase(Locale.ROOT))) {
+			// Through vanilla's interface: the method has another name on a
+			// real 1.20.1 server, so a lookup by name would fail there.
+			if (sub instanceof StringRepresentable named && wanted.contains(
+					named.getSerializedName().toLowerCase(Locale.ROOT))) {
 				return true;
 			}
 			Object season = getSeason.invoke(state);
@@ -124,8 +126,6 @@ public final class SereneSeasonsBridge {
 						MethodType.methodType(tropical));
 				usesTropical = lk.findStatic(helper, "usesTropicalSeasons",
 						MethodType.methodType(boolean.class, Holder.class));
-				subName = lk.findVirtual(sub, "getSerializedName",
-						MethodType.methodType(String.class));
 				enumName = lk.findVirtual(Enum.class, "name",
 						MethodType.methodType(String.class));
 				resolved = true;
