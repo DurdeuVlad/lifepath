@@ -1,14 +1,12 @@
 package com.dwurdy.lifepath.mixin;
 
-import com.dwurdy.lifepath.compat.Srg;
 import com.dwurdy.lifepath.producer.VanillaGameplayProducers;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Cook's Collection oven takes → Cooking XP (NeoForge-only, gated by the
@@ -23,10 +21,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "com.baisylia.cookscollection.screen.slot.ModResultSlot",
 		remap = false)
-public abstract class CooksCollectionOvenMixin {
+public abstract class CooksCollectionOvenMixin extends Slot {
 
-	@Inject(method = Srg.ON_TAKE, at = @At("TAIL"), remap = false, require = 0)
-	private void lifepath$ovenTake(Player player, ItemStack stack, CallbackInfo ci) {
+	private CooksCollectionOvenMixin(Container container, int slot, int x, int y) {
+		super(container, slot, x, y);
+	}
+
+	/** The slot class has no {@code onTake} of its own to inject into. */
+	@Override
+	public void onTake(Player player, ItemStack stack) {
+		super.onTake(player, stack);
 		VanillaGameplayProducers.onCraftOutput(player, stack);
 	}
 }
