@@ -1,6 +1,8 @@
 package com.dwurdy.lifepath.mixin;
 
+import com.dwurdy.lifepath.character.persistence.Forge1201Character;
 import com.dwurdy.lifepath.condition.ConditionService;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,5 +26,14 @@ public abstract class ServerPlayerMixin {
 	private void lifepath$deathAcquisition(DamageSource source, CallbackInfo ci) {
 		ConditionService.onDeath((ServerPlayer) (Object) this,
 				System.currentTimeMillis());
+	}
+
+	/**
+	 * The one place that sees the whole old player file, on servers and in
+	 * single player alike. Both loaders read their own attachments before it.
+	 */
+	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+	private void lifepath$adoptForge1201Character(CompoundTag playerFile, CallbackInfo ci) {
+		Forge1201Character.adopt((ServerPlayer) (Object) this, playerFile);
 	}
 }
