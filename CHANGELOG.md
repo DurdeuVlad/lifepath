@@ -19,9 +19,10 @@ update: 1.3.2 works with servers on 1.3.0 and 1.3.1.
   above and below showed at the edges of the list. It now moves by whole rows,
   so every skill you see is complete, and slow touchpad scrolling still works.
 - **Skill names and levels touched the next row.** Rows have a little more room.
-- **The skill page cut its lines in half while scrolling,** and hidden lines
-  still opened their tooltip over the title. Only complete lines show now, and
-  only lines you can see have a tooltip.
+- **The skill page and the character page cut their lines in half while
+  scrolling,** and hidden lines on the skill page still opened their tooltip
+  over the title. Only complete lines show now, and only lines you can see
+  have a tooltip.
 - **Tooltips flashed from skill to skill while scrolling.** They wait until the
   list stands still.
 
