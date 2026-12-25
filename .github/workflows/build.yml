@@ -63,8 +63,23 @@ jobs:
           echo "all four loader artifacts present"
 
       # The build alone can't see a mixin that fails to apply: boot both jars.
-      - name: Start a Fabric server with the built jar
-        run: tools/ci/boot_server.sh fabric
+      # On Fabric a real client joins as well and tries what only the client's
+      # mixins do: reach, gravity, the ability key.
+      - name: Install what the client test needs
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb libgl1-mesa-dri libopenal1 imagemagick python3-xlib
+
+      - name: Start a Fabric server with the built jar and play on it
+        run: CLIENT_TEST=1 tools/ci/boot_server.sh fabric
+
+      - name: Upload client screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-test
+          path: build/client-test/**
+          if-no-files-found: ignore
 
       # The oldest Forge that mods.toml accepts, a current one, and the
       # NeoForge fork of 1.20.1, which runs the same jar.

@@ -4,12 +4,14 @@
 # Usage: boot_server.sh <fabric|forge|neoforge> [loader version]
 # (run from the repository root). NeoForge for 1.20.1 is the 47.1.x fork of
 # Forge; the Forge jar runs on it.
+# CLIENT_TEST=1 (fabric only) also joins with a real client: client_test.py.
 set -euo pipefail
 loader="$1"
 prop() { grep -E "^$1=" gradle.properties | cut -d= -f2 | tr -d '[:space:]'; }
 mc=$(prop minecraft_version)
 build=$([ "$loader" = fabric ] && echo fabric || echo forge)
 jar="$PWD/$build/build/libs/lifepath-$(prop version)+mc$mc-$build.jar"
+repo="$PWD"
 dir=$(mktemp -d)
 mkdir "$dir/mods"
 cp "$jar" "$dir/mods/"
@@ -41,7 +43,7 @@ fi
 
 cd "$dir"
 echo "eula=true" > eula.txt
-printf 'online-mode=false\nlevel-type=minecraft\\:flat\nserver-port=25599\n' > server.properties
+printf 'online-mode=false\nlevel-type=minecraft\\:flat\nserver-port=25599\nspawn-protection=0\nenable-rcon=true\nrcon.port=25598\nrcon.password=lifepath-test\n' > server.properties
 mkfifo stdin
 "${launch[@]}" < stdin > server.log 2>&1 &
 pid=$!
@@ -65,6 +67,36 @@ echo 'summon zombie 0 -60 0' >&3
 wait_for 'Summoned new Zombie' 30
 echo 'lifepath reload' >&3
 wait_for 'lifepath:engine_config' 30
+
+if [ -n "${CLIENT_TEST:-}" ]; then
+  mkdir client-test
+  cd client-test
+  export DISPLAY=:97 LIBGL_ALWAYS_SOFTWARE=1
+  Xvfb "$DISPLAY" -screen 0 1280x720x24 > /dev/null 2>&1 &
+  xvfb=$!
+  # The jar as players run it, with the names Fabric uses, not a dev client.
+  "$repo/gradlew" -p "$repo" :fabric:prodClient --console=plain > client.log 2>&1 &
+  client=$!
+  result=0
+  /usr/bin/python3 "$repo/tools/ci/client_test.py" Fabi 25598 lifepath-test \
+    lifepath:player.block_interaction_range,lifepath:player.entity_interaction_range,lifepath:generic.gravity \
+    || result=$?
+  # Before the client is stopped: its own shutdown is not part of the test.
+  if grep -E '/(ERROR|FATAL)\]' client.log | grep -i 'lifepath\|mixin'; then result=1; fi
+  kill "$client" 2>/dev/null || true
+  wait "$client" 2>/dev/null || true
+  kill "$xvfb"
+  mkdir -p "$repo/build/client-test"
+  cp ./*.png client.log "$repo/build/client-test/" || true
+  if [ "$result" -ne 0 ]; then
+    echo "::error::the $loader client test failed"
+    tail -60 client.log
+    kill "$pid"
+    exit 1
+  fi
+  cd ..
+fi
+
 echo 'stop' >&3
 exec 3>&-
 status=0
