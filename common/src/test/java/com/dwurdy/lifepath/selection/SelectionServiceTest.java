@@ -4,26 +4,34 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonObject;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.LifepathConfig;
+import com.dwurdy.lifepath.config.LifepathSettings;
 import com.dwurdy.lifepath.content.AbilityDefinition;
 import com.dwurdy.lifepath.content.MorphFormDefinition;
-import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.content.SpecializationDefinition;
+import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.morph.MorphService;
-import com.dwurdy.lifepath.network.s2c.SelectionCatalogPayload;
 import com.dwurdy.lifepath.network.s2c.SelectionCatalogPayload.Entry;
+import com.dwurdy.lifepath.network.s2c.SelectionCatalogPayload;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import com.dwurdy.lifepath.skill.Aptitude;
+import com.dwurdy.lifepath.testsupport.TestSettings;
 import com.dwurdy.lifepath.unlock.UnlockService;
+import com.google.gson.JsonObject;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * M14 catalog + gate semantics on plain {@link PlayerCharacterData} — the
@@ -33,6 +41,12 @@ import org.junit.jupiter.api.Test;
  */
 class SelectionServiceTest {
 	private PlayerCharacterData data;
+
+	@BeforeAll
+	static void bootstrap() {
+		SharedConstants.tryDetectVersion();
+		Bootstrap.bootStrap();
+	}
 
 	@BeforeEach
 	void setUp() {
@@ -296,5 +310,64 @@ class SelectionServiceTest {
 		assertFalse(SelectionService.chooseAllowed(data, hiddenLocked));
 		UnlockService.grant(data, null, LifepathMod.id("phantom"));
 		assertTrue(SelectionService.chooseAllowed(data, hiddenLocked));
+	}
+
+	private static int availabilityOf(List<Entry> entries, String path) {
+		return entries.stream().filter(e -> e.id().equals("lifepath:" + path))
+				.findFirst().orElseThrow().availability();
+	}
+
+	@Test
+	void switchedOffContentIsNotOffered(@TempDir Path dir) {
+		TestSettings.load(dir);
+		try {
+			for (String path : List.of("human", "elf")) {
+				LifepathContent.species().register(LifepathMod.id(path), species(path,
+						SpeciesDefinition.Visibility.NORMAL, SpeciesDefinition.Selection.OPEN));
+			}
+			LifepathContent.specializations().register(LifepathMod.id("smith"), spec("smith"));
+			TestSettings.set(LifepathSettings.SELECTION, "disabled_species", List.of("elf"));
+			SelectionCatalogPayload catalog = SelectionService.buildCatalog(data, false);
+			assertEquals(List.of("lifepath:human"), catalog.species().stream().map(Entry::id).toList());
+			assertEquals(1, catalog.specializations().size());
+
+			TestSettings.set(LifepathSettings.SELECTION, "species_enabled", false);
+			TestSettings.set(LifepathSettings.SELECTION, "specializations_enabled", false);
+			catalog = SelectionService.buildCatalog(data, true);
+			assertTrue(catalog.species().isEmpty() && catalog.specializations().isEmpty());
+			assertFalse(SelectionService.canSelectSpecialization(data, LifepathMod.id("smith")));
+		} finally {
+			LifepathConfig.resetForTests();
+		}
+	}
+
+	@Test
+	void changeableCatalogOffersEverythingButTheCurrentPick() {
+		for (String path : List.of("human", "elf")) {
+			LifepathContent.species().register(LifepathMod.id(path), species(path,
+					SpeciesDefinition.Visibility.NORMAL, SpeciesDefinition.Selection.OPEN));
+		}
+		LifepathContent.specializations().register(LifepathMod.id("smith"), spec("smith"));
+		LifepathContent.specializations().register(LifepathMod.id("cook"), spec("cook"));
+		data.setSpeciesId(LifepathMod.id("human"));
+		data.setSpecializationId(LifepathMod.id("smith"));
+		var price = net.minecraft.network.chat.Component.literal("costs 5 levels");
+		var open = new ChangePolicy.Terms(true, false, 5, price);
+		SelectionCatalogPayload catalog = SelectionService.buildCatalog(data, open, open);
+		assertEquals(Entry.ALREADY_CHOSEN, availabilityOf(catalog.species(), "human"));
+		assertEquals(Entry.AVAILABLE, availabilityOf(catalog.species(), "elf"));
+		assertEquals(Entry.ALREADY_CHOSEN, availabilityOf(catalog.specializations(), "smith"));
+		assertEquals(Entry.AVAILABLE, availabilityOf(catalog.specializations(), "cook"));
+		assertEquals("costs 5 levels", catalog.species().stream()
+				.filter(e -> e.id().equals("lifepath:elf")).findFirst().orElseThrow()
+				.details().get(0).getString());
+
+		var waiting = new ChangePolicy.Terms(false, false, 0, price);
+		catalog = SelectionService.buildCatalog(data, waiting, waiting);
+		Entry elf = catalog.species().stream()
+				.filter(e -> e.id().equals("lifepath:elf")).findFirst().orElseThrow();
+		assertEquals(Entry.ALREADY_CHOSEN, elf.availability());
+		assertTrue(elf.description().getString().startsWith("costs 5 levels\n"));
+		assertEquals(Entry.ALREADY_CHOSEN, availabilityOf(catalog.specializations(), "cook"));
 	}
 }

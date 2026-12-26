@@ -8,6 +8,49 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.4.0] - 2026-12-26
+
+Server admins and modpack makers can now shape Lifepath without touching the
+mod: switch parts of it off, let players change species, and change every
+setting with a command. Nothing plays differently until you change something.
+Only the server needs this update: players with 1.3.x can still join.
+
+### Added
+
+- **`/lifepath config`.** Read and change every setting in the game or from
+  the console: `list`, `get`, `set`, `reset`, and `add` and `remove` for lists.
+  A change applies at once and is saved to its file.
+- **Switch things off.** Single species, specializations, skills, abilities,
+  conditions and attunements (`disabled_*` lists), or species and
+  specializations as a whole. Players keep their progress and get it back when
+  you switch the thing on again.
+- **Players can change species or specialization**, if you allow it, for a
+  price in experience levels and with a waiting time (`selection.toml`).
+  Operators can still change species for free, as before.
+- **Vein mining settings:** on or off, while standing or sneaking, and how many
+  blocks each Mining level takes.
+- **More numbers in the files:** an XP multiplier for each of the 20 skills,
+  the length of the early level boost, mining speed and damage below a gate,
+  weight inside bundles and shulker boxes, limits on craft results, and which
+  items carry a quality line.
+- **A permission for each admin command** (`lifepath.config`,
+  `lifepath.species` and so on) for LuckPerms and similar mods. Without one,
+  operator level 2 is needed as before.
+- **HUD button on the character screen:** position, size, distance from the
+  edge and where level-up messages show. On NeoForge the same screen opens from
+  the mod list.
+
+### Changed
+
+- `/lifepath reload` applies every setting at once, also to players who are
+  online.
+- Each key in the config files has a comment with its limits and default. Your
+  values stay as they are.
+
+### Fixed
+
+- Vein mining could break a few blocks more than the level allows.
+
 ## [1.3.2] - 2026-12-25
 
 Scrolling in the skills screens is clean now. Only the players' game needs this

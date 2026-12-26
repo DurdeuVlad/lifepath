@@ -46,7 +46,7 @@ public final class SpeciesCommands {
 		LifepathCommands.register(literal("species")
 				// M14: admin-only surface — the player path is the GUI picker
 				// (SelectionService), so the root carries the requirement.
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.SPECIES)
 				.executes(ctx -> usage(ctx.getSource()))
 				.then(literal("get")
 						.then(argument("player", EntityArgument.player())

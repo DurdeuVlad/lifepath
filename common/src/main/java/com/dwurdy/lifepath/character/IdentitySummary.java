@@ -1,9 +1,12 @@
 package com.dwurdy.lifepath.character;
 
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.content.SpecializationDefinition;
 import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.resource.ResourceService;
+import com.dwurdy.lifepath.skill.SkillService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -87,7 +90,7 @@ public final class IdentitySummary {
 		String speciesId = "", speciesIcon = "";
 		Component speciesName = Component.empty(), speciesDesc = Component.empty();
 		SpeciesDefinition species = null;
-		if (data.speciesId() != null) {
+		if (data.speciesId() != null && ContentToggles.speciesEnabled()) {
 			speciesId = data.speciesId().toString();
 			species = LifepathContent.species().get(data.speciesId());
 			speciesName = keyedText(data.speciesId(), "species", "name",
@@ -107,7 +110,7 @@ public final class IdentitySummary {
 		String specId = "", specIcon = "";
 		Component specName = Component.empty();
 		List<IdentitySummaryPayload.Entry> focus = List.of();
-		if (data.specializationId() != null) {
+		if (data.specializationId() != null && ContentToggles.specializationsEnabled()) {
 			specId = data.specializationId().toString();
 			SpecializationDefinition spec =
 					LifepathContent.specializations().get(data.specializationId());
@@ -116,13 +119,16 @@ public final class IdentitySummary {
 			if (spec != null) {
 				specIcon = spec.icon().map(ResourceLocation::toString).orElse("");
 				focus = spec.startingSkills().keySet().stream()
+						.filter(id -> !SkillService.disabled(id))
 						.map(IdentitySummary::entry).toList();
 			}
 		}
 
 		Map<String, List<IdentitySummaryPayload.Entry>> sections = new LinkedHashMap<>();
-		sections.put(SECTION_CONDITIONS, entriesOf(data.conditions()));
-		sections.put(SECTION_ATTUNEMENTS, entriesOf(data.attunements()));
+		sections.put(SECTION_CONDITIONS, entriesOf(data.conditions().stream()
+				.filter(id -> !ContentToggles.disabled(ContentToggles.Kind.CONDITION, id)).toList()));
+		sections.put(SECTION_ATTUNEMENTS, entriesOf(data.attunements().stream()
+				.filter(id -> !ContentToggles.disabled(ContentToggles.Kind.ATTUNEMENT, id)).toList()));
 		sections.put(SECTION_TRAITS, entriesOf(data.traits()));
 
 		// M6-3: display info for every ability the character owns — the HUD's
@@ -145,6 +151,7 @@ public final class IdentitySummary {
 				new ArrayList<>();
 		java.util.Set<ResourceLocation> resourceIds = new java.util.LinkedHashSet<>(
 				data.resources().keySet());
+		resourceIds.removeAll(ResourceService.dormant(data));
 		if (species != null) {
 			resourceIds.addAll(species.resources());
 		}
@@ -179,7 +186,7 @@ public final class IdentitySummary {
 		// no entity — the client renders the plain player, never crashes.
 		IdentitySummaryPayload.MorphView morph = IdentitySummaryPayload.MorphView.EMPTY;
 		PlayerCharacterData.MorphState morphState = data.morph();
-		if (morphState != null) {
+		if (morphState != null && ContentToggles.speciesEnabled()) {
 			var form = LifepathContent.morphForms().get(morphState.formId());
 			morph = new IdentitySummaryPayload.MorphView(
 					morphState.formId().toString(),

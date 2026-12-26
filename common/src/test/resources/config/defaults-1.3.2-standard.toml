@@ -1,0 +1,109 @@
+# Values a Lifepath 1.3.2 server wrote on its first start.
+
+[abilities]
+nearby_max_radius = 32
+persist_min_seconds = 5.0
+passive_interval_ticks = 20
+cooldown_multiplier = 1.0
+enabled = true
+
+[character]
+flush_interval_ticks = 6000
+
+[client]
+hud_scale = 1.0
+hud_position = "top_left"
+hud_enabled = true
+onboarding_auto_open = true
+
+[decay]
+band_5_upper = 100
+max_level_xp_buffer_drain = 1.0
+band_1_rate = 0.0
+breadth_per_skill = 0.2
+breadth_enabled = true
+band_4_upper = 90
+breadth_cap = 1.5
+band_4_rate = 0.2
+enabled = true
+band_3_upper = 75
+max_level_xp_buffer = true
+band_2_upper = 50
+grace_hours = 48.0
+band_3_rate = 0.1
+breadth_generalist_discount = 0.5
+breadth_threshold = 25
+band_2_rate = 0.05
+band_5_rate = 0.35
+maintenance_minutes = 60.0
+band_1_upper = 25
+
+[diminishing]
+tier_1_count = 64
+tier_3_multiplier = 0.1
+tier_2_multiplier = 0.5
+signature_cap = 4096
+tier_1_multiplier = 1.0
+window_hours = 4.0
+enabled = true
+tier_2_count = 256
+
+[encumbrance]
+scan_interval_ticks = 40
+container_contents_factor = 0.75
+enabled = false
+capacity = 400.0
+default_item_weight = 1.0
+
+[gates]
+level_multiplier = 1.0
+equip = true
+break = true
+use = true
+attack = true
+craft = true
+interact = true
+enabled = false
+
+[general]
+debug_logging = false
+profile = "standard"
+profile_applied = "standard"
+
+[resources]
+tick_interval_ticks = 20
+
+[skills]
+band_untrained = 0
+outcome_max_count_mult = 2.0
+outcome_scaling_enabled = true
+fishing_xp_multiplier = 1.0
+farming_xp_multiplier = 1.0
+smithing_xp_multiplier = 1.0
+aptitude_b_decay_multiplier = 1.0
+band_novice = 1
+band_master = 80
+aptitude_d_xp_multiplier = 0.7
+band_legendary = 95
+unmapped_sources_award_xp = true
+aptitude_b_xp_multiplier = 1.0
+early_level_boost = 4.0
+engineering_xp_multiplier = 1.0
+global_xp_multiplier = 5.0
+aptitude_c_decay_multiplier = 1.1
+band_expert = 60
+band_skilled = 40
+mining_xp_multiplier = 1.0
+aptitude_s_decay_multiplier = 0.6
+aptitude_d_decay_multiplier = 1.25
+outcome_penalties = false
+outcome_min_count_mult = 0.25
+quality_stamps = "gear"
+aptitude_c_xp_multiplier = 0.9
+foraging_xp_multiplier = 1.0
+aptitude_a_decay_multiplier = 0.8
+outcome_max_failure_chance = 0.5
+aptitude_a_xp_multiplier = 1.25
+aptitude_s_xp_multiplier = 1.5
+band_apprentice = 20
+vein_mining_enabled = true

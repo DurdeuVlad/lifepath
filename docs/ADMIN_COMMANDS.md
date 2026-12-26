@@ -1,17 +1,22 @@
 # Lifepath Admin Command Reference (M10-3)
 
-All commands live under `/lifepath`. **ADMIN_PERMISSION = 2** — every
-subtree below requires permission level 2 (op / command block / console),
-except `version`. **Players never need commands**: species and
-specialization selection happens in the selection screen (auto-opens on
-join while species is unset; reopen anytime from the Character screen's
-Choose button). The screen enforces `selection`/`unlock` rules through
-server-validated requests — `set` commands below are the admin override.
+All commands live under `/lifepath` and work in the game, from the console and
+from command blocks. Every subtree except `version` needs operator level 2 or
+its permission node (see [Permissions](#permissions)). **Players never need
+commands**: species and specialization are picked in the selection screen (it
+opens on join while something is left to pick; reopen it with the Choose button
+on the character screen). The screen follows the `selection` and `unlock` rules
+on the server; the `set` commands below are the admin override.
 
 | Command | Access | Effect |
 |---|---|---|
 | `version` | player | Print mod + data versions. |
 | `reload` | admin | Re-run content + config reload; per-domain OK/FAIL summary, then the `content validation` report. |
+| `config` and `config list [file]` | admin | List the settings files, or one file with its values; changed ones are yellow. |
+| `config get <file.key>` | admin | One setting: value, meaning, allowed values, default. |
+| `config set <file.key> <value>` | admin | Change a setting. Applies at once and is saved to its file. |
+| `config reset <file.key>` | admin | Put the default back. |
+| `config add / remove <file.key> <entry>` | admin | Add or take out one entry of a list, such as `selection.disabled_species`. |
 | `character inspect <player>` | admin | Full character dump: species, specialization, skills + progress, traits, conditions, attunements, unlocks, resources, cooldowns, action signatures. |
 | `character reset <player> confirm` | admin | Wipe the target's character to defaults. `confirm` is required — this is the destructive path. |
 | `species get <player>` | admin | Show the target's species. |
@@ -29,7 +34,29 @@ server-validated requests — `set` commands below are the admin override.
 | `debug skill <player> <skill>` | admin | Level, XP, decay projection, diminishing-return hits for one skill. |
 | `cooldown clear <player> <ability>` | admin | Force-clear one cooldown. |
 
-Notes:
+## Permissions
+
+With LuckPerms or a similar mod you can hand out single commands without making
+anyone an operator. Without one, operator level 2 decides.
+
+| Node | Gives |
+|---|---|
+| `lifepath.config` | `/lifepath config`, every setting |
+| `lifepath.reload` | `/lifepath reload` |
+| `lifepath.character` | `/lifepath character` |
+| `lifepath.species` | `/lifepath species` |
+| `lifepath.specialization` | `/lifepath specialization` |
+| `lifepath.morph` | `/lifepath morph` |
+| `lifepath.condition` | `/lifepath condition` |
+| `lifepath.attunement` | `/lifepath attunement` |
+| `lifepath.unlock` | `/lifepath unlock` |
+| `lifepath.cooldown` | `/lifepath cooldown` |
+| `lifepath.debug` | `/lifepath debug` |
+| `lifepath.respec` | Changing species in the picker, free and at any time, as operators do. For specializations too once `selection.specialization_change` is `operators` or `everyone`. |
+
+Settings are listed in [CONFIGURATION.md](CONFIGURATION.md).
+
+## Notes
 
 - `<id>` arguments are identifiers (`namespace:path`); `set`/`add`/`remove`
   target a *player*.

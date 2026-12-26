@@ -2,6 +2,7 @@ package com.dwurdy.lifepath.attunement;
 
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.AttunementDefinition;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.registry.LifepathContent;
@@ -38,10 +39,16 @@ public final class AttunementService {
 	private AttunementService() {
 	}
 
+	/** The definition of an attunement in effect: null when unknown or switched off. */
+	private static @Nullable AttunementDefinition definition(ResourceLocation attunementId) {
+		return ContentToggles.disabled(ContentToggles.Kind.ATTUNEMENT, attunementId) ? null
+				: LifepathContent.attunements().get(attunementId);
+	}
+
 	/** Grants the attunement. Idempotent; false on unknown id or already held. */
 	public static boolean attune(PlayerCharacterData data, @Nullable ServerPlayer player,
 			ResourceLocation attunementId) {
-		if (LifepathContent.attunements().get(attunementId) == null
+		if (definition(attunementId) == null
 				|| data.attunements().contains(attunementId)) {
 			return false;
 		}
@@ -66,7 +73,7 @@ public final class AttunementService {
 	public static List<ResourceLocation> activeAbilities(PlayerCharacterData data) {
 		List<ResourceLocation> out = new java.util.ArrayList<>();
 		for (ResourceLocation id : data.attunements()) {
-			AttunementDefinition def = LifepathContent.attunements().get(id);
+			AttunementDefinition def = definition(id);
 			if (def != null) { // unloaded content — held id survives a reload
 				out.addAll(def.abilities());
 			}
@@ -87,14 +94,14 @@ public final class AttunementService {
 		}
 		ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		for (ResourceLocation id : List.copyOf(data.attunements())) {
-			AttunementDefinition def = LifepathContent.attunements().get(id);
+			AttunementDefinition def = definition(id);
 			if (def != null && def.removal().stream().anyMatch(r ->
 					"item".equals(r.type()) && r.item().map(itemId::equals).orElse(false))) {
 				unattune(data, player, id);
 			}
 		}
 		for (AttunementDefinition def : LifepathContent.attunements().all().values()) {
-			if (data.attunements().contains(def.id())) {
+			if (data.attunements().contains(def.id()) || definition(def.id()) == null) {
 				continue;
 			}
 			for (AttunementDefinition.AcquisitionRule rule : def.acquisition()) {
@@ -123,7 +130,7 @@ public final class AttunementService {
 		}
 		Entity attacker = source.getEntity();
 		for (AttunementDefinition def : LifepathContent.attunements().all().values()) {
-			if (data.attunements().contains(def.id())) {
+			if (data.attunements().contains(def.id()) || definition(def.id()) == null) {
 				continue;
 			}
 			for (AttunementDefinition.AcquisitionRule rule : def.acquisition()) {
@@ -147,7 +154,7 @@ public final class AttunementService {
 	public static void onActivity(PlayerCharacterData data, @Nullable ServerPlayer player,
 			ActivityEvent event, long nowMs) {
 		for (AttunementDefinition def : LifepathContent.attunements().all().values()) {
-			if (data.attunements().contains(def.id())) {
+			if (data.attunements().contains(def.id()) || definition(def.id()) == null) {
 				continue;
 			}
 			for (AttunementDefinition.AcquisitionRule rule : def.acquisition()) {

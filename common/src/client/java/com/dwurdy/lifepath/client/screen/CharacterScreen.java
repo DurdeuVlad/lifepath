@@ -4,6 +4,7 @@ import com.dwurdy.lifepath.client.ability.ClientAbilityState;
 import com.dwurdy.lifepath.client.character.ClientCharacterState;
 import com.dwurdy.lifepath.client.icon.ClientIcons;
 import com.dwurdy.lifepath.character.IdentitySummary;
+import com.dwurdy.lifepath.client.selection.ClientSelectionState;
 import com.dwurdy.lifepath.hud.AbilityTiers;
 import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload;
 import java.util.ArrayList;
@@ -71,6 +72,9 @@ public class CharacterScreen extends Screen {
 	 *  still-outstanding choice (species → specialization → re-pick). */
 	private net.minecraft.client.gui.components.Button selectionButton;
 
+	/** Opens the player's own settings for HUD and messages. */
+	private net.minecraft.client.gui.components.Button optionsButton;
+
 	/** Hit rect for one clickable ability row (screen coordinates). */
 	private record AbilityRow(String id, int x, int y, int w, int h) {}
 
@@ -99,16 +103,33 @@ public class CharacterScreen extends Screen {
 								ClientCharacterState.identity()) + 6,
 						96, 18)
 				.build());
+		optionsButton = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+				Component.translatable("screen.lifepath.character.options_button"),
+				b -> minecraft.setScreen(new HudOptionsScreen(this)))
+				.bounds(width / 2 + 106, skillsButton.getY(), 34, 18)
+				.build());
+	}
+
+	/** Servers can switch species or specializations off; then nothing here asks for one. */
+	private static boolean showsSpecies(IdentitySummaryPayload.IdentityCore core) {
+		return !core.speciesName().getString().isEmpty()
+				|| !ClientSelectionState.catalog().species().isEmpty();
+	}
+
+	private static boolean showsSpecialization(IdentitySummaryPayload.IdentityCore core) {
+		return !core.specName().getString().isEmpty()
+				|| !ClientSelectionState.catalog().specializations().isEmpty();
 	}
 
 	/** Which pick the Choose button should open on, in identity state. */
 	private SelectionScreen.Step selectionStep() {
 		IdentitySummaryPayload.IdentityCore core =
 				ClientCharacterState.identity().identity();
-		if (core.speciesName().getString().isEmpty()) {
-			return SelectionScreen.Step.SPECIES;
+		if (!showsSpecies(core)) {
+			return SelectionScreen.Step.SPECIALIZATION;
 		}
-		return core.specName().getString().isEmpty()
+		return !core.speciesName().getString().isEmpty() && showsSpecialization(core)
+				&& core.specName().getString().isEmpty()
 				? SelectionScreen.Step.SPECIALIZATION
 				: SelectionScreen.Step.SPECIES;
 	}
@@ -131,12 +152,18 @@ public class CharacterScreen extends Screen {
 		}
 		if (selectionButton != null) {
 			selectionButton.setY(top + panelH + 6);
-			selectionButton.setMessage(Component.translatable(
-					core.speciesName().getString().isEmpty()
+			selectionButton.visible = showsSpecies(core) || showsSpecialization(core);
+			boolean specStep = selectionStep() == SelectionScreen.Step.SPECIALIZATION;
+			selectionButton.setMessage(Component.translatable(specStep
+					? core.specName().getString().isEmpty()
+							? "screen.lifepath.character.choose_focus"
+							: "screen.lifepath.character.view_focus"
+					: core.speciesName().getString().isEmpty()
 							? "screen.lifepath.character.choose_species"
-							: core.specName().getString().isEmpty()
-									? "screen.lifepath.character.choose_focus"
-									: "screen.lifepath.character.change_species"));
+							: "screen.lifepath.character.change_species"));
+		}
+		if (optionsButton != null) {
+			optionsButton.setY(top + panelH + 6);
 		}
 		context.fill(left - 4, top - 4, left + panelW + 4, top + panelH + 4, PANEL_EDGE);
 		context.fill(left - 3, top - 3, left + panelW + 3, top + panelH + 3, PANEL);
@@ -155,9 +182,13 @@ public class CharacterScreen extends Screen {
 		bodyBottom = top + panelH - 16;
 
 		// --- Species (the identity hero line) ---
-		y = section(context, left, y,
-				Component.translatable("screen.lifepath.character.species"));
-		if (core.speciesName().getString().isEmpty()) {
+		if (showsSpecies(core)) {
+			y = section(context, left, y,
+					Component.translatable("screen.lifepath.character.species"));
+		}
+		if (!showsSpecies(core)) {
+			y -= 4; // no gap above the next section either
+		} else if (core.speciesName().getString().isEmpty()) {
 			y = line(context, left, y,
 					Component.translatable("screen.lifepath.character.no_species"), DIM);
 		} else {
@@ -185,9 +216,14 @@ public class CharacterScreen extends Screen {
 		}
 
 		// --- Specialization + starting focus ---
-		y = section(context, left, y + 4,
-				Component.translatable("screen.lifepath.character.specialization"));
-		if (core.specName().getString().isEmpty()) {
+		boolean spec = showsSpecialization(core);
+		if (spec) {
+			y = section(context, left, y + 4,
+					Component.translatable("screen.lifepath.character.specialization"));
+		}
+		if (!spec) {
+			// Nothing to say about specializations on this server.
+		} else if (core.specName().getString().isEmpty()) {
 			y = line(context, left, y,
 					Component.translatable("screen.lifepath.character.no_specialization"), DIM);
 		} else {
@@ -203,7 +239,7 @@ public class CharacterScreen extends Screen {
 			}
 		}
 		// Before the pick only: a spec choice must never read as a lockout.
-		if (core.specName().getString().isEmpty()) {
+		if (spec && core.specName().getString().isEmpty()) {
 			for (var wrapped : font.split(Component.translatable(
 					"screen.lifepath.character.spec_note"), panelW - 8)) {
 				text(context, wrapped, left + 6, y, DIM);
@@ -302,6 +338,7 @@ public class CharacterScreen extends Screen {
 		// smear everything drawn so far under it.
 		skillsButton.render(context, mouseX, mouseY, delta);
 		selectionButton.render(context, mouseX, mouseY, delta);
+		optionsButton.render(context, mouseX, mouseY, delta);
 		// Ability tooltip last of all — it must float above widgets too.
 		if (hoveredAbility != null && !wheel.justMoved()) {
 			renderAbilityTooltip(context, hoveredAbility, mouseX, mouseY);
@@ -375,18 +412,21 @@ public class CharacterScreen extends Screen {
 	private int panelHeight(IdentitySummaryPayload id) {
 		IdentitySummaryPayload.IdentityCore core = id.identity();
 		int h = 22;                              // title gap
-		h += 11 + (core.speciesName().getString().isEmpty() ? 11 : 18);
+		h += !showsSpecies(core) ? -4
+				: 11 + (core.speciesName().getString().isEmpty() ? 11 : 18);
 		// Kit lines wrap under the hero row — same wrap width as render.
 		if (!core.speciesName().getString().isEmpty()) {
 			for (Component kitLine : core.speciesKit()) {
 				h += 10 * font.split(kitLine, PANEL_W - 14).size();
 			}
 		}
-		h += 4 + 11 + (core.specName().getString().isEmpty() ? 11 : 18);
+		if (showsSpecialization(core)) {
+			h += 4 + 11 + (core.specName().getString().isEmpty() ? 11 : 18);
+		}
 		if (!core.specName().getString().isEmpty() && !id.specFocus().isEmpty()) {
 			h += 11;
 		}
-		if (core.specName().getString().isEmpty()) {
+		if (showsSpecialization(core) && core.specName().getString().isEmpty()) {
 			h += 10 * font.split(Component.translatable(
 					"screen.lifepath.character.spec_note"), PANEL_W - 8).size();
 		}

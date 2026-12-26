@@ -2,6 +2,7 @@ package com.dwurdy.lifepath.config;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.io.ParsingException;
+import com.electronwill.nightconfig.core.io.ParsingMode;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.electronwill.nightconfig.toml.TomlParser;
 import com.electronwill.nightconfig.toml.TomlWriter;
@@ -11,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +20,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import com.dwurdy.lifepath.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Loads and validates the TOML balance/config files under {@code config/lifepath/}.
@@ -52,6 +55,8 @@ public final class LifepathConfig {
 	private static final Map<ResourceLocation, ConfigSpec> SPECS = new LinkedHashMap<>();
 	private static volatile Map<ResourceLocation, Map<String, Object>> VALUES = Map.of();
 	private static Path configDir;
+	private static volatile boolean hardcore;
+	private static volatile int generation;
 
 	/** {@code general.toml} key choosing the rule set; see {@link #resolveProfile}. */
 	public static final String PROFILE = "profile";
@@ -96,12 +101,104 @@ public final class LifepathConfig {
 			}
 		}
 		VALUES = Map.copyOf(snapshot);
+		hardcore = profile.hardcore();
+		generation++;
 		warnAboutUnknownFiles(dir);
 	}
 
 	/** Re-reads all config files from the directory last used by {@link #loadAll}. */
 	public static void reload() {
 		loadAll(configDir != null ? configDir : defaultDir());
+	}
+
+	/** Counts loads: a different number means the values may have changed. */
+	public static int generation() {
+		return generation;
+	}
+
+	/** Every declared file, in declaration order. */
+	public static Map<ResourceLocation, ConfigSpec> specs() {
+		return Collections.unmodifiableMap(SPECS);
+	}
+
+	/** The value {@code key} has when nobody changed it, under the active profile. */
+	public static Object defaultOf(ConfigSpec.Entry entry) {
+		return entry.defaultFor(hardcore);
+	}
+
+	/** The loaded values of one file, including keys only its suffix declares. */
+	public static Map<String, Object> values(ResourceLocation fileId) {
+		return VALUES.getOrDefault(fileId, Map.of());
+	}
+
+	/**
+	 * Changes one value in its file, keeping comments and all other lines, and
+	 * loads the files again.
+	 *
+	 * @param value the new value, or null for the default
+	 * @return what stopped the change, or null when it is saved
+	 */
+	public static synchronized @Nullable String update(ResourceLocation fileId, String key,
+			@Nullable Object value) {
+		ConfigSpec spec = SPECS.get(fileId);
+		ConfigSpec.Entry entry = spec == null ? null : spec.entry(key);
+		if (entry == null || entry.internal() || configDir == null) {
+			return "unknown setting " + fileId.getPath() + "." + key;
+		}
+		Object wanted = value == null ? defaultOf(entry) : coerce(value, entry.defaultValue());
+		if (!isValid(wanted, entry)) {
+			return "allowed: " + entry.allowed();
+		}
+		Map<String, Object> together = new HashMap<>(values(fileId));
+		together.put(key, wanted);
+		String problem = spec.problem(together);
+		if (problem != null) {
+			return problem;
+		}
+		Path path = configDir.resolve(fileId.getPath() + ".toml");
+		CommentedConfig cfg = emptyConfig();
+		if (Files.exists(path)) {
+			try {
+				cfg = read(path);
+			} catch (ParsingException | IOException e) {
+				return path.getFileName() + " can't be read, fix it first: " + e.getMessage();
+			}
+		}
+		if (value == null && spec.inFamily(key)) {
+			cfg.remove(key);
+		} else {
+			cfg.set(key, wanted);
+		}
+		try {
+			write(cfg, path);
+		} catch (Exception e) {
+			LifepathMod.LOGGER.error("failed to write config {}", path, e);
+			return path.getFileName() + " can't be written: " + e.getMessage();
+		}
+		reload();
+		return null;
+	}
+
+	/** Keeps lines in the order they were added; NightConfig's default shuffles them. */
+	private static CommentedConfig emptyConfig() {
+		return CommentedConfig.of(LinkedHashMap::new, TomlFormat.instance());
+	}
+
+	private static CommentedConfig read(Path path) throws IOException {
+		CommentedConfig cfg = emptyConfig();
+		try (var reader = Files.newBufferedReader(path)) {
+			new TomlParser().parse(reader, cfg, ParsingMode.REPLACE);
+		}
+		return cfg;
+	}
+
+	/** Through a second file, so a full disk or a crash never leaves half a config. */
+	private static void write(CommentedConfig cfg, Path path) throws IOException {
+		Path part = path.resolveSibling(path.getFileName() + ".part");
+		try (var writer = Files.newBufferedWriter(part)) {
+			new TomlWriter().write(cfg, writer);
+		}
+		Files.move(part, path, StandardCopyOption.REPLACE_EXISTING);
 	}
 
 	public static boolean isLoaded(ResourceLocation fileId) {
@@ -140,7 +237,9 @@ public final class LifepathConfig {
 		Object value = file.get(key);
 		// Erased casts can't throw here — narrow explicitly so a wrong-typed
 		// stored value really does fall back instead of CCE-ing at the caller.
+		// Lists come in many classes, the numbers and texts in one each.
 		return fallback == null || fallback.getClass().isInstance(value)
+				|| fallback instanceof List && value instanceof List
 				? (T) value : fallback;
 	}
 
@@ -178,8 +277,8 @@ public final class LifepathConfig {
 			return new ProfileState(STANDARD, false);
 		}
 		CommentedConfig cfg;
-		try (var reader = Files.newBufferedReader(path)) {
-			cfg = new TomlParser().parse(reader);
+		try {
+			cfg = read(path);
 		} catch (ParsingException | IOException e) {
 			// loadFile quarantines and reports it; the other files keep their values.
 			return new ProfileState(STANDARD, false);
@@ -215,15 +314,15 @@ public final class LifepathConfig {
 			return defaultsOf(spec, profile);
 		}
 
-		CommentedConfig cfg = TomlFormat.newConfig();
+		CommentedConfig cfg = emptyConfig();
 		if (Files.exists(path)) {
-			try (var reader = Files.newBufferedReader(path)) {
-				cfg = new TomlParser().parse(reader);
+			try {
+				cfg = read(path);
 			} catch (ParsingException | IOException e) {
 				LifepathMod.LOGGER.warn("config {} is malformed ({}); moving it aside and regenerating defaults",
 						path.getFileName(), e.getMessage());
 				quarantine(path);
-				cfg = TomlFormat.newConfig();
+				cfg = emptyConfig();
 			}
 		}
 
@@ -254,17 +353,34 @@ public final class LifepathConfig {
 				}
 			}
 			if (entry.comment() != null && cfg.getComment(entry.key()) == null) {
-				cfg.setComment(entry.key(), entry.comment());
+				cfg.setComment(entry.key(), entry.fileComment());
 				dirty = true;
 			}
 			values.put(entry.key(), value);
+		}
+		for (var line : cfg.entrySet()) {
+			if (!spec.inFamily(line.getKey())) {
+				continue;
+			}
+			ConfigSpec.Entry entry = spec.entry(line.getKey());
+			Object value = coerce(line.getValue(), entry.defaultValue());
+			if (isValid(value, entry)) {
+				values.put(line.getKey(), value);
+			} else {
+				LifepathMod.LOGGER.warn("config {}: ignoring '{}', value {} is not allowed ({})",
+						path.getFileName(), line.getKey(), (Object) line.getValue(), entry.allowed());
+			}
+		}
+		String problem = spec.problem(values);
+		if (problem != null) {
+			LifepathMod.LOGGER.warn("config {}: {}", path.getFileName(), problem);
 		}
 		for (String unknown : unknownKeys(cfg, spec)) {
 			LifepathMod.LOGGER.warn("config {}: ignoring unknown key '{}'", path.getFileName(), unknown);
 		}
 		if (dirty) {
-			try (var writer = Files.newBufferedWriter(path)) {
-				new TomlWriter().write(cfg, writer);
+			try {
+				write(cfg, path);
 			} catch (Exception e) {
 				LifepathMod.LOGGER.error("failed to write config {}", path, e);
 			}
@@ -378,5 +494,6 @@ public final class LifepathConfig {
 		SPECS.clear();
 		VALUES = Map.of();
 		configDir = null;
+		hardcore = false;
 	}
 }

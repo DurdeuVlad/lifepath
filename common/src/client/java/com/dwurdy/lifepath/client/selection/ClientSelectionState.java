@@ -81,7 +81,11 @@ public final class ClientSelectionState {
 			return;
 		}
 		boolean anyAvailable = catalog.species().stream()
-				.anyMatch(e -> e.availability() == Entry.AVAILABLE);
+				.anyMatch(e -> e.availability() == Entry.AVAILABLE)
+				// Species are switched off here: the specialization is the first pick.
+				|| catalog.species().isEmpty() && identity.identity().specId().isEmpty()
+						&& catalog.specializations().stream()
+								.anyMatch(e -> e.availability() == Entry.AVAILABLE);
 		if (anyAvailable) {
 			autoOpenTicks = AUTO_OPEN_WINDOW_TICKS;
 		}

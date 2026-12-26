@@ -4,6 +4,7 @@ import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.content.RelationDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.species.SpeciesService;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -23,10 +24,10 @@ public final class DispositionService {
 	/** The species' relation def, or null when none is declared/loaded. */
 	@Nullable
 	public static RelationDefinition relationOf(@Nullable PlayerCharacterData data) {
-		if (data == null || data.speciesId() == null) {
+		if (data == null) {
 			return null;
 		}
-		SpeciesDefinition species = LifepathContent.species().get(data.speciesId());
+		SpeciesDefinition species = SpeciesService.active(data);
 		if (species == null || species.mobDispositions().isEmpty()) {
 			return null;
 		}
