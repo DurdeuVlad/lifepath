@@ -258,6 +258,51 @@ public final class SkillXpService {
 				newLevel, current.xp(), xp, true);
 	}
 
+	/**
+	 * Adds exactly {@code amount} XP: no multiplier and no diminishing returns
+	 * change it. For rewards whose size the player was promised.
+	 */
+	public static XpResult addExactXp(ServerPlayer player, ResourceLocation skillId,
+			double amount, ActivityEvent source) {
+		PlayerCharacterData data = CharacterManager.getCharacter(player);
+		SkillDecayService.applyLazy(data, skillId, System.currentTimeMillis());
+		return setXp(player, skillId, plusXp(data, skillId, amount), source);
+	}
+
+	/**
+	 * Raises the level by {@code levels}, at most to the highest one. XP already
+	 * collected towards the next level is kept.
+	 */
+	public static XpResult addLevels(ServerPlayer player, ResourceLocation skillId,
+			int levels, ActivityEvent source) {
+		PlayerCharacterData data = CharacterManager.getCharacter(player);
+		SkillDecayService.applyLazy(data, skillId, System.currentTimeMillis());
+		return setXp(player, skillId, plusLevels(data, skillId, levels), source);
+	}
+
+	/** The XP total after adding {@code amount}; NaN, which {@link #setXp} refuses, for a bad amount. */
+	static double plusXp(PlayerCharacterData data, ResourceLocation skillId, double amount) {
+		SkillProgress progress = SkillService.progress(data, skillId);
+		return Double.isFinite(amount) && amount > 0
+				? (progress == null ? 0 : progress.xp()) + amount : Double.NaN;
+	}
+
+	/** The XP total {@code levels} further up; NaN, which {@link #setXp} refuses, when there is no way up. */
+	static double plusLevels(PlayerCharacterData data, ResourceLocation skillId, int levels) {
+		SkillDefinition def = SkillService.definition(skillId).orElse(null);
+		int level = getLevel(data, skillId);
+		if (def == null || levels <= 0 || level >= def.maxLevel()) {
+			return Double.NaN;
+		}
+		ResourceLocation curve = def.levelCurve().orElse(LevelCurves.DEFAULT_ID);
+		double reached = LevelCurves.xpForLevel(curve, level);
+		double target = LevelCurves.xpForLevel(curve,
+				(int) Math.min(def.maxLevel(), (long) level + levels));
+		SkillProgress progress = SkillService.progress(data, skillId);
+		double kept = progress == null ? 0 : Math.max(0, progress.xp() - reached);
+		return target + kept;
+	}
+
 	/** Admin/setter path: absolute level (clamped); XP snaps to the level's threshold. */
 	public static XpResult setLevel(ServerPlayer player, ResourceLocation skillId,
 			int level, ActivityEvent source) {

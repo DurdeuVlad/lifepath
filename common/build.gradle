@@ -51,6 +51,15 @@ tasks.jar {
 	from rootProject.files("LICENSE", "LICENSE.GPL", "NOTICE")
 }
 
+// The public API alone (docs/API.md): other mods compile against this small jar
+// and keep working without Lifepath installed. It holds no working mod.
+tasks.register('apiJar', Jar) {
+	archiveBaseName = 'lifepath'
+	archiveClassifier = 'api'
+	from(sourceSets.main.output) { include 'com/dwurdy/lifepath/api/**' }
+	from rootProject.files("LICENSE", "LICENSE.GPL", "NOTICE")
+}
+
 // i18n pipeline: src/main/lang/<locale>.yaml files are the editable source of
 // truth — translators never touch Java or JSON. Minecraft's localization
 // system consumes assets/<mod>/lang/<locale>.json, so this task generates

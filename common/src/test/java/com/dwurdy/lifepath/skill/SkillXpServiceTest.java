@@ -77,6 +77,37 @@ class SkillXpServiceTest {
 	}
 
 	@Test
+	void exactXpIsAddedAsPromised() {
+		registerSkill(100);
+		registerCurve(100);
+		PlayerCharacterData data = PlayerCharacterData.createDefault();
+		assertEquals(5.0, SkillXpService.plusXp(data, SKILL, 5.0), "a skill never used counts from 0");
+		SkillXpService.setXpCore(data, SKILL, 12.0);
+		assertEquals(17.5, SkillXpService.plusXp(data, SKILL, 5.5));
+		for (double bad : new double[] {0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+			var refused = SkillXpService.setXpCore(data, SKILL, SkillXpService.plusXp(data, SKILL, bad));
+			assertFalse(refused.applied(), "amount " + bad);
+		}
+		assertEquals(12.0, data.skill(SKILL).xp());
+	}
+
+	@Test
+	void addedLevelsKeepTheProgressAndStopAtTheTop() {
+		registerSkill(4);
+		registerCurve(100); // 10, 30, 60, 100
+		PlayerCharacterData data = PlayerCharacterData.createDefault();
+		SkillXpService.setXpCore(data, SKILL, 15.0); // level 1 and 5 XP
+		var r = SkillXpService.setXpCore(data, SKILL, SkillXpService.plusLevels(data, SKILL, 2));
+		assertEquals(2, r.levelsGained());
+		assertEquals(65.0, data.skill(SKILL).xp(), "level 3 and the same 5 XP");
+		SkillXpService.setXpCore(data, SKILL,
+				SkillXpService.plusLevels(data, SKILL, Integer.MAX_VALUE));
+		assertEquals(4, data.skill(SKILL).level());
+		assertTrue(Double.isNaN(SkillXpService.plusLevels(data, SKILL, 1)), "no way up from the top");
+		assertTrue(Double.isNaN(SkillXpService.plusLevels(data, SKILL, 0)));
+	}
+
+	@Test
 	void specializationGrantSurvivesSubsequentAwards() {
 		// Regression: granted levels must carry xp to their threshold, or the
 		// next award's level-recompute silently collapses level → ~0 (and the
