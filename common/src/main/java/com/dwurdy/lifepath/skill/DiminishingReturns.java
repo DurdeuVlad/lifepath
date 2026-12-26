@@ -3,6 +3,7 @@ package com.dwurdy.lifepath.skill;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.config.LifepathConfig;
+import com.dwurdy.lifepath.event.ActivityEvent;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -108,7 +109,10 @@ public final class DiminishingReturns {
 	public static double apply(XpModifier.XpContext ctx, double amount) {
 		// Awards already suppressed to nothing don't consume the player's
 		// window — a 0× config period must not poison tiers.
-		if (!enabled() || ctx.data() == null || ctx.source() == null || amount <= 0) {
+		// Neither do quest rewards and paid lessons (Cause.SYSTEM): nobody
+		// repeats those by holding a button.
+		if (!enabled() || ctx.data() == null || ctx.source() == null || amount <= 0
+				|| ctx.source().cause() == ActivityEvent.Cause.SYSTEM) {
 			return amount;
 		}
 		String sig = ctx.source().repetitionSignature();
