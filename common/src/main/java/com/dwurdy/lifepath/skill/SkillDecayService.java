@@ -91,7 +91,7 @@ public final class SkillDecayService {
 		// time, and disabled/undefined passes still CONSUME the window so a
 		// later re-enable doesn't charge the whole backlog.
 		long checkpoint = Math.max(now, cur.lastDecayCheckpoint());
-		if (def == null || !enabled()) {
+		if (def == null || !enabled() || SkillService.disabled(skillId)) {
 			SkillProgress stamped = new SkillProgress(cur.xp(), cur.level(),
 					cur.highestLevel(), cur.protectedFloor(), cur.aptitude(),
 					cur.lastMeaningfulUse(), checkpoint);
@@ -288,7 +288,8 @@ public final class SkillDecayService {
 		int threshold = breadthThreshold();
 		int count = 0;
 		for (Map.Entry<ResourceLocation, SkillProgress> e : data.skills().entrySet()) {
-			if (e.getKey().equals(selfId) || e.getValue().level() < threshold) {
+			if (e.getKey().equals(selfId) || e.getValue().level() < threshold
+					|| SkillService.disabled(e.getKey())) {
 				continue;
 			}
 			if (SpecializationService.isSpecializationSkill(specId, e.getKey())) {

@@ -51,7 +51,7 @@ public final class ConditionCommands {
 					return builder.buildFuture();
 				});
 		LifepathCommands.register(literal("condition")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.CONDITION)
 				.executes(ctx -> usage(ctx.getSource()))
 				.then(literal("get")
 						.then(argument("player", EntityArgument.player())

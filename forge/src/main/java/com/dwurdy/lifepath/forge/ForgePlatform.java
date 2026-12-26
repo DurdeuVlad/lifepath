@@ -418,6 +418,11 @@ public final class ForgePlatform implements PlatformServices {
 	}
 
 	@Override
+	public boolean hasPermission(CommandSourceStack source, String node, int level) {
+		return ForgePermissions.check(source, node, level);
+	}
+
+	@Override
 	public void onCommandRegistration(CommandRegistrationListener listener) {
 		on(RegisterCommandsEvent.class,
 				event -> listener.register(event.getDispatcher(),

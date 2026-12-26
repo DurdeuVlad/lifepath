@@ -25,6 +25,7 @@ public final class ForgeLifepath {
 		var platform = new ForgePlatform(modBus);
 		Platform.init(platform);
 		LifepathMod.init();
+		ForgePermissions.register();
 		BreakSpeedBridge.register();
 		if (ModList.get().isLoaded("rightclickharvest")) {
 			RightClickHarvestBridge.register();
@@ -32,6 +33,7 @@ public final class ForgeLifepath {
 		if (FMLEnvironment.dist == Dist.CLIENT) {
 			ClientPlatform.init(new ForgeClientPlatform(modBus, platform));
 			com.dwurdy.lifepath.client.LifepathClient.init();
+			ForgeClientPlatform.registerOptionsScreen();
 		}
 	}
 }
