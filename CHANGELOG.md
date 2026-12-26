@@ -11,7 +11,7 @@ report" template, include loader, version, and repro steps.
 ## [1.5.0] - 2026-12-26
 
 Other mods can now work with Lifepath. The first one is Dwurdy's StoryNPCs:
-from its next release on, a character can talk differently to an elf than to a
+from its next release on, a character can talk differently to a goliath than to a
 dwarf, a quest can ask for mining level 20 and pay in skill XP, and trainers
 can teach skills for a price. Only the server needs this update: players with
 1.3.x or 1.4.0 can still join.
