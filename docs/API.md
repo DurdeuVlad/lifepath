@@ -158,7 +158,28 @@ v(n)→v(n+1) step — the **migration contract**: old saves always load.
 
 ## 8. Java extension points
 
-**Public** (code against these):
+**For other mods: `com.dwurdy.lifepath.api.LifepathApi`** (since 1.5.0). All
+methods are static, use only Java and Minecraft types, and must be called on
+the server thread. Nothing in it is changed or removed in 1.x.
+
+| Method | Answer |
+|---|---|
+| `version()` | API version of the installed mod, now 1. Rises with every addition |
+| `skills()`, `species()`, `specializations()` | ids in effect, sorted. What a server switched off is missing |
+| `skillName(id)`, `speciesName(id)`, `specializationName(id)` | name for players, or the id when nothing by that id is loaded |
+| `maxLevel(skill)` | highest level, 0 when the skill is not in effect |
+| `level(player, skill)`, `xp(player, skill)` | where the player stands, 0 when they never used the skill |
+| `species(player)`, `specialization(player)` | id, or null when they have none or it is switched off |
+| `addXp(player, skill, amount, multiplied)` | gives XP and returns how much arrived. `multiplied` false gives exactly `amount`; true applies the multipliers of the server and the character. Never discounted by diminishing returns. 0 at the highest level |
+| `addLevels(player, skill, levels)` | gives levels, returns how many arrived, keeps the XP towards the next level |
+
+To use it as an optional dependency: build the jar with
+`./gradlew :common:apiJar` (`common/build/libs/lifepath-<version>-api.jar`),
+compile against it without shipping it, and call `LifepathApi` only from a class
+that you load after checking that the mod `lifepath` is installed. Dwurdy's
+StoryNPCs does this in its package `com.storynpcs.integration`.
+
+**Public, for add-ons that extend Lifepath itself** (code against these):
 - `AbilityVocabulary.register{Condition,Action,Target}` + `ConditionEvaluator`/`ActionExecutor`/`TargetResolver` functional interfaces + `EvalContext`/`TargetContext`.
 - `ActivityDispatcher` — `register(Identifier type, Listener)`, `registerAny`, `publish(ActivityEvent)`; `ActivityEvents` factories; `ActivityEvent`/`ActivityTypes`/`Cause`.
 - `ExternalActivityAdapter` + `ExternalAdapterRegistry` — register via the `lifepath:adapter` Fabric entrypoint (`fabric.mod.json`).

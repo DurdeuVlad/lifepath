@@ -67,6 +67,18 @@ class DiminishingReturnsTest {
 	}
 
 	@Test
+	void rewardsFromOtherModsAreNeverDiscounted() {
+		SkillXpService.registerModifier(DiminishingReturns.MODIFIER_ID, DiminishingReturns::apply);
+		PlayerCharacterData data = PlayerCharacterData.createDefault();
+		ActivityEvent gift = ActivityEvent.admin(ResourceLocation.fromNamespaceAndPath("lifepath", "api"));
+		for (int i = 0; i < 300; i++) {
+			SkillXpService.awardXpCore(data, SKILL, 1.0, gift);
+		}
+		assertEquals(300.0, data.skill(SKILL).xp());
+		assertTrue(data.actionSignatures().isEmpty(), "nothing is remembered either");
+	}
+
+	@Test
 	void differentSignaturesDoNotShareThePenalty() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		String stone = STONE.repetitionSignature();

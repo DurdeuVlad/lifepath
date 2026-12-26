@@ -39,7 +39,7 @@ public record ActivityEvent(
 		NON_PLAYER,
 		/** The game does not expose who caused it — treat as untrusted. */
 		UNKNOWN,
-		/** Not gameplay at all: admin commands / direct setter paths. */
+		/** Not gameplay at all: admin commands, direct setter paths, gifts from other mods. */
 		SYSTEM
 	}
 
