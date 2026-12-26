@@ -40,13 +40,30 @@ On top of a species, players can catch **conditions** and earn **attunements**:
 
 One line in `config/lifepath/general.toml` switches between them, and every rule can also be set on its own.
 
+## Make it your own
+
+Every rule can be changed without touching the mod: in the files in `config/lifepath/`, or with `/lifepath config` in the game or from the console. A change applies at once and is saved.
+
+| You want | Command |
+|---|---|
+| **Species, but no trades** | `/lifepath config set selection.specializations_enabled false` |
+| **Skills only, no species** | `/lifepath config set selection.species_enabled false` |
+| **One species gone from the picker** | `/lifepath config add selection.disabled_species lifepath:goliath` |
+| **A skill switched off** | `/lifepath config add skills.disabled_skills lifepath:music` |
+| **No vampires or werewolves** | `/lifepath config add abilities.disabled_conditions *` |
+| **Players may change species, for 30 levels** | `/lifepath config set selection.species_change everyone`, then `/lifepath config set selection.change_cost_levels 30` |
+| **Slower or faster levelling** | `/lifepath config set skills.global_xp_multiplier 2` |
+| **Vein mining only while sneaking** | `/lifepath config set skills.vein_mining_when sneaking` |
+
+Switching something off never deletes a player's progress. All settings are explained in the [settings guide](https://github.com/DurdeuVlad/lifepath/blob/main/docs/CONFIGURATION.md). Players move, resize or hide the HUD with the HUD button on the character screen.
+
 ## 20 skills, levelled by doing
 
 Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineering, Farming, Fishing, Foraging, Hunting, Husbandry, Mining, Music, Performance, Scholarship, Smithing, Treatment, Woodcutting.
 
 - **A milestone every 10 levels** on every skill, with a named perk. 440 skill perks in total.
 - **Every skill works in plain Minecraft.** Raise Treatment by healing pets, golems and friends, Diagnosis with a spyglass, Music with note blocks, discs and goat horns, Performance with fireworks or a crowd.
-- **Vein mining** from Mining 20: connected ores break together, 4 to 32 at once. Sneak to mine one block.
+- **Vein mining** from Mining 20: connected ores break together, 4 to 32 at once. Sneak to mine one block. Servers can change the sizes or switch it off.
 - **Hardcore gates every 10 levels:** ore tiers, armor, weapons, bows and tools need skill. Under-levelled ores mine slowly and under-levelled weapons hit at fist level. Diamond armor needs Defence 50. Gates never lock doors or chests.
 - **A skills screen** with each skill's roadmap: what you have now, what the next milestone gives, and how to raise it.
 - **Quality crafting:** with Overgeared or Kaleidoscope Cookery installed, skill decides output and quality tier, and experts sign their work.
@@ -69,7 +86,7 @@ Archery, Athletics, Brewing, Construction, Cooking, Defence, Diagnosis, Engineer
 - Modpacks: free to include in any modpack, public or private. No need to ask.
 - **Shipping level gates in your pack?** Include `config/lifepath/general.toml` with `profile = "hardcore"`. New installs start in standard.
 - **Config that can't crash you:** `config/lifepath/*.toml`, live reload with `/lifepath reload`, and a broken file falls back to defaults instead of crashing.
-- **Admin commands** for species, specialization, skills, conditions, attunements, unlocks, morphs and cooldowns.
+- **Admin commands** for settings, species, specialization, conditions, attunements, unlocks, morphs and cooldowns, each with its own permission for LuckPerms and similar mods, such as `lifepath.config`. Without one, operators can use them.
 - **English and Romanian** translations.
 
 ## Controls

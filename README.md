@@ -48,7 +48,7 @@ applied at once and saved to the file). Some examples:
 | One species gone from the picker | `/lifepath config add selection.disabled_species lifepath:goliath` |
 | A skill switched off | `/lifepath config add skills.disabled_skills lifepath:music` |
 | No vampires or werewolves | `/lifepath config add abilities.disabled_conditions *` |
-| Players may change species for 30 levels, once a day | `/lifepath config set selection.species_change everyone`, then `selection.change_cost_levels 30` |
+| Players may change species for 30 levels, once a day | `/lifepath config set selection.species_change everyone`, then `/lifepath config set selection.change_cost_levels 30` |
 | Slower levelling | `/lifepath config set skills.global_xp_multiplier 2` |
 | Vein mining only while sneaking | `/lifepath config set skills.vein_mining_when sneaking` |
 
