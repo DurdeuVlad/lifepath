@@ -1,6 +1,7 @@
 package com.dwurdy.lifepath.specialization;
 
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.SkillDefinition;
 import com.dwurdy.lifepath.content.SpecializationDefinition;
 import com.dwurdy.lifepath.registry.LifepathContent;
@@ -8,6 +9,7 @@ import com.dwurdy.lifepath.skill.Aptitude;
 import com.dwurdy.lifepath.skill.LevelCurves;
 import com.dwurdy.lifepath.skill.SkillProgress;
 import com.dwurdy.lifepath.skill.SkillService;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +36,12 @@ public final class SpecializationService {
 	}
 
 	public enum ApplyResult { APPLIED, UNKNOWN_SPEC }
+
+	/** The definition of a specialization in effect: null for none, unknown or switched off. */
+	public static @Nullable SpecializationDefinition definition(@Nullable ResourceLocation specId) {
+		return specId == null || !ContentToggles.specializationsEnabled() ? null
+				: LifepathContent.specializations().get(specId);
+	}
 
 	/** Applies the specialization onto {@code data}. Never lowers levels. */
 	public static ApplyResult apply(PlayerCharacterData data, ResourceLocation specId) {
@@ -66,6 +74,43 @@ public final class SpecializationService {
 								cur.aptitude(), now, Math.max(now, cur.lastDecayCheckpoint()))));
 			}
 		}
+		raiseGrades(data, def);
+		return ApplyResult.APPLIED;
+	}
+
+	/**
+	 * A player's own change from one specialization to another. Unlike
+	 * {@link #apply} it gives no starting levels, and first takes back the
+	 * aptitudes and floors of the old one, so changing back and forth never
+	 * collects the gifts of every specialization.
+	 */
+	public static ApplyResult change(PlayerCharacterData data, ResourceLocation specId) {
+		SpecializationDefinition next = LifepathContent.specializations().get(specId);
+		if (next == null) {
+			return ApplyResult.UNKNOWN_SPEC;
+		}
+		SpecializationDefinition old = data.specializationId() == null ? null
+				: LifepathContent.specializations().get(data.specializationId());
+		if (old != null) {
+			for (ResourceLocation skill : List.copyOf(data.skills().keySet())) {
+				SkillProgress cur = data.skill(skill);
+				boolean oldGrade = cur.aptitude() == old.aptitudes().get(skill);
+				boolean oldFloor = old.protectedFloors().containsKey(skill)
+						&& cur.protectedFloor() == old.protectedFloors().get(skill);
+				if (oldGrade || oldFloor) {
+					data.setSkillProgress(skill, new SkillProgress(cur.xp(), cur.level(),
+							cur.highestLevel(), oldFloor ? 0 : cur.protectedFloor(),
+							oldGrade ? Aptitude.B : cur.aptitude(),
+							cur.lastMeaningfulUse(), cur.lastDecayCheckpoint()));
+				}
+			}
+		}
+		data.setSpecializationId(specId);
+		raiseGrades(data, next);
+		return ApplyResult.APPLIED;
+	}
+
+	private static void raiseGrades(PlayerCharacterData data, SpecializationDefinition def) {
 		// Aptitude overrides are raise-only like levels — spec switches never
 		// downgrade a recorded grade.
 		for (Map.Entry<ResourceLocation, Aptitude> e : def.aptitudes().entrySet()) {
@@ -86,7 +131,6 @@ public final class SpecializationService {
 						cur.lastMeaningfulUse(), cur.lastDecayCheckpoint()));
 			}
 		}
-		return ApplyResult.APPLIED;
 	}
 
 	/**
@@ -94,10 +138,7 @@ public final class SpecializationService {
 	 * ({@code xp_modifiers[skillId]}), or 1.0 when unset/absent/unknown.
 	 */
 	public static double xpModifierFor(@Nullable ResourceLocation specId, ResourceLocation skillId) {
-		if (specId == null) {
-			return 1.0;
-		}
-		SpecializationDefinition def = LifepathContent.specializations().get(specId);
+		SpecializationDefinition def = definition(specId);
 		if (def == null) {
 			return 1.0;
 		}
@@ -110,10 +151,7 @@ public final class SpecializationService {
 	 * Consumed by M3-3; exposed now per the issue spec.
 	 */
 	public static double decayResistanceFor(@Nullable ResourceLocation specId, ResourceLocation skillId) {
-		if (specId == null) {
-			return 0.0;
-		}
-		SpecializationDefinition def = LifepathContent.specializations().get(specId);
+		SpecializationDefinition def = definition(specId);
 		if (def == null) {
 			return 0.0;
 		}
@@ -127,10 +165,7 @@ public final class SpecializationService {
 	 * breadth tax; a {@code null}/unknown spec means nothing is exempt.
 	 */
 	public static boolean isSpecializationSkill(@Nullable ResourceLocation specId, ResourceLocation skillId) {
-		if (specId == null) {
-			return false;
-		}
-		SpecializationDefinition def = LifepathContent.specializations().get(specId);
+		SpecializationDefinition def = definition(specId);
 		if (def == null) {
 			return false;
 		}
@@ -148,8 +183,7 @@ public final class SpecializationService {
 	 * their specialization.
 	 */
 	public static boolean isGeneralist(@Nullable ResourceLocation specId) {
-		SpecializationDefinition def = specId == null ? null
-				: LifepathContent.specializations().get(specId);
+		SpecializationDefinition def = definition(specId);
 		return def != null
 				&& def.startingSkills().isEmpty() && def.aptitudes().isEmpty()
 				&& def.xpModifiers().isEmpty() && def.decayModifiers().isEmpty()

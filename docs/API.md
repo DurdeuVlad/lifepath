@@ -109,6 +109,7 @@ get|describe|reset <player>` (admin), `cooldown` (admin debug), `debug`
 (admin), `specialization get|set` (admin), `species get|set <player> <id>`
 (admin override — the player path is the selection screen, not a command),
 `condition get|add|remove|stage` (admin),
+`config [list|get|set|reset|add|remove]` (admin),
 `attunement` (admin), `unlock get|add|remove <player> <unlock-id>` (admin).
 Suggestions draw from the live registries. **Breaking** = renaming a literal
 or changing argument order/type.
@@ -120,15 +121,19 @@ unparseable files rename to `<name>.toml.invalid` and defaults apply.
 
 | File | Notable keys |
 |---|---|
-| `general.toml` | `debug_logging` |
+| `general.toml` | `profile`, `debug_logging` |
+| `selection.toml` | `species_enabled`, `specializations_enabled`, `disabled_species`, `disabled_specializations`, `species_change`, `specialization_change`, `change_cooldown_hours`, `change_cost_levels` |
 | `character.toml` | `flush_interval_ticks` |
-| `skills.toml` | `band_*` (7 tiers), `global_xp_multiplier`, `early_level_boost`, per-skill `*_xp_multiplier` (mining/farming/smithing/fishing/foraging/engineering), `aptitude_{d..s}_{xp,decay}_multiplier`, `unmapped_sources_award_xp` |
+| `skills.toml` | `disabled_skills`, `band_*` (7 tiers), `global_xp_multiplier`, `early_level_boost{,_until}`, one `*_xp_multiplier` per skill, `aptitude_{d..s}_{xp,decay}_multiplier`, `unmapped_sources_award_xp`, `outcome_*`, `quality_stamps`, `vein_mining_{enabled,when,sizes}` |
+| `gates.toml` | `enabled`, one switch per gate type, `level_multiplier`, `low_level_mining_speed`, `low_level_damage` |
 | `decay.toml` | decay `enabled`, `grace_hours`, `maintenance_minutes`, `band_{1..5}_{upper,rate}`, `max_level_xp_buffer{,_drain}`, `breadth_{enabled,threshold,per_skill,cap,generalist_discount}` |
-| `abilities.toml` | `enabled`, `passive_interval_ticks`, `nearby_max_radius`, `cooldown_multiplier`, `persist_min_seconds` |
+| `abilities.toml` | `enabled`, `disabled_abilities`, `disabled_conditions`, `disabled_attunements`, `passive_interval_ticks`, `nearby_max_radius`, `cooldown_multiplier`, `persist_min_seconds` |
 | `resources.toml` | `tick_interval_ticks` |
 | `diminishing.toml` | `enabled`, `window_hours`, `tier_{1,2}_{count,multiplier}`, `tier_3_multiplier`, `signature_cap` |
-| `encumbrance.toml` | `enabled`, `capacity`, `default_item_weight`, `scan_interval_ticks` |
-| `client.toml` | client presentation options (HUD) — client-side only |
+| `encumbrance.toml` | `enabled`, `capacity`, `default_item_weight`, `container_contents_factor`, `scan_interval_ticks` |
+| `client.toml` | HUD and message options, client-side only |
+
+The full list is in [CONFIGURATION.md](CONFIGURATION.md).
 
 ## 6. Networking — Frozen channel ids
 

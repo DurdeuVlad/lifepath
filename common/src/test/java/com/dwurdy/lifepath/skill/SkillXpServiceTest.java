@@ -190,11 +190,11 @@ class SkillXpServiceTest {
 
 	@Test
 	void earlyLevelBoostFadesOutByLevelTwenty() {
-		assertEquals(4.0, SkillXpService.earlyLevelBoost(0, 4.0));
-		assertEquals(2.5, SkillXpService.earlyLevelBoost(10, 4.0));
-		assertEquals(1.0, SkillXpService.earlyLevelBoost(20, 4.0));
-		assertEquals(1.0, SkillXpService.earlyLevelBoost(80, 4.0));
-		assertEquals(1.0, SkillXpService.earlyLevelBoost(0, 1.0));
+		assertEquals(4.0, SkillXpService.earlyLevelBoost(0, 4.0, 20));
+		assertEquals(2.5, SkillXpService.earlyLevelBoost(10, 4.0, 20));
+		assertEquals(1.0, SkillXpService.earlyLevelBoost(20, 4.0, 20));
+		assertEquals(1.0, SkillXpService.earlyLevelBoost(80, 4.0, 20));
+		assertEquals(1.0, SkillXpService.earlyLevelBoost(0, 1.0, 20));
 	}
 
 	@Test

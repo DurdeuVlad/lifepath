@@ -5,6 +5,7 @@ import com.dwurdy.lifepath.ability.AbilityVocabulary.EvalContext;
 import com.dwurdy.lifepath.ability.AbilityVocabulary.TargetContext;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.content.AbilityDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
@@ -13,6 +14,8 @@ import com.dwurdy.lifepath.event.ActivityDispatcher;
 import com.dwurdy.lifepath.network.LifepathNetworking;
 import com.dwurdy.lifepath.network.c2s.ActivateAbilityPayload;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.specialization.SpecializationService;
+import com.dwurdy.lifepath.species.SpeciesService;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -161,23 +164,20 @@ public final class AbilityEngine {
 	/**
 	 * The derived owned-ability id set: species passive+active refs +
 	 * specialization signature refs + any trait/condition/attunement/unlock id
-	 * that resolves to an ability definition. Missing defs contribute nothing.
+	 * that resolves to an ability definition, without those the config switches
+	 * off. Missing defs contribute nothing.
 	 */
 	public static Set<ResourceLocation> ownedAbilities(PlayerCharacterData data) {
 		Set<ResourceLocation> owned = new LinkedHashSet<>();
-		if (data.speciesId() != null) {
-			SpeciesDefinition species = LifepathContent.species().get(data.speciesId());
-			if (species != null) {
-				owned.addAll(species.passiveAbilities());
-				owned.addAll(species.activeAbilities());
-			}
+		SpeciesDefinition species = SpeciesService.active(data);
+		if (species != null) {
+			owned.addAll(species.passiveAbilities());
+			owned.addAll(species.activeAbilities());
 		}
-		if (data.specializationId() != null) {
-			SpecializationDefinition spec =
-					LifepathContent.specializations().get(data.specializationId());
-			if (spec != null) {
-				owned.addAll(spec.signatureRefs());
-			}
+		SpecializationDefinition spec =
+				SpecializationService.definition(data.specializationId());
+		if (spec != null) {
+			owned.addAll(spec.signatureRefs());
 		}
 		for (ResourceLocation id : data.traits()) {
 			owned.add(id);
@@ -193,6 +193,7 @@ public final class AbilityEngine {
 		for (ResourceLocation id : data.unlocks()) {
 			owned.add(id);
 		}
+		owned.removeIf(id -> ContentToggles.disabled(ContentToggles.Kind.ABILITY, id));
 		return owned;
 	}
 

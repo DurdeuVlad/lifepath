@@ -41,7 +41,7 @@ public final class AttunementCommands {
 					return builder.buildFuture();
 				});
 		LifepathCommands.register(literal("attunement")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.ATTUNEMENT)
 				.executes(ctx -> usage(ctx.getSource()))
 				.then(literal("get")
 						.then(argument("player", EntityArgument.player())

@@ -3,6 +3,7 @@ package com.dwurdy.lifepath.selection;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.IdentitySummary;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.MorphFormDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.content.SpecializationDefinition;
@@ -19,7 +20,9 @@ import com.dwurdy.lifepath.platform.Platform;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import com.dwurdy.lifepath.skill.Aptitude;
 import com.dwurdy.lifepath.skill.SkillMilestoneService;
+import com.dwurdy.lifepath.skill.SkillService;
 import com.dwurdy.lifepath.specialization.SpecializationService;
+import com.dwurdy.lifepath.species.SpeciesService;
 import com.dwurdy.lifepath.unlock.UnlockService;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -31,6 +34,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * M14 selection service — the server half of GUI-first identity onboarding.
@@ -102,19 +106,8 @@ public final class SelectionService {
 		if (data == null) {
 			return;
 		}
-		LifepathNetworking.sendTo(player, buildCatalog(data, freeRespec(player)));
-	}
-
-	/**
-	 * Who may re-pick a species after choosing one: singleplayer players
-	 * (testing convenience) and permission-level-2 operators. On a dedicated
-	 * server a first-pick is permanent for normal players — later changes are
-	 * admin territory ({@code /lifepath species set}).
-	 */
-	private static boolean freeRespec(ServerPlayer player) {
-		var server = player.getServer();
-		return (server != null && server.isSingleplayer())
-				|| player.hasPermissions(2);
+		LifepathNetworking.sendTo(player, buildCatalog(data,
+				ChangePolicy.species(player, data), ChangePolicy.specialization(player, data)));
 	}
 
 	/**
@@ -127,38 +120,62 @@ public final class SelectionService {
 	 */
 	public static SelectionCatalogPayload buildCatalog(PlayerCharacterData data,
 			boolean freeRespec) {
+		return buildCatalog(data, freeRespec ? ChangePolicy.Terms.FREE : ChangePolicy.Terms.CLOSED,
+				ChangePolicy.Terms.CLOSED);
+	}
+
+	static SelectionCatalogPayload buildCatalog(PlayerCharacterData data,
+			ChangePolicy.Terms speciesTerms, ChangePolicy.Terms specTerms) {
 		List<Entry> species = new ArrayList<>();
-		boolean speciesLocked = !freeRespec && data.speciesId() != null;
 		for (SpeciesDefinition def : LifepathContent.species().all().values()) {
+			if (!offered(def)) {
+				continue;
+			}
 			if (def.visibility() == SpeciesDefinition.Visibility.HIDDEN
 					&& !UnlockService.isUnlocked(data, def.id())) {
 				continue;
 			}
+			boolean change = data.speciesId() != null;
+			boolean open = !change || speciesTerms.open()
+					&& (speciesTerms.free() || !def.id().equals(data.speciesId())
+							|| MorphService.speciesHasMorphToggle(def));
+			Component description = IdentitySummary.keyedText(def.id(), "species",
+					"description", def.description().orElse(""));
+			// A locked card can't be selected, so its reason goes where the
+			// card itself and its tooltip show it.
+			if (change && !open && speciesTerms.notice() != null
+					&& !def.id().equals(data.speciesId())) {
+				description = Component.empty().append(speciesTerms.notice())
+						.append("\n").append(description);
+			}
 			species.add(new Entry(def.id().toString(),
 					IdentitySummary.keyedText(def.id(), "species", "name",
 							def.displayName()),
-					IdentitySummary.keyedText(def.id(), "species", "description",
-							def.description().orElse("")),
+					description,
 					def.icon().map(ResourceLocation::toString).orElse(""),
-					speciesDetails(def),
-					speciesLocked ? Entry.ALREADY_CHOSEN
-							: availability(data, def)));
+					withNotice(change && open ? speciesTerms : null, speciesDetails(def)),
+					open ? availability(data, def) : Entry.ALREADY_CHOSEN));
 		}
 		List<Entry> specs = new ArrayList<>();
 		boolean hasSpec = data.specializationId() != null;
 		for (SpecializationDefinition def : LifepathContent.specializations().all().values()) {
+			if (!offered(def)) {
+				continue;
+			}
+			boolean current = def.id().equals(data.specializationId());
 			specs.add(new Entry(def.id().toString(),
 					IdentitySummary.keyedText(def.id(), "specialization", "name",
 							def.displayName()),
 					Component.empty(),
 					def.icon().map(ResourceLocation::toString).orElse(""),
-					specDetails(def),
-					hasSpec ? Entry.ALREADY_CHOSEN : Entry.AVAILABLE));
+					withNotice(hasSpec && !current ? specTerms : null, specDetails(def)),
+					hasSpec && (current || !specTerms.open())
+							? Entry.ALREADY_CHOSEN : Entry.AVAILABLE));
 		}
 		List<Entry> morphs = new ArrayList<>();
 		// Locked like species: one pick, permanent on multiplayer; the
-		// singleplayer/op re-pick seam mirrors freeRespec.
-		boolean morphLocked = !freeRespec && data.morph() != null;
+		// singleplayer/op re-pick seam mirrors the species rule.
+		boolean morphLocked = !speciesTerms.open() && data.morph() != null;
 		for (MorphFormDefinition def : LifepathContent.morphForms().all().values()) {
 			morphs.add(new Entry(def.id().toString(),
 					IdentitySummary.keyedText(def.id(), "morph_form", "name",
@@ -178,8 +195,32 @@ public final class SelectionService {
 				morphSpecies.add(def.id().toString());
 			}
 		}
+		if (ChangePolicy.specializationChangeForEveryone()) {
+			morphSpecies.add(SelectionCatalogPayload.SPEC_CAN_CHANGE);
+		}
 		return new SelectionCatalogPayload(List.copyOf(species), List.copyOf(specs),
 				List.copyOf(morphs), Set.copyOf(morphSpecies));
+	}
+
+	/** Whether the config lets players pick this species at all. */
+	private static boolean offered(SpeciesDefinition def) {
+		return ContentToggles.speciesEnabled()
+				&& !ContentToggles.disabled(ContentToggles.Kind.SPECIES, def.id());
+	}
+
+	private static boolean offered(SpecializationDefinition def) {
+		return ContentToggles.specializationsEnabled()
+				&& !ContentToggles.disabled(ContentToggles.Kind.SPECIALIZATION, def.id());
+	}
+
+	private static List<Component> withNotice(@Nullable ChangePolicy.Terms terms,
+			List<Component> details) {
+		if (terms == null || terms.notice() == null) {
+			return details;
+		}
+		List<Component> out = new ArrayList<>(details);
+		out.add(0, terms.notice());
+		return List.copyOf(out);
 	}
 
 	/**
@@ -208,8 +249,8 @@ public final class SelectionService {
 	/** The player path's specialization gate: defined + still unspecialized. */
 	public static boolean canSelectSpecialization(PlayerCharacterData data,
 			ResourceLocation specId) {
-		return data.specializationId() == null
-				&& LifepathContent.specializations().contains(specId);
+		SpecializationDefinition def = LifepathContent.specializations().get(specId);
+		return data.specializationId() == null && def != null && offered(def);
 	}
 
 	/**
@@ -224,8 +265,7 @@ public final class SelectionService {
 				|| (data.morph() != null && !freeRespec)) {
 			return false;
 		}
-		SpeciesDefinition species = data.speciesId() == null ? null
-				: LifepathContent.species().get(data.speciesId());
+		SpeciesDefinition species = SpeciesService.active(data);
 		return species != null && MorphService.speciesHasMorphToggle(species);
 	}
 
@@ -239,11 +279,16 @@ public final class SelectionService {
 			deny(player, speciesId, "unknown");
 			return;
 		}
-		// Picked once, picked forever — on multiplayer a species change after
-		// the fact is admin territory; singleplayer (and ops) may re-pick for
-		// testing.
-		if (data.speciesId() != null && !freeRespec(player)) {
-			deny(player, speciesId, "already_chosen");
+		if (!offered(def)) {
+			deny(player, speciesId, "unavailable");
+			return;
+		}
+		// The first pick is always open; selection.toml species_change says
+		// who may change it later.
+		boolean change = data.speciesId() != null;
+		ChangePolicy.Terms terms = ChangePolicy.species(player, data);
+		if (change && !terms.open()) {
+			refuseChange(player, speciesId, terms);
 			return;
 		}
 		if (!chooseAllowed(data, def)) {
@@ -254,7 +299,11 @@ public final class SelectionService {
 			});
 			return;
 		}
-		com.dwurdy.lifepath.species.SpeciesService.change(player, data, speciesId);
+		if (change) {
+			terms.charge(player);
+		}
+		ChangePolicy.recordSpeciesPick(data);
+		SpeciesService.change(player, data, speciesId);
 		// changed() syncs; the species_assigned feedback + description come
 		// from the sync diff — no bespoke chat needed here.
 		CharacterManager.changed(player);
@@ -271,11 +320,22 @@ public final class SelectionService {
 			deny(player, specId, "unknown");
 			return;
 		}
-		if (!canSelectSpecialization(data, specId)) {
-			deny(player, specId, "already_chosen");
+		if (!offered(def)) {
+			deny(player, specId, "unavailable");
 			return;
 		}
-		SpecializationService.apply(data, specId);
+		if (canSelectSpecialization(data, specId)) {
+			SpecializationService.apply(data, specId);
+		} else {
+			ChangePolicy.Terms terms = ChangePolicy.specialization(player, data);
+			if (!terms.open() || specId.equals(data.specializationId())) {
+				refuseChange(player, specId, terms);
+				return;
+			}
+			terms.charge(player);
+			SpecializationService.change(data, specId);
+		}
+		ChangePolicy.recordSpecializationPick(data);
 		SkillMilestoneService.grantReached(data);
 		CharacterManager.changed(player);
 		pushCatalog(player);
@@ -293,7 +353,7 @@ public final class SelectionService {
 		if (data == null) {
 			return;
 		}
-		if (!canSelectMorphForm(data, formId, freeRespec(player))) {
+		if (!canSelectMorphForm(data, formId, ChangePolicy.species(player, data).free())) {
 			String reason = denialReason(data, formId);
 			// Not-capable maps to the generic "unavailable" — revealing the
 			// morph-capable rule to a non-anima picker leaks nothing anyway,
@@ -314,8 +374,7 @@ public final class SelectionService {
 		if (!LifepathContent.morphForms().contains(formId)) {
 			return "unknown";
 		}
-		SpeciesDefinition species = data.speciesId() == null ? null
-				: LifepathContent.species().get(data.speciesId());
+		SpeciesDefinition species = SpeciesService.active(data);
 		if (species == null || !MorphService.speciesHasMorphToggle(species)) {
 			return "not_morph_capable";
 		}
@@ -352,6 +411,17 @@ public final class SelectionService {
 		return cap(lines);
 	}
 
+	/** A change that is allowed in general but not now says why; else "already chosen". */
+	private static void refuseChange(ServerPlayer player, ResourceLocation id,
+			ChangePolicy.Terms terms) {
+		if (terms.open() || terms.notice() == null) {
+			deny(player, id, "already_chosen");
+			return;
+		}
+		player.displayClientMessage(terms.notice(), false);
+		pushCatalog(player);
+	}
+
 	private static void deny(ServerPlayer player, ResourceLocation id,
 			String reasonKey) {
 		// The name rides as a translatable-with-fallback so the denial
@@ -373,11 +443,16 @@ public final class SelectionService {
 		List<Component> lines = new ArrayList<>();
 		addProsCons(lines, def.id(), "species", def.strengths(), def.weaknesses());
 		for (ResourceLocation id : def.activeAbilities()) {
+			if (ContentToggles.disabled(ContentToggles.Kind.ABILITY, id)) {
+				continue;
+			}
 			lines.add(Component.translatable("text.lifepath.detail.active",
 					IdentitySummary.displayNameComponent(id)));
 		}
 		for (ResourceLocation id : def.passiveAbilities()) {
-			lines.add(IdentitySummary.displayNameComponent(id));
+			if (!ContentToggles.disabled(ContentToggles.Kind.ABILITY, id)) {
+				lines.add(IdentitySummary.displayNameComponent(id));
+			}
 		}
 		return cap(lines);
 	}
@@ -389,6 +464,9 @@ public final class SelectionService {
 		addProsCons(lines, def.id(), "specialization", def.strengths(),
 				def.weaknesses());
 		def.startingSkills().forEach((skill, level) -> {
+			if (SkillService.disabled(skill)) {
+				return;
+			}
 			Aptitude aptitude = def.aptitudes().get(skill);
 			lines.add(aptitude == null
 					? Component.translatable("text.lifepath.detail.skill_start",
@@ -398,6 +476,9 @@ public final class SelectionService {
 							aptitude.name()));
 		});
 		for (ResourceLocation ref : def.signatureRefs()) {
+			if (ContentToggles.disabled(ContentToggles.Kind.ABILITY, ref)) {
+				continue;
+			}
 			lines.add(Component.translatable("text.lifepath.detail.signature",
 					IdentitySummary.displayNameComponent(ref)));
 		}

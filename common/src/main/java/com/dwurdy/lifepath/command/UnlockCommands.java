@@ -51,7 +51,7 @@ public final class UnlockCommands {
 					return builder.buildFuture();
 				});
 		LifepathCommands.register(literal("unlock")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.UNLOCK)
 				.executes(ctx -> usage(ctx.getSource()))
 				.then(literal("get")
 						.then(argument("player", EntityArgument.player())

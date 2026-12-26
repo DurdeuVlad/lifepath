@@ -374,6 +374,11 @@ public final class NeoforgePlatform implements PlatformServices {
 	}
 
 	@Override
+	public boolean hasPermission(CommandSourceStack source, String node, int level) {
+		return NeoforgePermissions.check(source, node, level);
+	}
+
+	@Override
 	public void onCommandRegistration(CommandRegistrationListener listener) {
 		NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class,
 				event -> listener.register(event.getDispatcher(),

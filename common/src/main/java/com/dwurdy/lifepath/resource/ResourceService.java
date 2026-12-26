@@ -6,6 +6,8 @@ import com.dwurdy.lifepath.ability.AbilityVocabulary.EvalContext;
 import com.dwurdy.lifepath.ability.AbilityVocabulary.TargetContext;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.condition.ConditionService;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.content.AbilityDefinition.SpecNode;
 import com.dwurdy.lifepath.content.ResourceDefinition;
@@ -14,6 +16,8 @@ import com.dwurdy.lifepath.event.ActivityDispatcher;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.network.s2c.ResourceUpdatePayload;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.species.SpeciesService;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -117,6 +121,29 @@ public final class ResourceService {
 		return def != null ? def.defaultValue() : 0.0;
 	}
 
+	/**
+	 * Meters the character has only through a species or condition that the
+	 * config switched off. They keep their value but neither run nor show.
+	 */
+	public static Set<ResourceLocation> dormant(PlayerCharacterData data) {
+		Set<ResourceLocation> dormant = new HashSet<>();
+		Set<ResourceLocation> running = new HashSet<>();
+		var species = data.speciesId() == null ? null
+				: LifepathContent.species().get(data.speciesId());
+		if (species != null) {
+			(ContentToggles.speciesEnabled() ? running : dormant).addAll(species.resources());
+		}
+		for (ResourceLocation id : data.conditions()) {
+			var condition = LifepathContent.conditions().get(id);
+			if (condition != null) {
+				(ConditionService.definition(id) != null ? running : dormant)
+						.addAll(condition.resources());
+			}
+		}
+		dormant.removeAll(running);
+		return dormant;
+	}
+
 	/** Applies {@code delta} through the definition's bounds; returns the new value. */
 	public static double modify(PlayerCharacterData data, @Nullable ServerPlayer player,
 			ResourceLocation resourceId, double delta, long nowMs) {
@@ -138,14 +165,14 @@ public final class ResourceService {
 	static void tickPlayer(PlayerCharacterData data, @Nullable ServerPlayer player,
 			long nowMs, double intervalSeconds) {
 		Set<ResourceLocation> owned = new LinkedHashSet<>(data.resources().keySet());
-		SpeciesDefinition species = data.speciesId() == null ? null
-				: LifepathContent.species().get(data.speciesId());
+		owned.removeAll(dormant(data));
+		SpeciesDefinition species = SpeciesService.active(data);
 		if (species != null) {
 			owned.addAll(species.resources());
 		}
 		// M9-1: held conditions declare their own resources (e.g. blood).
 		for (ResourceLocation condId : data.conditions()) {
-			var cond = LifepathContent.conditions().get(condId);
+			var cond = ConditionService.definition(condId);
 			if (cond != null) {
 				owned.addAll(cond.resources());
 			}
@@ -319,7 +346,11 @@ public final class ResourceService {
 	 */
 	private static void sendSnapshotDeltas(ServerPlayer player) {
 		PlayerCharacterData data = CharacterManager.getCharacter(player);
+		Set<ResourceLocation> dormant = dormant(data);
 		for (ResourceLocation id : data.resources().keySet()) {
+			if (dormant.contains(id)) {
+				continue;
+			}
 			ResourceDefinition def = LifepathContent.resources().get(id);
 			var s = data.resources().get(id);
 			LifepathNetworking.sendTo(player, new ResourceUpdatePayload(id,

@@ -48,7 +48,7 @@ public final class MorphCommands {
 		}
 		initialized = true;
 		LifepathCommands.register(literal("morph")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.MORPH)
 				.executes(ctx -> usage(ctx.getSource()))
 				.then(literal("get")
 						.then(argument("player", EntityArgument.player())

@@ -1,6 +1,7 @@
 package com.dwurdy.lifepath.species;
 
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.condition.ConditionService;
 import com.dwurdy.lifepath.content.DietDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.registry.LifepathContent;
@@ -27,10 +28,10 @@ public final class DietService {
 	/** The species' diet def, or null when none is declared/loaded. */
 	@Nullable
 	public static DietDefinition dietOf(@Nullable PlayerCharacterData data) {
-		if (data == null || data.speciesId() == null) {
+		if (data == null) {
 			return null;
 		}
-		SpeciesDefinition species = LifepathContent.species().get(data.speciesId());
+		SpeciesDefinition species = SpeciesService.active(data);
 		if (species == null || species.dietRules().isEmpty()) {
 			return null;
 		}
@@ -48,7 +49,7 @@ public final class DietService {
 		java.util.List<DietDefinition> conditionDiets = new java.util.ArrayList<>();
 		if (data != null) {
 			for (ResourceLocation condId : data.conditions()) {
-				var cond = LifepathContent.conditions().get(condId);
+				var cond = ConditionService.definition(condId);
 				if (cond != null && cond.dietRules().isPresent()) {
 					var diet = LifepathContent.diets().get(cond.dietRules().get());
 					if (diet != null) {

@@ -112,4 +112,25 @@ class SpecializationServiceTest {
 		assertEquals(1.0, SpecializationService.xpModifierFor(SPEC, MINING),
 				"dangling spec id must degrade to identity, not crash");
 	}
+
+	@Test
+	void changeTakesOldGiftsBackAndGivesNoLevels() {
+		ResourceLocation other = ResourceLocation.fromNamespaceAndPath("lifepath", "other_spec");
+		registerSpec(Map.of(MINING, 20), Map.of(MINING, Aptitude.S), Map.of(), Map.of(),
+				Map.of(MINING, 30));
+		LifepathContent.specializations().register(other, new SpecializationDefinition(other,
+				"Other", Map.of(SMITHING, 20), Map.of(SMITHING, Aptitude.A), Map.of(), Map.of(),
+				Map.of(SMITHING, 10), List.of()));
+		PlayerCharacterData data = PlayerCharacterData.createDefault();
+		SpecializationService.apply(data, SPEC);
+
+		SpecializationService.change(data, other);
+		assertEquals(other, data.specializationId());
+		assertEquals(20, data.skill(MINING).level(), "practised levels stay");
+		assertEquals(Aptitude.B, data.skill(MINING).aptitude());
+		assertEquals(0, data.skill(MINING).protectedFloor());
+		assertEquals(0, data.skill(SMITHING).level(), "no second head start");
+		assertEquals(Aptitude.A, data.skill(SMITHING).aptitude());
+		assertEquals(10, data.skill(SMITHING).protectedFloor());
+	}
 }

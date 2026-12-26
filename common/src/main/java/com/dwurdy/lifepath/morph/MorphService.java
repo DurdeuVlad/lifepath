@@ -6,6 +6,7 @@ import com.dwurdy.lifepath.ability.CooldownService;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.IdentitySummary;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.AbilityDefinition;
 import com.dwurdy.lifepath.content.MorphFormDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
@@ -137,7 +138,8 @@ public final class MorphService {
 	public static boolean speciesHasMorphToggle(SpeciesDefinition def) {
 		for (ResourceLocation ref : def.activeAbilities()) {
 			AbilityDefinition ability = LifepathContent.abilities().get(ref);
-			if (ability != null && ability.actions().stream()
+			if (ability != null && !ContentToggles.disabled(ContentToggles.Kind.ABILITY, ref)
+					&& ability.actions().stream()
 					.anyMatch(node -> node.type().equals(TOGGLE_ACTION))) {
 				return true;
 			}
@@ -163,6 +165,15 @@ public final class MorphService {
 		removeMorphModifiers(player);
 		player.setHealth(ratio * player.getMaxHealth());
 		player.refreshDimensions();
+	}
+
+	/** Puts a character back into its own body when it may no longer change shape. */
+	public static void endMorph(ServerPlayer player, PlayerCharacterData data) {
+		var morph = data.morph();
+		if (morph != null && morph.active()) {
+			demorph(player, data, morph.formId(), System.currentTimeMillis());
+			CharacterManager.markDirty(player);
+		}
 	}
 
 	/** Proportional carry: {@code cur/fromMax} lands as the same ratio of {@code toMax}. */

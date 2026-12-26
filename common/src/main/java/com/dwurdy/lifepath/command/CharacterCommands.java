@@ -66,7 +66,7 @@ public final class CharacterCommands {
 		}
 		initialized = true;
 		LifepathCommands.register(literal("character")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.CHARACTER)
 				.executes(ctx -> usage(ctx.getSource()))
 				.then(literal("inspect")
 						.then(argument("player", EntityArgument.player())

@@ -3,6 +3,7 @@ package com.dwurdy.lifepath.condition;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.ConditionDefinition;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.registry.LifepathContent;
@@ -41,10 +42,16 @@ public final class ConditionService {
 	private ConditionService() {
 	}
 
+	/** The definition of a condition in effect: null when unknown or switched off. */
+	public static @Nullable ConditionDefinition definition(ResourceLocation conditionId) {
+		return ContentToggles.disabled(ContentToggles.Kind.CONDITION, conditionId) ? null
+				: LifepathContent.conditions().get(conditionId);
+	}
+
 	/** Grants the condition at stage 0 + materializes its declared resources. */
 	public static boolean acquire(PlayerCharacterData data, @Nullable ServerPlayer player,
 			ResourceLocation conditionId, long nowMs) {
-		ConditionDefinition def = LifepathContent.conditions().get(conditionId);
+		ConditionDefinition def = definition(conditionId);
 		if (def == null || data.conditions().contains(conditionId)) {
 			return false;
 		}
@@ -79,7 +86,7 @@ public final class ConditionService {
 	public static List<ResourceLocation> activeAbilities(PlayerCharacterData data) {
 		List<ResourceLocation> out = new ArrayList<>();
 		for (ResourceLocation id : data.conditions()) {
-			ConditionDefinition def = LifepathContent.conditions().get(id);
+			ConditionDefinition def = definition(id);
 			if (def == null) {
 				continue; // unloaded content — held id survives a reload
 			}
@@ -92,7 +99,7 @@ public final class ConditionService {
 	/** Advances one stage if under the declared count; re-timers the stage. */
 	public static boolean advance(PlayerCharacterData data, @Nullable ServerPlayer player,
 			ResourceLocation conditionId, long nowMs) {
-		ConditionDefinition def = LifepathContent.conditions().get(conditionId);
+		ConditionDefinition def = definition(conditionId);
 		ConditionState st = data.conditionState(conditionId);
 		if (def == null || st == null || st.stage() + 1 >= def.stageCount()) {
 			return false;
@@ -106,7 +113,7 @@ public final class ConditionService {
 	public static void onActivity(PlayerCharacterData data, @Nullable ServerPlayer player,
 			ActivityEvent event, long nowMs) {
 		for (ResourceLocation id : data.conditions()) {
-			ConditionDefinition def = LifepathContent.conditions().get(id);
+			ConditionDefinition def = definition(id);
 			ConditionState st = data.conditionState(id);
 			// A stage index at/above the last has no next stage to advance to.
 			if (def == null || st == null || st.stage() + 1 >= def.stageCount()) {
@@ -130,7 +137,7 @@ public final class ConditionService {
 	public static void tick(PlayerCharacterData data, @Nullable ServerPlayer player,
 			long nowMs) {
 		for (ResourceLocation id : data.conditions()) {
-			ConditionDefinition def = LifepathContent.conditions().get(id);
+			ConditionDefinition def = definition(id);
 			ConditionState st = data.conditionState(id);
 			if (def == null || st == null || st.stage() + 1 >= def.stageCount()) {
 				continue;
@@ -153,7 +160,7 @@ public final class ConditionService {
 			return;
 		}
 		for (ConditionDefinition def : LifepathContent.conditions().all().values()) {
-			if (data.conditions().contains(def.id())) {
+			if (data.conditions().contains(def.id()) || definition(def.id()) == null) {
 				continue;
 			}
 			for (ConditionDefinition.AcquisitionRule rule : def.acquisition()) {
@@ -186,9 +193,9 @@ public final class ConditionService {
 		for (ConditionDefinition def : LifepathContent.conditions().all().values()) {
 			boolean matches = def.acquisition().stream().anyMatch(r ->
 					"death".equals(r.type())
-							&& (r.species().isEmpty()
-									|| r.species().get().equals(data.speciesId())));
-			if (!matches) {
+							&& (r.species().isEmpty() || ContentToggles.speciesEnabled()
+									&& r.species().get().equals(data.speciesId())));
+			if (!matches || definition(def.id()) == null) {
 				continue;
 			}
 			if (data.conditions().contains(def.id())) {
@@ -211,14 +218,14 @@ public final class ConditionService {
 		}
 		ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		for (ResourceLocation id : List.copyOf(data.conditions())) {
-			ConditionDefinition def = LifepathContent.conditions().get(id);
+			ConditionDefinition def = definition(id);
 			if (def != null && def.cures().stream().anyMatch(c ->
 					"item".equals(c.type()) && c.item().map(itemId::equals).orElse(false))) {
 				cure(data, player, id);
 			}
 		}
 		for (ConditionDefinition def : LifepathContent.conditions().all().values()) {
-			if (data.conditions().contains(def.id())) {
+			if (data.conditions().contains(def.id()) || definition(def.id()) == null) {
 				continue;
 			}
 			boolean take = def.acquisition().stream().anyMatch(r ->

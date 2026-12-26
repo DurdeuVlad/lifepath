@@ -34,6 +34,34 @@ Servers and worlds that ran 1.1.x keep `hardcore` automatically, because those
 were the only rules then. Modpacks that want level gates should ship
 `general.toml` with `profile = "hardcore"`.
 
+## Make it your own
+
+Every rule can be changed without touching the mod, in the files in
+`config/lifepath/` or with `/lifepath config` (in the game or from the console,
+applied at once and saved to the file). Some examples:
+
+| You want | Command |
+|---|---|
+| Species, but no trades | `/lifepath config set selection.specializations_enabled false` |
+| Skills only, no species | `/lifepath config set selection.species_enabled false` |
+| One species gone from the picker | `/lifepath config add selection.disabled_species lifepath:goliath` |
+| A skill switched off | `/lifepath config add skills.disabled_skills lifepath:music` |
+| No vampires or werewolves | `/lifepath config add abilities.disabled_conditions *` |
+| Players may change species for 30 levels, once a day | `/lifepath config set selection.species_change everyone`, then `selection.change_cost_levels 30` |
+| Slower levelling | `/lifepath config set skills.global_xp_multiplier 2` |
+| Vein mining only while sneaking | `/lifepath config set skills.vein_mining_when sneaking` |
+
+Switching something off never deletes a player's progress: switch it on again
+and it is back. All settings, with defaults and limits, are in
+[docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+- **Staff without operator rights**: every admin command has its own permission
+  for LuckPerms and similar mods, such as `lifepath.config`. The list is in
+  [docs/ADMIN_COMMANDS.md](docs/ADMIN_COMMANDS.md#permissions).
+- **Modpacks**: ship the files you changed in the pack's `config/lifepath/`.
+- **New species, trades, skills, abilities and XP values** come from datapacks,
+  see [docs/DATAPACK_API.md](docs/DATAPACK_API.md).
+
 ## How progression works
 
 - Your **aptitude** in a skill (D through S) sets how fast you learn it and how
@@ -47,8 +75,8 @@ were the only rules then. Modpacks that want level gates should ship
 - A **character screen** with your species, trade, traits, conditions and
   attunements.
 - A **skills screen** with each skill's level, next perk and how to raise it.
-- A small **HUD** with resource bars and cooldowns. Move, scale or hide it in
-  `client.toml`.
+- A small **HUD** with resource bars and cooldowns. Move, scale or hide it with
+  the HUD button on the character screen.
 
 ## Install
 
@@ -76,8 +104,8 @@ integrations with other mods are NeoForge only.
    applied by the server, so `unlocked` species only open up when you hold
    their unlock.
 3. Next the picker offers your specialization: your starting focus, not a
-   contract: you can still train anything. That choice is one-time (admins
-   can re-set via `/lifepath specialization set`).
+   contract: you can still train anything. That choice is one-time unless
+   the server allows changes (`selection.specialization_change`).
 4. Go play. Skills level from play: watch them grow on the skills screen,
    and press the ability key (default `G`) to fire an active ability.
    With two of them, `H` switches, or click one on the character screen.

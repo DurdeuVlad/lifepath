@@ -35,7 +35,7 @@ class ConfigProfileTest {
 				.define("debug_logging", false, "toggle")
 				.build());
 		LifepathConfig.define(RULES, ConfigSpec.builder()
-				.defineProfiled("gates", false, true, v -> true, "profiled")
+				.defineProfiled("gates", false, true, "profiled")
 				.define("size", 7, "same in both profiles")
 				.build());
 	}

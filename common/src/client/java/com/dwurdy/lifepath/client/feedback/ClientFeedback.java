@@ -2,6 +2,7 @@ package com.dwurdy.lifepath.client.feedback;
 
 import com.dwurdy.lifepath.client.LifepathClient;
 import com.dwurdy.lifepath.client.character.ClientCharacterState;
+import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.network.s2c.FeedbackPayload;
 import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload;
 import java.util.HashMap;
@@ -15,8 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * M6-4 client feedback sink. Server-triggered {@link FeedbackPayload}s are
- * rendered localized: transient ability events go to the actionbar,
- * everything else to chat. The "ability ready" notice is derived client-side
+ * rendered localized: transient ability events go to the actionbar, skill
+ * messages where {@code client.toml skill_messages} says, the rest to chat. The "ability ready" notice is derived client-side
  * from the synced cooldown map — when a tracked expiry passes, the player is
  * told once. No state is mutated here; this is a renderer for server truth.
  */
@@ -39,14 +40,14 @@ public final class ClientFeedback {
 			return;
 		}
 		Component message = messageFor(payload);
-		boolean actionbar = switch (payload.kind()) {
-			case "ability_denied", "ability_ready", "morphed", "demorphed" -> true;
-			default -> false;
+		String place = switch (payload.kind()) {
+			case "ability_denied", "ability_ready", "morphed", "demorphed" -> "action_bar";
+			case "level_up", "milestone", "ability_learned", "decay" ->
+					LifepathConfig.getString(LifepathConfig.CLIENT, "skill_messages");
+			default -> "chat";
 		};
-		if (actionbar) {
-			client.player.displayClientMessage(message, true);
-		} else {
-			client.player.displayClientMessage(message, false);
+		if (!place.equals("off")) {
+			client.player.displayClientMessage(message, place.equals("action_bar"));
 		}
 		if ("species_assigned".equals(payload.kind())) {
 			keysHintTicks = KEYS_HINT_DELAY_TICKS;
