@@ -2,8 +2,10 @@ package com.dwurdy.lifepath.skill;
 
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.SkillDefinition;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.species.SpeciesService;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,6 +55,11 @@ public final class SkillService {
 			return Optional.empty();
 		}
 		return Optional.of(def);
+	}
+
+	/** Whether the config switched this skill off. Its saved levels stay. */
+	public static boolean disabled(ResourceLocation skillId) {
+		return ContentToggles.disabled(ContentToggles.Kind.SKILL, skillId);
 	}
 
 	/** The definition's max level, or the 100 default when no definition exists. */
@@ -150,14 +157,9 @@ public final class SkillService {
 	public static Aptitude effectiveAptitude(@Nullable ResourceLocation speciesId,
 			ResourceLocation skillId, SkillProgress progress) {
 		Aptitude grade = progress.aptitude();
-		if (speciesId != null) {
-			var def = LifepathContent.species().get(speciesId);
-			Aptitude floor = def == null ? null : def.minAptitudes().get(skillId);
-			if (floor != null && floor.ordinal() > grade.ordinal()) {
-				grade = floor;
-			}
-		}
-		return grade;
+		var def = SpeciesService.definition(speciesId);
+		Aptitude floor = def == null ? null : def.minAptitudes().get(skillId);
+		return floor != null && floor.ordinal() > grade.ordinal() ? floor : grade;
 	}
 
 	/** Test hook: clears the warn-once set. Not for production use. */

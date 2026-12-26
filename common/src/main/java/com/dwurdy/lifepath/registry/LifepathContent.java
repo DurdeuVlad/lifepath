@@ -1,5 +1,6 @@
 package com.dwurdy.lifepath.registry;
 
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
@@ -188,7 +189,10 @@ public final class LifepathContent {
 						com.dwurdy.lifepath.content.GateDefinition.GateFile.CODEC,
 						LifepathContent::decodeGate, GATES));
 		ReloadManager.registerData(LifepathMod.id("content_validation"),
-				manager -> validateAll());
+				manager -> {
+					validateAll();
+					ContentToggles.contentReloaded();
+				});
 		CharacterPersistence.setContentIndex(LifepathContent::exists);
 	}
 

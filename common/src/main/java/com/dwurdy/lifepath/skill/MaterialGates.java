@@ -45,7 +45,7 @@ public final class MaterialGates {
 			return null;
 		}
 		for (var rule : LifepathContent.outcomeRules().all().values()) {
-			if (rule.materialGates().isEmpty()) {
+			if (rule.materialGates().isEmpty() || SkillService.disabled(rule.skill())) {
 				continue;
 			}
 			for (var gate : rule.materialGates().entrySet()) {

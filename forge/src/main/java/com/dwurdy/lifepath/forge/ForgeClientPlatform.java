@@ -1,6 +1,7 @@
 package com.dwurdy.lifepath.forge;
 
 import com.dwurdy.lifepath.client.platform.ClientPlatformServices;
+import com.dwurdy.lifepath.client.screen.HudOptionsScreen;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
@@ -10,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -19,6 +21,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 
 /**
  * Forge adapter for the client platform seam (M13-4). Only constructed
@@ -51,6 +54,13 @@ public final class ForgeClientPlatform implements ClientPlatformServices {
 								apply.accept(manager);
 							}
 						})));
+	}
+
+	/** The Config button in the mod list opens the player's own settings. */
+	static void registerOptionsScreen() {
+		ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+				() -> new ConfigScreenHandler.ConfigScreenFactory(
+						(minecraft, parent) -> new HudOptionsScreen(parent)));
 	}
 
 	private final java.util.List<KeyMapping> pendingKeyMappings = new java.util.ArrayList<>();

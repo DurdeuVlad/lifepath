@@ -85,7 +85,7 @@ public abstract class PlayerEntityMixin {
 	/**
 	 * M29 feeble-weapon gate: wraps the {@code ATTACK_DAMAGE} read inside
 	 * {@link Player#attack}: a skill-denied held
-	 * weapon collapses base damage to {@link SkillGates#FEEBLE_DAMAGE_CAP}
+	 * weapon collapses base damage to {@link SkillGates#lowLevelDamage()}
 	 * (sweep scales off it naturally). Server-side only.
 	 */
 	@WrapOperation(method = "attack", at = @At(value = "INVOKE",
@@ -99,7 +99,7 @@ public abstract class PlayerEntityMixin {
 					player.getMainHandItem());
 			if (denial != null) {
 				SkillGates.notifyDenied(player, denial);
-				return Math.min(damage, SkillGates.FEEBLE_DAMAGE_CAP);
+				return Math.min(damage, SkillGates.lowLevelDamage());
 			}
 		}
 		return damage;

@@ -54,8 +54,6 @@ public final class SkillXpService {
 	private static final Map<ResourceLocation, XpModifier> MODIFIERS = new LinkedHashMap<>();
 	private static final ResourceLocation GLOBAL_MULTIPLIER = LifepathMod.id("global_multiplier");
 	private static final ResourceLocation SKILLS_CONFIG = LifepathMod.id("skills");
-	/** First level that gets no early boost; specializations start skills near it. */
-	private static final int EARLY_LEVELS = 20;
 	private static boolean initialized;
 
 	/** Registers the built-in config-multiplier modifier. Idempotent. */
@@ -72,7 +70,9 @@ public final class SkillXpService {
 		registerModifier(LifepathMod.id("early_level_boost"), (ctx, amount) ->
 				amount * earlyLevelBoost(ctx.progress().level(),
 						((Number) LifepathConfig.getOrDefault(SKILLS_CONFIG,
-								"early_level_boost", 1.0)).doubleValue()));
+								"early_level_boost", 1.0)).doubleValue(),
+						((Number) LifepathConfig.getOrDefault(SKILLS_CONFIG,
+								"early_level_boost_until", 20)).intValue()));
 		// Per-skill multiplier: config key "<skill_path>_xp_multiplier" (unknown
 		// skills get 1.0 via getOrDefault). Runs after the global multiplier.
 		registerModifier(LifepathMod.id("per_skill_multiplier"), (ctx, amount) ->
@@ -95,12 +95,12 @@ public final class SkillXpService {
 		registerModifier(DiminishingReturns.MODIFIER_ID, DiminishingReturns::apply);
 	}
 
-	/** {@code boost} at level 0, falling evenly to 1 at {@link #EARLY_LEVELS}. */
-	static double earlyLevelBoost(int level, double boost) {
-		if (level >= EARLY_LEVELS) {
+	/** {@code boost} at level 0, falling evenly to 1 at level {@code until}. */
+	static double earlyLevelBoost(int level, double boost, int until) {
+		if (level >= until) {
 			return 1.0;
 		}
-		return 1.0 + (boost - 1.0) * (EARLY_LEVELS - Math.max(0, level)) / EARLY_LEVELS;
+		return 1.0 + (boost - 1.0) * (until - Math.max(0, level)) / until;
 	}
 
 	/** Appends {@code modifier} to the pipeline; later registrations run later. */
@@ -124,7 +124,8 @@ public final class SkillXpService {
 		// Validate BEFORE touching the cache — a rejected award must not
 		// lazy-load (and leak) a character entry.
 		SkillDefinition def = SkillService.definition(skillId).orElse(null);
-		if (def == null || !Double.isFinite(amount) || amount <= 0) {
+		if (def == null || SkillService.disabled(skillId)
+				|| !Double.isFinite(amount) || amount <= 0) {
 			return new XpResult(0, 0, 0, 0, 0, false);
 		}
 		PlayerCharacterData data = CharacterManager.getCharacter(player);
@@ -159,7 +160,8 @@ public final class SkillXpService {
 			double amount, ActivityEvent source, @Nullable ServerPlayer player) {
 		SkillDefinition def = SkillService.definition(skillId).orElse(null);
 		SkillProgress existing = SkillService.progress(data, skillId);
-		if (def == null || !Double.isFinite(amount) || amount <= 0) {
+		if (def == null || SkillService.disabled(skillId)
+				|| !Double.isFinite(amount) || amount <= 0) {
 			// Rejected: still report real current values when progress exists.
 			return existing == null
 					? new XpResult(0, 0, 0, 0, 0, false)

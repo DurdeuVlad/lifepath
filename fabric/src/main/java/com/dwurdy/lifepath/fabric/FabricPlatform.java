@@ -27,6 +27,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import com.dwurdy.lifepath.network.wire.StreamCodec;
@@ -267,6 +268,11 @@ public final class FabricPlatform implements PlatformServices {
 			DAMAGE_LISTENERS.forEach(listener ->
 					listener.afterDamage(entity, source, dealt, taken, blocked));
 		}
+	}
+
+	@Override
+	public boolean hasPermission(CommandSourceStack source, String node, int level) {
+		return FabricPermissions.check(source, node, level);
 	}
 
 	@Override

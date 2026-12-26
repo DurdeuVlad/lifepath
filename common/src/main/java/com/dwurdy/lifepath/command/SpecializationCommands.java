@@ -47,7 +47,7 @@ public final class SpecializationCommands {
 		}
 		initialized = true;
 		LifepathCommands.register(literal("specialization")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.SPECIALIZATION)
 				.executes(ctx -> usage(ctx.getSource()))
 				.then(literal("get")
 						.then(argument("player", EntityArgument.player())

@@ -20,14 +20,11 @@ import net.minecraft.network.chat.Component;
  * {@link #register(LiteralArgumentBuilder)} during mod init; {@link #init()}
  * attaches the whole tree under the {@code lifepath} root through Fabric's
  * {@code CommandRegistrationCallback}. Admin subcommands must declare
- * {@code requires(src -> src.hasPermissionLevel(2))} themselves. Handlers only
+ * {@code requires(...)} with a node of {@link LifepathPermissions} themselves. Handlers only
  * use {@link CommandSourceStack} APIs — never {@code getPlayer()} — so every
  * command also works from the dedicated-server console.
  */
 public final class LifepathCommands {
-	/** Brigadier admin permission level required by privileged subcommands. */
-	public static final int ADMIN_PERMISSION = 2;
-
 	private static final List<LiteralArgumentBuilder<CommandSourceStack>> SUBCOMMANDS = new ArrayList<>();
 	private static boolean initialized;
 
@@ -60,7 +57,7 @@ public final class LifepathCommands {
 		register(literal("version").executes(ctx -> version(ctx.getSource())));
 		register(literal("help").executes(ctx -> help(ctx.getSource())));
 		register(literal("reload")
-				.requires(src -> src.hasPermission(ADMIN_PERMISSION))
+				.requires(LifepathPermissions.RELOAD)
 				.executes(ctx -> reload(ctx.getSource())));
 
 		Platform.get().onCommandRegistration(
