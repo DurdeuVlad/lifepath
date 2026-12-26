@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -208,6 +209,11 @@ public final class FabricPlatform implements PlatformServices {
 	@Override
 	public void onLivingDamage(LivingDamageListener listener) {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(listener::afterDamage);
+	}
+
+	@Override
+	public boolean hasPermission(CommandSourceStack source, String node, int level) {
+		return FabricPermissions.check(source, node, level);
 	}
 
 	@Override

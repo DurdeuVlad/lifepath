@@ -72,7 +72,8 @@ public final class OutcomeService {
 			return Outcome.IDENTITY;
 		}
 		OutcomeRuleDefinition best = LifepathContent.outcomeRules().all().values().stream()
-				.filter(r -> r.matches(activityId, sourceId, tags))
+				.filter(r -> r.matches(activityId, sourceId, tags)
+						&& !SkillService.disabled(r.skill()))
 				.max(Comparator.comparingInt(OutcomeRuleDefinition::specificity)
 						.thenComparing(r -> r.id().toString()))
 				.orElse(null);

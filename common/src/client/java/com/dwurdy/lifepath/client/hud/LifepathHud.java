@@ -31,7 +31,6 @@ import net.minecraft.network.chat.Component;
  */
 @ClientOnly
 public final class LifepathHud {
-	private static final int MARGIN = 8;
 	private static final int BAR_W = 96;
 	private static final int BAR_H = 7;
 	private static final int ROW_STEP = 10;
@@ -71,13 +70,18 @@ public final class LifepathHud {
 		int height = Math.round(contentHeight(view) * scale);
 		int sw = context.guiWidth();
 		int sh = context.guiHeight();
+		// Never off the screen, whatever margin another screen size was tuned for.
+		int marginX = Math.min(LifepathConfig.getInt(LifepathConfig.CLIENT, "hud_margin_x"),
+				Math.max(0, sw - width));
+		int marginY = Math.min(LifepathConfig.getInt(LifepathConfig.CLIENT, "hud_margin_y"),
+				Math.max(0, sh - height));
 		int ax = switch (position) {
-			case "top_right", "bottom_right" -> sw - MARGIN - width;
-			default -> MARGIN;
+			case "top_right", "bottom_right" -> sw - marginX - width;
+			default -> marginX;
 		};
 		int ay = switch (position) {
-			case "bottom_left", "bottom_right" -> sh - MARGIN - height;
-			default -> MARGIN;
+			case "bottom_left", "bottom_right" -> sh - marginY - height;
+			default -> marginY;
 		};
 
 		context.pose().pushPose();

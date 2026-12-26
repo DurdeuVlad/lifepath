@@ -5,8 +5,6 @@ import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.compat.pehkui.PehkuiScale;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.platform.Platform;
-import com.dwurdy.lifepath.registry.LifepathContent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -34,10 +32,7 @@ public final class SpeciesScaleService {
 	/** Resolves the player's species scale and pushes it to Pehkui. */
 	public static void apply(ServerPlayer player) {
 		PlayerCharacterData data = CharacterManager.getCharacter(player);
-		ResourceLocation speciesId = data == null ? null : data.speciesId();
-		SpeciesDefinition def = speciesId == null
-				? null
-				: LifepathContent.species().get(speciesId);
+		SpeciesDefinition def = data == null ? null : SpeciesService.active(data);
 		double scale = def == null ? 1.0 : def.scale().orElse(1.0);
 		PehkuiScale.setBaseScale(player, (float) scale);
 	}

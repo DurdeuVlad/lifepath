@@ -4,6 +4,8 @@ import com.dwurdy.lifepath.ability.AbilityEngine;
 import com.dwurdy.lifepath.ability.CooldownService;
 import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
+import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.morph.MorphService;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import java.util.ArrayList;
@@ -11,6 +13,7 @@ import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The one way to change a character's species, shared by the picker and the
@@ -18,6 +21,17 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class SpeciesService {
 	private SpeciesService() {
+	}
+
+	/** The definition of a species that is in effect: null for none, unknown or switched off. */
+	public static @Nullable SpeciesDefinition definition(@Nullable ResourceLocation speciesId) {
+		return speciesId == null || !ContentToggles.speciesEnabled() ? null
+				: LifepathContent.species().get(speciesId);
+	}
+
+	/** The species that is in effect for {@code data}, or null. */
+	public static @Nullable SpeciesDefinition active(PlayerCharacterData data) {
+		return definition(data.speciesId());
 	}
 
 	/** Live path: swaps the species and clears the old one's leftovers. Callers sync. */

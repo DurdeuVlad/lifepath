@@ -5,6 +5,7 @@ import com.dwurdy.lifepath.client.platform.ClientPlatform;
 import com.dwurdy.lifepath.platform.Platform;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 
@@ -18,10 +19,11 @@ import net.neoforged.fml.loading.FMLEnvironment;
 @Mod(LifepathMod.MOD_ID)
 public final class NeoforgeLifepath {
 
-	public NeoforgeLifepath(IEventBus modBus) {
+	public NeoforgeLifepath(IEventBus modBus, ModContainer container) {
 		var platform = new NeoforgePlatform(modBus);
 		Platform.init(platform);
 		LifepathMod.init();
+		NeoforgePermissions.register();
 		BreakSpeedBridge.register();
 		if (net.neoforged.fml.ModList.get().isLoaded("rightclickharvest")) {
 			RightClickHarvestBridge.register();
@@ -29,6 +31,7 @@ public final class NeoforgeLifepath {
 		if (FMLEnvironment.dist == Dist.CLIENT) {
 			ClientPlatform.init(new NeoforgeClientPlatform(modBus, platform));
 			com.dwurdy.lifepath.client.LifepathClient.init();
+			NeoforgeClientPlatform.registerOptionsScreen(container);
 		}
 	}
 }

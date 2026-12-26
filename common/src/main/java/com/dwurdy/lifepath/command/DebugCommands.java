@@ -58,7 +58,7 @@ public final class DebugCommands {
 		}
 		initialized = true;
 		var debug = literal("debug")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.DEBUG)
 				.executes(ctx -> usage(ctx.getSource()));
 		debug.then(literal("character")
 				.then(argument("player", EntityArgument.player())
@@ -97,7 +97,7 @@ public final class DebugCommands {
 								BlockPosArgument.getLoadedBlockPos(ctx, "pos")))));
 		LifepathCommands.register(debug);
 		LifepathCommands.register(literal("cooldown")
-				.requires(src -> src.hasPermission(LifepathCommands.ADMIN_PERMISSION))
+				.requires(LifepathPermissions.COOLDOWN)
 				.then(literal("clear")
 						.then(argument("player", EntityArgument.player())
 								.executes(ctx -> clearAll(ctx.getSource(),

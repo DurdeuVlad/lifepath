@@ -6,6 +6,8 @@ import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import com.dwurdy.lifepath.resource.ResourceService;
+import com.dwurdy.lifepath.specialization.SpecializationService;
+import com.dwurdy.lifepath.species.SpeciesService;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -56,7 +58,7 @@ public final class EncumbranceService {
 		}
 		initialized = true;
 		com.dwurdy.lifepath.platform.Platform.get().onEndServerTick(server -> {
-					if (!LifepathConfig.getBoolean(CONFIG, "enabled")) {
+					if (!enabled()) {
 						return;
 					}
 					int interval = LifepathConfig.getInt(CONFIG, "scan_interval_ticks");
@@ -76,6 +78,10 @@ public final class EncumbranceService {
 						}
 					}
 				});
+	}
+
+	public static boolean enabled() {
+		return LifepathConfig.getOrDefault(CONFIG, "enabled", true);
 	}
 
 	/**
@@ -226,13 +232,11 @@ public final class EncumbranceService {
 	/** Carrying capacity for this character (config × species × spec multipliers). */
 	public static double capacityOf(PlayerCharacterData data) {
 		double capacity = LifepathConfig.getDouble(CONFIG, "capacity");
-		var species = data.speciesId() == null ? null
-				: LifepathContent.species().get(data.speciesId());
+		var species = SpeciesService.active(data);
 		if (species != null) {
 			capacity *= species.capacityMultiplier();
 		}
-		var spec = data.specializationId() == null ? null
-				: LifepathContent.specializations().get(data.specializationId());
+		var spec = SpecializationService.definition(data.specializationId());
 		if (spec != null) {
 			capacity *= spec.capacityMultiplier();
 		}

@@ -4,6 +4,7 @@ import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.character.persistence.CharacterPersistence;
 import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.network.s2c.CharacterSyncPayload;
+import com.dwurdy.lifepath.resource.ResourceService;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -357,6 +358,7 @@ public final class CharacterManager {
 		copy.cooldowns().keySet().stream()
 				.filter(com.dwurdy.lifepath.ability.CooldownService::isScheduleKey)
 				.toList().forEach(copy::removeCooldown);
+		ResourceService.dormant(data).forEach(copy::removeResource);
 		// The anti-exploit ledger is server-only bookkeeping - never synced.
 		copy.clearActionSignatures();
 		return copy;

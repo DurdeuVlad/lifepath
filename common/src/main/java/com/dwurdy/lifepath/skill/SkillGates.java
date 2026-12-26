@@ -9,6 +9,7 @@ import com.dwurdy.lifepath.network.LifepathNetworking;
 import com.dwurdy.lifepath.network.s2c.GateSyncPayload;
 import com.dwurdy.lifepath.platform.Platform;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,7 +87,15 @@ public final class SkillGates {
 	}
 
 	public static void setClientGates(List<GateDefinition> gates) {
-		clientGates = List.copyOf(gates);
+		float speed = DEFAULT_BREAK_SPEED;
+		for (GateDefinition gate : gates) {
+			if (gate.id().equals(MINING_SPEED)) {
+				speed = gate.breakGates().getOrDefault(MINING_SPEED,
+						Math.round(DEFAULT_BREAK_SPEED * 1000)) / 1000f;
+			}
+		}
+		clientBreakSpeed = speed;
+		clientGates = gates.stream().filter(gate -> !gate.id().equals(MINING_SPEED)).toList();
 	}
 
 	/** Whether {@code action} is gated at all. Unloaded config (tests) means yes. */
@@ -106,13 +115,20 @@ public final class SkillGates {
 		if (!enabled("enabled")) {
 			return List.of();
 		}
-		return LifepathContent.gates().all().values().stream()
+		List<GateDefinition> gates = new ArrayList<>(LifepathContent.gates().all().values().stream()
+				.filter(g -> !SkillService.disabled(g.skill()))
 				.map(g -> new GateDefinition(g.id(), g.skill(),
 						effective("break", g.breakGates()), effective("use", g.useGates()),
 						effective("attack", g.attackGates()),
 						effective("interact", g.interactGates()),
 						effective("equip", g.equipGates())))
-				.toList();
+				.toList());
+		if (deniedBreakSpeed() != DEFAULT_BREAK_SPEED) {
+			gates.add(new GateDefinition(MINING_SPEED, MINING_SPEED,
+					Map.of(MINING_SPEED, Math.round(deniedBreakSpeed() * 1000)),
+					Map.of(), Map.of(), Map.of(), Map.of()));
+		}
+		return List.copyOf(gates);
 	}
 
 	private static Map<ResourceLocation, Integer> effective(String action,
@@ -133,11 +149,25 @@ public final class SkillGates {
 	public record Denial(ResourceLocation skill, int requiredLevel, String action) {
 	}
 
-	/** Mining-speed multiplier applied while a {@code break} gate denies the block. */
-	public static final float BREAK_SPEED_FACTOR = 0.35f;
+	private static final float DEFAULT_BREAK_SPEED = 0.35f;
+	/**
+	 * Id of a made-up gate, and of the one made-up tag in it, that tells a
+	 * client the configured mining speed in thousandths. No block carries the
+	 * tag, so clients before 1.4.0 can keep it in their list without effect.
+	 */
+	private static final ResourceLocation MINING_SPEED = LifepathMod.id("engine/mining_speed");
+	private static volatile float clientBreakSpeed = DEFAULT_BREAK_SPEED;
+
+	/** Mining-speed multiplier while a {@code break} gate denies the block. */
+	private static float deniedBreakSpeed() {
+		return ((Number) LifepathConfig.getOrDefault(CONFIG, "low_level_mining_speed",
+				(double) DEFAULT_BREAK_SPEED)).floatValue();
+	}
 
 	/** Damage cap for a swing whose weapon an {@code attack} gate denies. */
-	public static final float FEEBLE_DAMAGE_CAP = 1.0f;
+	public static double lowLevelDamage() {
+		return LifepathConfig.getOrDefault(CONFIG, "low_level_damage", 1.0);
+	}
 
 	/** The first {@code break} gate this block fails, or {@code null} when
 	 * mining it is allowed (untagged block, sufficient level, or nothing to
@@ -149,9 +179,12 @@ public final class SkillGates {
 						tag -> state.is(TagKey.create(Registries.BLOCK, tag)));
 	}
 
-	/** {@link #BREAK_SPEED_FACTOR} while a break gate applies, else 1.0. */
+	/** The configured {@code low_level_mining_speed} while a break gate applies, else 1.0. */
 	public static float breakSpeedFactor(@Nullable Player player, @Nullable BlockState state) {
-		return denialForBreak(player, state) != null ? BREAK_SPEED_FACTOR : 1.0f;
+		if (denialForBreak(player, state) == null) {
+			return 1.0f;
+		}
+		return player.level().isClientSide() ? clientBreakSpeed : deniedBreakSpeed();
 	}
 
 	/** The first {@code use} gate this stack fails, or {@code null} when the
@@ -165,7 +198,7 @@ public final class SkillGates {
 
 	/** The first {@code attack} gate this stack fails, or {@code null} when
 	 * the swing lands normally — the caller clamps the damage to
-	 * {@link #FEEBLE_DAMAGE_CAP} on a denial. */
+	 * {@link #lowLevelDamage()} on a denial. */
 	@Nullable
 	public static Denial denialForAttack(@Nullable Player player, @Nullable ItemStack stack) {
 		return stack == null || stack.isEmpty() ? null
@@ -214,6 +247,9 @@ public final class SkillGates {
 		}
 		for (GateDefinition gate : preview ? clientGates
 				: LifepathContent.gates().all().values()) {
+			if (!preview && SkillService.disabled(gate.skill())) {
+				continue;
+			}
 			for (var entry : map.apply(gate).entrySet()) {
 				if (tagHit.test(entry.getKey())) {
 					int required = preview ? entry.getValue() : scaledLevel(entry.getValue());

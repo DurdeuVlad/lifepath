@@ -1,5 +1,7 @@
 package com.dwurdy.lifepath.skill;
 
+import com.dwurdy.lifepath.config.LifepathSettings;
+import com.dwurdy.lifepath.testsupport.TestSettings;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -77,6 +79,25 @@ class GateConfigTest {
 	void scaledLevelStaysReachable() throws Exception {
 		load("level_multiplier = 2.0\n");
 		assertEquals(100, SkillGates.scaledLevel(70));
+	}
+
+	@Test
+	void ownMiningSpeedReachesTheClientAsAGateItCanIgnore() {
+		TestSettings.load(dir);
+		TestSettings.set(SkillGates.CONFIG, "enabled", true);
+		assertEquals(1, SkillGates.effectiveGates().size(), "the default needs no extra entry");
+		TestSettings.set(SkillGates.CONFIG, "low_level_mining_speed", 0.5);
+		List<GateDefinition> sent = SkillGates.effectiveGates();
+		assertEquals(2, sent.size());
+		assertEquals(Map.of(LifepathMod.id("engine/mining_speed"), 500), sent.get(1).breakGates());
+	}
+
+	@Test
+	void disabledSkillHasNoGates() {
+		TestSettings.load(dir);
+		TestSettings.set(SkillGates.CONFIG, "enabled", true);
+		TestSettings.set(LifepathSettings.SKILLS, "disabled_skills", List.of("mining"));
+		assertTrue(SkillGates.effectiveGates().isEmpty());
 	}
 
 	@Test

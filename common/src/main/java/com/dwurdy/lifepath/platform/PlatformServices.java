@@ -155,6 +155,15 @@ public interface PlatformServices {
 	/** Fires after a living entity takes damage (post-mitigation). */
 	void onLivingDamage(LivingDamageListener listener);
 
+	/**
+	 * Whether {@code source} has the permission {@code node}. A permission mod
+	 * decides when it knows the node; otherwise {@code level} is the operator
+	 * level needed.
+	 */
+	default boolean hasPermission(CommandSourceStack source, String node, int level) {
+		return source.hasPermission(level);
+	}
+
 	/** Command registration hook — fired when the dispatcher is built. */
 	void onCommandRegistration(CommandRegistrationListener listener);
 

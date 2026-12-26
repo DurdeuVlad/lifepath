@@ -77,6 +77,8 @@ public class SelectionScreen extends Screen {
 	 *  a refresh (unlock landed, reload) can re-lock or drop a stale pick. */
 	private @Nullable String selectedId;
 	private Button confirmButton;
+	/** Goes to the other list once both picks are made. */
+	private Button switchButton;
 	/** Description of the card under the cursor this frame — consumed by the
 	 *  post-loop tooltip render so the box always lands above the grid. */
 	private @Nullable Component hoveredDesc;
@@ -113,6 +115,7 @@ public class SelectionScreen extends Screen {
 		if (step != Step.MORPH_FORM && morphFormOwed()) {
 			step = Step.MORPH_FORM;
 		}
+		skipMissingSpecies();
 		int buttonY = panelTop() + panelHeight() - 24;
 		confirmButton = addRenderableWidget(Button.builder(
 				Component.translatable("screen.lifepath.selection.confirm"),
@@ -120,6 +123,42 @@ public class SelectionScreen extends Screen {
 				.bounds(width / 2 - 50, buttonY, 100, 18)
 				.build());
 		confirmButton.active = false;
+		switchButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
+			step = step == Step.SPECIES ? Step.SPECIALIZATION : Step.SPECIES;
+			selectedId = null;
+			scroll = 0;
+		}).bounds(width / 2 - PANEL_W / 2 + 6, buttonY, 96, 18).build());
+		updateSwitchButton(buttonY);
+	}
+
+	/** A server without species starts at the specializations. */
+	private void skipMissingSpecies() {
+		SelectionCatalogPayload catalog = ClientSelectionState.catalog();
+		if (step == Step.SPECIES && catalog.species().isEmpty()
+				&& !catalog.specializations().isEmpty()) {
+			step = Step.SPECIALIZATION;
+		}
+	}
+
+	private void updateSwitchButton(int y) {
+		SelectionCatalogPayload catalog = ClientSelectionState.catalog();
+		switchButton.setY(y);
+		switchButton.visible = step != Step.MORPH_FORM && !specOwed()
+				&& !ClientCharacterState.identity().identity().speciesId().isEmpty()
+				&& !catalog.species().isEmpty() && !catalog.specializations().isEmpty();
+		switchButton.setMessage(Component.translatable(step == Step.SPECIES
+				? "screen.lifepath.selection.show_specializations"
+				: "screen.lifepath.selection.show_species"));
+	}
+
+	private static boolean specOwed() {
+		return ClientCharacterState.identity().identity().specId().isEmpty();
+	}
+
+	/** Whether the flow goes on to the specializations after this step. */
+	private static boolean specPickable() {
+		return specOwed() && ClientSelectionState.catalog().specializations()
+				.stream().anyMatch(e -> e.availability() == Entry.AVAILABLE);
 	}
 
 	@Override
@@ -142,6 +181,7 @@ public class SelectionScreen extends Screen {
 				selectedId = null;
 				scroll = 0;
 			}
+			skipMissingSpecies();
 		}
 		if (blockedHintTicks > 0) {
 			blockedHintTicks--;
@@ -181,6 +221,8 @@ public class SelectionScreen extends Screen {
 		// calls renderBackground again, and the framebuffer blur pass would
 		// smear everything drawn so far (cards, title, footer) under it.
 		confirmButton.render(context, mouseX, mouseY, delta);
+		updateSwitchButton(buttonY);
+		switchButton.render(context, mouseX, mouseY, delta);
 	}
 
 	/** Card grid: scrollable, scissored; locked entries dim with a reason line. */
@@ -341,7 +383,7 @@ public class SelectionScreen extends Screen {
 				context.renderTooltip(font, all, mouseX, mouseY);
 			}
 		}
-		if (step == Step.SPECIALIZATION) {
+		if (showsSpecWarning()) {
 			// Directly under the details — the last thing read before
 			// committing a one-time pick. Wrapped so longer translations
 			// stay inside the panel instead of bleeding out.
@@ -352,6 +394,12 @@ public class SelectionScreen extends Screen {
 			}
 		}
 		confirmButton.active = sel != null && sel.availability() == Entry.AVAILABLE;
+	}
+
+	/** Only where the server really makes the pick permanent. */
+	private boolean showsSpecWarning() {
+		return step == Step.SPECIALIZATION && !ClientSelectionState.catalog()
+				.morphSpecies().contains(SelectionCatalogPayload.SPEC_CAN_CHANGE);
 	}
 
 	/** Track + proportional thumb on the grid's right edge, only when the
@@ -502,9 +550,7 @@ public class SelectionScreen extends Screen {
 				scroll = 0;
 				return;
 			}
-			boolean specPickable = ClientSelectionState.catalog().specializations()
-					.stream().anyMatch(e -> e.availability() == Entry.AVAILABLE);
-			if (specPickable) {
+			if (specPickable()) {
 				step = Step.SPECIALIZATION;
 				selectedId = null;
 				scroll = 0;
@@ -513,9 +559,7 @@ public class SelectionScreen extends Screen {
 		} else if (step == Step.MORPH_FORM) {
 			ClientPlatform.get().sendToServer(new SelectMorphFormPayload(id));
 			formSent = true;
-			boolean specPickable = ClientSelectionState.catalog().specializations()
-					.stream().anyMatch(e -> e.availability() == Entry.AVAILABLE);
-			if (specPickable) {
+			if (specPickable()) {
 				step = Step.SPECIALIZATION;
 				selectedId = null;
 				scroll = 0;
@@ -657,7 +701,7 @@ public class SelectionScreen extends Screen {
 			h += 12 + Math.min(4, sel.details().size()) * 10
 					+ (sel.details().size() > 4 ? 10 : 0) + 4;
 		}
-		if (step == Step.SPECIALIZATION) {
+		if (showsSpecWarning()) {
 			h += font.split(Component.translatable(
 					"screen.lifepath.selection.spec_warning"),
 					PANEL_W - 16).size() * 10 + 4;

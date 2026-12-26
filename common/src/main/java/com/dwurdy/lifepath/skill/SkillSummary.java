@@ -2,12 +2,14 @@ package com.dwurdy.lifepath.skill;
 
 import com.dwurdy.lifepath.character.IdentitySummary;
 import com.dwurdy.lifepath.character.PlayerCharacterData;
+import com.dwurdy.lifepath.config.ContentToggles;
 import com.dwurdy.lifepath.content.OutcomeRuleDefinition;
 import com.dwurdy.lifepath.content.SkillDefinition;
 import com.dwurdy.lifepath.network.s2c.IdentitySummaryPayload;
 import com.dwurdy.lifepath.network.s2c.SkillsSummaryPayload;
 import com.dwurdy.lifepath.network.s2c.SkillsSummaryPayload.SkillCard;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.species.SpeciesService;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -32,7 +34,9 @@ public final class SkillSummary {
 	public static SkillsSummaryPayload build(PlayerCharacterData data, long nowMillis) {
 		List<SkillCard> cards = new ArrayList<>();
 		for (var entry : LifepathContent.skills().all().entrySet()) {
-			cards.add(card(entry.getKey(), entry.getValue(), data));
+			if (!SkillService.disabled(entry.getKey())) {
+				cards.add(card(entry.getKey(), entry.getValue(), data));
+			}
 		}
 		cards.sort(Comparator.comparing(c -> c.display().name().getString()));
 		return new SkillsSummaryPayload(cards);
@@ -65,7 +69,9 @@ public final class SkillSummary {
 		for (SkillDefinition.Milestone m : def.milestones()) {
 			List<IdentitySummaryPayload.Entry> effects = new ArrayList<>();
 			for (ResourceLocation ref : m.effectRefs()) {
-				effects.add(IdentitySummary.entry(ref));
+				if (!ContentToggles.disabled(ContentToggles.Kind.ABILITY, ref)) {
+					effects.add(IdentitySummary.entry(ref));
+				}
 			}
 			// M26: every milestone becomes a roadmap row — the client ladder
 			// shows reached vs. upcoming with the XP the level costs.
@@ -139,14 +145,8 @@ public final class SkillSummary {
 
 	/** Species minAptitudes floor, else the neutral default grade. */
 	private static Aptitude speciesFloor(@Nullable ResourceLocation speciesId, ResourceLocation skillId) {
-		if (speciesId != null) {
-			var def = LifepathContent.species().get(speciesId);
-			Aptitude floor = def == null ? null : def.minAptitudes().get(skillId);
-			if (floor != null) {
-				return floor;
-			}
-		}
-		return Aptitude.B;
+		var def = SpeciesService.definition(speciesId);
+		return def == null ? Aptitude.B : def.minAptitudes().getOrDefault(skillId, Aptitude.B);
 	}
 
 	/**

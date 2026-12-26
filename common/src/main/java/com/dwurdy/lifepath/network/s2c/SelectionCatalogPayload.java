@@ -37,6 +37,13 @@ public record SelectionCatalogPayload(List<Entry> species,
 	public static final CustomPacketPayload.Type<SelectionCatalogPayload> ID =
 			LifepathNetworking.payloadId(LifepathMod.id("selection/catalog"));
 
+	/**
+	 * Marker inside {@code morphSpecies}: the server lets players change their
+	 * specialization later. It travels there because no species has this id, so
+	 * the message stays readable for clients of 1.3.x.
+	 */
+	public static final String SPEC_CAN_CHANGE = "lifepath:engine/specialization_can_change";
+
 	/** One picker option: display fields resolved server-side. {@code details}
 	 *  are {@link Component}s (mostly {@code text.lifepath.detail.*}
 	 *  translatables) so every client renders them in its own locale —
@@ -51,6 +58,8 @@ public record SelectionCatalogPayload(List<Entry> species,
 		public static final int ADMIN_ONLY = 2;
 		/** Specialization already set — the first pick is one-time (M3-2). */
 		public static final int ALREADY_CHOSEN = 3;
+		/** A change is allowed, but the player has to wait or can't pay for it yet. */
+		public static final int NOT_YET = 4;
 
 		static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC =
 				StreamCodec.composite(
