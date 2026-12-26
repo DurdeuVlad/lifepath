@@ -84,11 +84,13 @@ public class CharacterScreen extends Screen {
 
 	@Override
 	protected void init() {
+		// Three buttons of 96, 96 and 34 with gaps of 6, centered.
+		int rowLeft = width / 2 - 119;
 		// M6-2: Skills entry point — the identity hub links to the skills list.
 		skillsButton = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
 				Component.translatable("screen.lifepath.character.skills_button"),
 				b -> minecraft.setScreen(new SkillsScreen(this)))
-				.bounds(width / 2 - 102,
+				.bounds(rowLeft,
 						panelTop() + panelHeight(
 								ClientCharacterState.identity()) + 6,
 						96, 18)
@@ -98,7 +100,7 @@ public class CharacterScreen extends Screen {
 		selectionButton = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
 				Component.translatable("screen.lifepath.character.choose_species"),
 				b -> minecraft.setScreen(new SelectionScreen(selectionStep())))
-				.bounds(width / 2 + 6,
+				.bounds(rowLeft + 102,
 						panelTop() + panelHeight(
 								ClientCharacterState.identity()) + 6,
 						96, 18)
@@ -106,7 +108,7 @@ public class CharacterScreen extends Screen {
 		optionsButton = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
 				Component.translatable("screen.lifepath.character.options_button"),
 				b -> minecraft.setScreen(new HudOptionsScreen(this)))
-				.bounds(width / 2 + 106, skillsButton.getY(), 34, 18)
+				.bounds(rowLeft + 204, skillsButton.getY(), 34, 18)
 				.build());
 	}
 

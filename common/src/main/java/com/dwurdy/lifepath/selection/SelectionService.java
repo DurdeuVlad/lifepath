@@ -154,7 +154,8 @@ public final class SelectionService {
 					description,
 					def.icon().map(ResourceLocation::toString).orElse(""),
 					withNotice(change && open ? speciesTerms : null, speciesDetails(def)),
-					open ? availability(data, def) : Entry.ALREADY_CHOSEN));
+					open ? availability(data, def)
+							: refusal(def.id().equals(data.speciesId()), speciesTerms)));
 		}
 		List<Entry> specs = new ArrayList<>();
 		boolean hasSpec = data.specializationId() != null;
@@ -170,7 +171,7 @@ public final class SelectionService {
 					def.icon().map(ResourceLocation::toString).orElse(""),
 					withNotice(hasSpec && !current ? specTerms : null, specDetails(def)),
 					hasSpec && (current || !specTerms.open())
-							? Entry.ALREADY_CHOSEN : Entry.AVAILABLE));
+							? refusal(current, specTerms) : Entry.AVAILABLE));
 		}
 		List<Entry> morphs = new ArrayList<>();
 		// Locked like species: one pick, permanent on multiplayer; the
@@ -200,6 +201,11 @@ public final class SelectionService {
 		}
 		return new SelectionCatalogPayload(List.copyOf(species), List.copyOf(specs),
 				List.copyOf(morphs), Set.copyOf(morphSpecies));
+	}
+
+	/** Why a player who has picked can't switch to an entry. */
+	private static int refusal(boolean current, ChangePolicy.Terms terms) {
+		return current || terms.notice() == null ? Entry.ALREADY_CHOSEN : Entry.NOT_YET;
 	}
 
 	/** Whether the config lets players pick this species at all. */

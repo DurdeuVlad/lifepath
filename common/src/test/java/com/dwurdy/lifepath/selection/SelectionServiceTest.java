@@ -366,8 +366,8 @@ class SelectionServiceTest {
 		catalog = SelectionService.buildCatalog(data, waiting, waiting);
 		Entry elf = catalog.species().stream()
 				.filter(e -> e.id().equals("lifepath:elf")).findFirst().orElseThrow();
-		assertEquals(Entry.ALREADY_CHOSEN, elf.availability());
+		assertEquals(Entry.NOT_YET, elf.availability());
 		assertTrue(elf.description().getString().startsWith("costs 5 levels\n"));
-		assertEquals(Entry.ALREADY_CHOSEN, availabilityOf(catalog.specializations(), "cook"));
+		assertEquals(Entry.NOT_YET, availabilityOf(catalog.specializations(), "cook"));
 	}
 }

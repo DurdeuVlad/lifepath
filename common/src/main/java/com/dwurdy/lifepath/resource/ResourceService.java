@@ -12,6 +12,7 @@ import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.content.AbilityDefinition.SpecNode;
 import com.dwurdy.lifepath.content.ResourceDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
+import com.dwurdy.lifepath.encumbrance.EncumbranceService;
 import com.dwurdy.lifepath.event.ActivityDispatcher;
 import com.dwurdy.lifepath.event.ActivityEvent;
 import com.dwurdy.lifepath.network.s2c.ResourceUpdatePayload;
@@ -122,8 +123,8 @@ public final class ResourceService {
 	}
 
 	/**
-	 * Meters the character has only through a species or condition that the
-	 * config switched off. They keep their value but neither run nor show.
+	 * Meters of a species, a condition or an inventory weight that the config
+	 * switched off. They keep their value but neither run nor show.
 	 */
 	public static Set<ResourceLocation> dormant(PlayerCharacterData data) {
 		Set<ResourceLocation> dormant = new HashSet<>();
@@ -139,6 +140,9 @@ public final class ResourceService {
 				(ConditionService.definition(id) != null ? running : dormant)
 						.addAll(condition.resources());
 			}
+		}
+		if (!EncumbranceService.enabled()) {
+			dormant.add(EncumbranceService.LOAD);
 		}
 		dormant.removeAll(running);
 		return dormant;

@@ -15,7 +15,9 @@ import com.dwurdy.lifepath.config.ContentToggles.Kind;
 import com.dwurdy.lifepath.content.ConditionDefinition;
 import com.dwurdy.lifepath.content.SkillDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
+import com.dwurdy.lifepath.encumbrance.EncumbranceService;
 import com.dwurdy.lifepath.registry.LifepathContent;
+import com.dwurdy.lifepath.resource.ResourceService;
 import com.dwurdy.lifepath.skill.Aptitude;
 import com.dwurdy.lifepath.skill.SkillProgress;
 import com.dwurdy.lifepath.skill.SkillSummary;
@@ -163,5 +165,14 @@ class ContentTogglesTest {
 		disable(LifepathSettings.ABILITIES, "disabled_conditions");
 		assertTrue(AbilityEngine.ownedAbilities(data).contains(CURSE_BITE));
 		assertNotNull(data.conditionState(CURSE));
+	}
+
+	@Test
+	void weightMeterRestsWhileEncumbranceIsOff() {
+		PlayerCharacterData data = PlayerCharacterData.createDefault();
+		TestSettings.set(LifepathMod.id("encumbrance"), "enabled", true);
+		assertFalse(ResourceService.dormant(data).contains(EncumbranceService.LOAD));
+		TestSettings.set(LifepathMod.id("encumbrance"), "enabled", false);
+		assertTrue(ResourceService.dormant(data).contains(EncumbranceService.LOAD));
 	}
 }

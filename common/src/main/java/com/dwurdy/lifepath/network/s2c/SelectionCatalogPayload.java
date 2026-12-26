@@ -58,6 +58,8 @@ public record SelectionCatalogPayload(List<Entry> species,
 		public static final int ADMIN_ONLY = 2;
 		/** Specialization already set — the first pick is one-time (M3-2). */
 		public static final int ALREADY_CHOSEN = 3;
+		/** A change is allowed, but the player has to wait or can't pay for it yet. */
+		public static final int NOT_YET = 4;
 
 		static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC =
 				StreamCodec.composite(

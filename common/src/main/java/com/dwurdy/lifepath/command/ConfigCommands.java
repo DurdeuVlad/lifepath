@@ -180,7 +180,8 @@ public final class ConfigCommands {
 							.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
 							.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
 									Component.literal(command))))
-					.append(Component.literal(": " + settings.size() + " settings"
+					.append(Component.literal(": " + settings.size()
+							+ (settings.size() == 1 ? " setting" : " settings")
 							+ (own == 0 ? "" : ", " + own + " changed"))
 							.withStyle(own == 0 ? ChatFormatting.GRAY : ChatFormatting.YELLOW)), false);
 		}

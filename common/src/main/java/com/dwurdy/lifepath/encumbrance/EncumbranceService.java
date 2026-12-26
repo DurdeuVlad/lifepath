@@ -58,7 +58,7 @@ public final class EncumbranceService {
 		}
 		initialized = true;
 		com.dwurdy.lifepath.platform.Platform.get().onEndServerTick(server -> {
-					if (!LifepathConfig.getBoolean(CONFIG, "enabled")) {
+					if (!enabled()) {
 						return;
 					}
 					int interval = LifepathConfig.getInt(CONFIG, "scan_interval_ticks");
@@ -78,6 +78,10 @@ public final class EncumbranceService {
 						}
 					}
 				});
+	}
+
+	public static boolean enabled() {
+		return LifepathConfig.getOrDefault(CONFIG, "enabled", true);
 	}
 
 	/**
