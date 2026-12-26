@@ -6,6 +6,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.dwurdy.lifepath.LifepathMod;
 import com.dwurdy.lifepath.config.ConfigSpec;
 import com.dwurdy.lifepath.config.ContentToggles;
+import com.dwurdy.lifepath.config.FoodLists;
 import com.dwurdy.lifepath.config.LifepathConfig;
 import com.dwurdy.lifepath.config.LifepathSettings;
 import com.mojang.brigadier.Command;
@@ -22,11 +23,13 @@ import java.util.TreeSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -131,6 +134,11 @@ public final class ConfigCommands {
 		Setting setting = find(StringArgumentType.getString(ctx, KEY));
 		ContentToggles.Kind kind = setting == null ? null
 				: ContentToggles.Kind.of(setting.file(), setting.entry().key());
+		if (setting != null && setting.file().equals(LifepathSettings.DIETS)) {
+			return SharedSuggestionProvider.suggestResource(BuiltInRegistries.ITEM.stream()
+					.filter(Item::isEdible)
+					.map(BuiltInRegistries.ITEM::getKey), builder);
+		}
 		return kind == null ? builder.buildFuture()
 				: SharedSuggestionProvider.suggest(kind.loaded().stream()
 						.map(ResourceLocation::toString), builder);
@@ -297,6 +305,8 @@ public final class ConfigCommands {
 		ContentToggles.Kind kind = ContentToggles.Kind.of(setting.file(), setting.entry().key());
 		List<String> unknown = kind != null
 				? entries(setting).stream().filter(entry -> kind.matching(entry).isEmpty()).toList()
+				: setting.file().equals(LifepathSettings.DIETS)
+						? entries(setting).stream().filter(FoodLists::matchesNothing).toList()
 				: LifepathSettings.isUnknownSkill(setting.entry().key())
 						? List.of(setting.entry().key()) : List.of();
 		if (!unknown.isEmpty()) {

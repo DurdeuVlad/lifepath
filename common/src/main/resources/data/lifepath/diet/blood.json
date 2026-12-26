@@ -1,29 +1,3 @@
 {
-	"allowed": [
-		"minecraft:beef",
-		"minecraft:porkchop",
-		"minecraft:mutton",
-		"minecraft:chicken",
-		"minecraft:rabbit",
-		"minecraft:cod",
-		"minecraft:salmon",
-		"minecraft:tropical_fish",
-		"minecraft:pufferfish",
-		"minecraft:rotten_flesh",
-		"minecraft:spider_eye",
-		"farmersdelight:minced_beef",
-		"farmersdelight:chicken_cuts",
-		"farmersdelight:mutton_chops",
-		"farmersdelight:cod_slice",
-		"farmersdelight:salmon_slice",
-		"farmersdelight:raw_pasta",
-		"#c:foods/raw_meats",
-		"kaleidoscope_cookery:spicy_blood_stew",
-		"kaleidoscope_cookery:raw_cow_offal",
-		"kaleidoscope_cookery:raw_pork_belly",
-		"kaleidoscope_cookery:raw_lamb_chops",
-		"kaleidoscope_cookery:raw_cut_small_meats",
-		"romaniansdelight:raw_mici",
-		"culturalrecipes:raw_calamari"
-	]
+	"allowed": ["#lifepath:vampire_foods"]
 }

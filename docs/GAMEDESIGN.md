@@ -877,6 +877,8 @@ Valid baseline foods:
 - rotten flesh;
 - spider eye;
 - suspicious stew where appropriate;
+- raw meat, from the base game and from other mods (item tag
+  `lifepath:raw_meats`; fish and cooked food stay refused);
 - configurable custom rotten/necrotic foods.
 
 Normal food can provide zero nutrition by default.
