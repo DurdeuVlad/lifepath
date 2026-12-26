@@ -8,6 +8,40 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.5.1] - 2026-12-26
+
+Vampires and Undead can eat raw meat from other mods. Until now they refused
+almost all of it, because Lifepath asked for an item tag that most mods don't
+fill. Only the server needs this update: players with 1.3.x or later can still
+join.
+
+### Fixed
+
+- **Vampires eat raw meat and raw fish from other mods**: Naturalist, Butchery,
+  Aquaculture, Tide, Goated, The Undergarden, My Nether's Delight, End's Delight
+  and every other mod that uses the common food tags, plus some that don't.
+  What they eat from the base game has not changed.
+- **Undead eat raw meat from other mods too.** Fish stays off their menu, except
+  where its mod counts it as raw meat (Butchery does).
+
+### Changed
+
+- **Undead eat raw beef, pork, mutton, chicken and rabbit on every loader.** On
+  Fabric they already did, on NeoForge they refused all five. To go back, add
+  the ones you don't want to `diets.undead_forbidden_foods`.
+- The Undead description in the species picker says "raw and rotten meat"
+  instead of "necrotic flesh".
+
+### Added
+
+- **Four lists to change these menus without a datapack**, in
+  `config/lifepath/diets.toml` or with `/lifepath config`:
+  `vampire_extra_foods`, `vampire_forbidden_foods`, `undead_extra_foods` and
+  `undead_forbidden_foods`. They take items, item tags and `*`, for example
+  `/lifepath config add diets.undead_extra_foods #c:foods/raw_fish`.
+- For datapacks: the item tags `lifepath:vampire_foods` and
+  `lifepath:raw_meats`, next to the existing `lifepath:undead_foods`.
+
 ## [1.5.0] - 2026-12-26
 
 Other mods can now work with Lifepath. The first one is Dwurdy's StoryNPCs:

@@ -61,7 +61,8 @@ class LifepathSettingsTest {
 			for (var file : LifepathConfig.specs().keySet()) {
 				com.electronwill.nightconfig.core.Config table = old.get(file.getPath());
 				if (table == null) {
-					assertEquals("selection", file.getPath(), "file missing in " + resource);
+					assertTrue(List.of("selection", "diets").contains(file.getPath()),
+							file.getPath() + " missing in " + resource);
 					continue;
 				}
 				for (var line : table.entrySet()) {
