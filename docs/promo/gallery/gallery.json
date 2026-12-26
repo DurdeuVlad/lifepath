@@ -1,67 +1,92 @@
 [
  {
-  "file": "01-phoenix.jpg",
-  "title": "Phoenix: burn and rise again",
-  "description": "Phoenix players take flight, set the air on fire and come back from death, at a price."
+  "file": "01-dragonborn.jpg",
+  "title": "Breathe fire",
+  "description": "The Dragonborn is one of 15 species you can play. Fire cannot hurt you either."
  },
  {
-  "file": "02-iceborn.jpg",
-  "title": "Iceborn: Flash Freeze",
-  "description": "Freeze the mobs around you. Iceborn manage a body temperature that heat and cold push around."
+  "file": "02-together.jpg",
+  "title": "Five species against a horde",
+  "description": "Everyone in your group is good at something else."
  },
  {
-  "file": "03-anima.jpg",
-  "title": "Anima: become the animal",
-  "description": "Shift into a wolf, fox, cat, rabbit, goat, panda, polar bear or sheep, with that animal's health, speed and bite."
+  "file": "03-phoenix.jpg",
+  "title": "Phoenix: fly while burning",
+  "description": "Take off, set the air on fire and come back from death, at a price."
  },
  {
-  "file": "04-goliath.jpg",
-  "title": "Goliath: built bigger",
-  "description": "A larger frame, harder hits, a war cry and thunderous steps. Also a bigger target."
+  "file": "04-iceborn.jpg",
+  "title": "Iceborn: freeze the lake",
+  "description": "Flash Freeze turns the water around you to ice and stops the mobs in it."
  },
  {
-  "file": "05-sylvian.jpg",
-  "title": "Sylvian: Verdant Bloom",
-  "description": "Forest folk make the ground flower around them and grow stronger among trees."
+  "file": "05-panda.jpg",
+  "title": "Anima: turn into a panda",
+  "description": "Or a wolf, fox, cat, rabbit, goat, polar bear or sheep, with that animal's health, speed and bite."
  },
  {
-  "file": "06-species.jpg",
-  "title": "15 species, 15 ways to play",
-  "description": "Click a card to see exactly what it gives and what it costs. Dragonborn: fire can't hurt you, but deep cold bites twice as deep."
+  "file": "06-line.jpg",
+  "title": "Which one are you?",
+  "description": "15 species, 17 jobs and 20 skills. Three of the species are secret."
  },
  {
-  "file": "07-species2.jpg",
-  "title": "Goliath, Iceborn, Sylvian, Undead and more",
-  "description": "Every species has its own strengths, weaknesses and abilities. Some are hidden until unlocked."
+  "file": "07-species.jpg",
+  "title": "Pick your species",
+  "description": "Click a card to see exactly what it gives you and what it costs."
  },
  {
-  "file": "08-spec.jpg",
-  "title": "17 specializations: a head start, not a lock",
-  "description": "A trade makes its skills grow faster and protects them from decay. Anyone can still learn anything."
+  "file": "08-sylvian.jpg",
+  "title": "Sylvian: a whole field, grown at once",
+  "description": "Verdant Bloom ripens the crops around you."
  },
  {
-  "file": "09-character.jpg",
+  "file": "09-market.jpg",
+  "title": "A reason to trade",
+  "description": "Miners bring the diamonds, smiths make the sword, farmers feed everyone. Nobody is best at everything."
+ },
+ {
+  "file": "10-jobs.jpg",
+  "title": "Pick one of 17 jobs",
+  "description": "A miner learns mining 35% faster, a blacksmith learns smithing 35% faster. You can still learn everything else."
+ },
+ {
+  "file": "11-smith.jpg",
+  "title": "Level up by doing",
+  "description": "Smith to get better at smithing, cook to get better at cooking. No points to spend."
+ },
+ {
+  "file": "12-vein.jpg",
+  "title": "Mining 100: one hit, the whole vein",
+  "description": "Every skill goes from 0 to 100 and has a new perk every 10 levels."
+ },
+ {
+  "file": "13-farmer.jpg",
+  "title": "Farmers feed the server",
+  "description": "Farming, Cooking, Fishing, Husbandry and Foraging are skills of their own."
+ },
+ {
+  "file": "14-skills.jpg",
+  "title": "20 skills to level",
+  "description": "From Archery to Woodcutting, including Music, Diagnosis and Treatment."
+ },
+ {
+  "file": "15-milestones.jpg",
+  "title": "Always see what comes next",
+  "description": "Each skill shows its road: what you have now, and what the next level gives you."
+ },
+ {
+  "file": "16-werewolf.jpg",
+  "title": "Bitten by wolves at night",
+  "description": "Vampirism and the werewolf curse are conditions you can catch, with their own powers and weaknesses."
+ },
+ {
+  "file": "17-create.jpg",
+  "title": "Works with Create and 36 more mods",
+  "description": "Optional integrations: what you do in those mods levels your Lifepath skills too. 37 on NeoForge 1.21.1, 31 on Forge 1.20.1."
+ },
+ {
+  "file": "18-character.jpg",
   "title": "Your character at a glance",
-  "description": "Species, trade, conditions, attunements, traits and every ability you own, with the active one on a key."
- },
- {
-  "file": "10-skills.jpg",
-  "title": "20 skills that level by doing",
-  "description": "Mine to raise Mining, cook to raise Cooking. From Archery to Woodcutting, including Music, Diagnosis and Treatment."
- },
- {
-  "file": "11-detail.jpg",
-  "title": "Every level means something",
-  "description": "Each skill shows its roadmap: a named milestone every 10 levels, what you get now, and how to improve."
- },
- {
-  "file": "12-gate.jpg",
-  "title": "Gear you have to earn",
-  "description": "Diamond armor needs Defence 50. Gates are clear about what unlocks them and never lock you out of doors or chests."
- },
- {
-  "file": "13-vampire.jpg",
-  "title": "Vampirism and lycanthropy",
-  "description": "Conditions bring their own resource bars, powers and weaknesses: a vampire feeds on blood and sickens in the sun."
+  "description": "Species, job, conditions, traits and every ability you own."
  }
 ]
