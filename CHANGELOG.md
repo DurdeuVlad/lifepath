@@ -50,6 +50,7 @@ Only the server needs this update: players with 1.3.x can still join.
 ### Fixed
 
 - Vein mining could break a few blocks more than the level allows.
+- The weight bar stayed on screen after inventory weight was switched off.
 
 ## [1.3.2] - 2026-12-25
 
