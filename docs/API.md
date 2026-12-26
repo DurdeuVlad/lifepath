@@ -64,7 +64,7 @@ Content and producers reference these; datapacks may append members.
 
 - **block**: `click_harvest`, `forageable`, `growable`, `harvestable`, `heat_sources`, `minable`, `rare_crop`, `smithing_workstations`, `valuable_ores`, `vegetation`
 - **entity_type**: `animals`, `bloodsuckers`, `undead`, `wolves`
-- **item**: `cookable_foods`, `coolants`, `fishing_junk`, `fishing_treasure`, `forged_outputs`, `scholarly`, `smithing_materials`, `smithing_tier_{diamond,gold,iron,netherite}`, `smithing_tools`, `undead_foods`
+- **item**: `cookable_foods`, `coolants`, `fishing_junk`, `fishing_treasure`, `forged_outputs`, `scholarly`, `smithing_materials`, `smithing_tier_{diamond,gold,iron,netherite}`, `raw_meats`, `smithing_tools`, `undead_foods`, `vampire_foods`
 - **mob_effect**: `nature_purifiable`
 - **worldgen/biome**: `arid`, `cold`
 

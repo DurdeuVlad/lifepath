@@ -25,6 +25,7 @@ public final class LifepathSettings {
 	public static final ResourceLocation ABILITIES = LifepathMod.id("abilities");
 	public static final ResourceLocation RESOURCES = LifepathMod.id("resources");
 	public static final ResourceLocation SELECTION = LifepathMod.id("selection");
+	public static final ResourceLocation DIETS = LifepathMod.id("diets");
 
 	/** {@code <skill>} + this is the key of one skill's XP multiplier. */
 	public static final String XP_MULTIPLIER_SUFFIX = "_xp_multiplier";
@@ -38,6 +39,9 @@ public final class LifepathSettings {
 
 	private static final String CONTENT_ID = "ids such as \"lifepath:human\", with * as a"
 			+ " wildcard; without a namespace, lifepath is meant";
+
+	private static final String FOODS = "item ids such as \"minecraft:beef\", item tags such as"
+			+ " \"#c:foods/raw_meat\", or ids with * as a wildcard such as \"alexsmobs:*\"";
 
 	private LifepathSettings() {
 	}
@@ -61,6 +65,7 @@ public final class LifepathSettings {
 				.defineRange("tick_interval_ticks", 20, 1, 1200,
 						"Ticks between two updates of meters such as temperature.")
 				.build());
+		LifepathConfig.define(DIETS, diets());
 		LifepathConfig.define(DiminishingReturns.CONFIG, diminishing());
 		LifepathConfig.define(EncumbranceService.CONFIG, encumbrance());
 		LifepathConfig.define(LifepathConfig.CLIENT, client());
@@ -116,6 +121,20 @@ public final class LifepathSettings {
 						"Vanilla experience levels a player pays for a change when it is"
 								+ " allowed to everyone. The first pick and operators are free.")
 				.build();
+	}
+
+	private static ConfigSpec diets() {
+		ConfigSpec.Builder spec = ConfigSpec.builder();
+		for (String who : List.of("vampire", "undead")) {
+			String players = who.equals("vampire") ? "players with vampirism" : "the Undead species";
+			spec.defineList(who + FoodLists.EXTRA, List.of(), FoodLists::isEntry, FOODS,
+					"Foods that also feed " + players + ", on top of the item tag lifepath:"
+							+ who + "_foods. * alone lets them eat everything.");
+			spec.defineList(who + FoodLists.FORBIDDEN, List.of(), FoodLists::isEntry, FOODS,
+					"Foods that " + players + " can't eat, even if the tag or "
+							+ who + FoodLists.EXTRA + " has them.");
+		}
+		return spec.build();
 	}
 
 	private static ConfigSpec skills() {

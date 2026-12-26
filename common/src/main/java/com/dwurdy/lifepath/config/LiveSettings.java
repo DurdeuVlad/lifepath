@@ -70,6 +70,7 @@ public final class LiveSettings {
 
 	/** A typo in an id changes nothing in the game, so the log has to name it. */
 	private static void warnAboutUnknownContent() {
+		FoodLists.warnAboutUnknown();
 		for (ContentToggles.Kind kind : ContentToggles.Kind.values()) {
 			for (Object entry : kind.entries()) {
 				if (kind.matching(String.valueOf(entry)).isEmpty()) {

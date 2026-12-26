@@ -2,14 +2,17 @@ package com.dwurdy.lifepath.species;
 
 import com.dwurdy.lifepath.character.PlayerCharacterData;
 import com.dwurdy.lifepath.condition.ConditionService;
+import com.dwurdy.lifepath.config.FoodLists;
 import com.dwurdy.lifepath.content.DietDefinition;
 import com.dwurdy.lifepath.content.SpeciesDefinition;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,10 +99,22 @@ public final class DietService {
 		ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		var entry = BuiltInRegistries.ITEM.wrapAsHolder(stack.getItem());
 		for (DietDefinition def : diets) {
-			for (var allowed : def.allowed()) {
-				if (allowed.matches(itemId, entry, Registries.ITEM)) {
-					return true;
-				}
+			if (feeds(def, itemId, entry)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Is the item on this diet's menu? What {@code diets.toml} says about it wins. */
+	private static boolean feeds(DietDefinition def, ResourceLocation itemId, Holder<Item> entry) {
+		Boolean verdict = FoodLists.verdict(def.id(), itemId, entry);
+		if (verdict != null) {
+			return verdict;
+		}
+		for (var allowed : def.allowed()) {
+			if (allowed.matches(itemId, entry, Registries.ITEM)) {
+				return true;
 			}
 		}
 		return false;

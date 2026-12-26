@@ -1,7 +1,7 @@
 {
 	"display_name": "Undead",
 	"icon": "species/undead",
-	"description": "The grave holds no power over them. Undead draw sustenance only from necrotic flesh, walk unbothered among their kin, and at night can see the living outlined through the dark.",
+	"description": "The grave holds no power over them. Undead draw sustenance only from raw and rotten meat, walk unbothered among their kin, and at night can see the living outlined through the dark.",
 	"visibility": "normal",
 	"selection": "open",
 	"diet_rules": "lifepath:necrophage",
@@ -21,7 +21,7 @@
 		"Your touch festers"
 	],
 	"weaknesses": [
-		"Only necrotic flesh feeds you",
+		"Only raw or rotten meat feeds you",
 		"Daylight under open sky sets you alight"
 	]
 }

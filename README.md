@@ -49,6 +49,8 @@ applied at once and saved to the file). Some examples:
 | No vampires or werewolves | `/lifepath config add abilities.disabled_conditions *` |
 | Players may change species for 30 levels, once a day | `/lifepath config set selection.species_change everyone`, then `selection.change_cost_levels 30` |
 | Slower levelling | `/lifepath config set skills.global_xp_multiplier 2` |
+| Vampires may eat a food of another mod | `/lifepath config add diets.vampire_extra_foods somemod:blood_pie` |
+| Undead may not eat raw beef | `/lifepath config add diets.undead_forbidden_foods minecraft:beef` |
 | Vein mining only while sneaking | `/lifepath config set skills.vein_mining_when sneaking` |
 
 Switching something off never deletes a player's progress: switch it on again
