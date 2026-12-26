@@ -9,6 +9,22 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [1.5.0+mc1.20.1] - 2026-12-26
+
+Other mods can now work with Lifepath. The first one is Dwurdy's StoryNPCs for
+Forge: from version 1.6.2 on, a character can talk differently to a goliath than
+to a dwarf, a quest can ask for mining level 20 and pay in skill XP, and
+trainers can teach skills for a price. Only the server needs this update:
+players with 1.3.x or 1.4.0 can still join.
+
+### Added
+
+- **A small API for other mods**, `com.dwurdy.lifepath.api.LifepathApi`: read
+  a player's skill levels, species and specialization, and give skill XP or
+  levels. It is the same as on Minecraft 1.21.1, is listed in `docs/API.md`
+  and stays stable in all 1.x versions. Whatever you switched off in the
+  settings stays off for other mods too.
+
 ## [1.4.0+mc1.20.1] - 2026-12-26
 
 Server admins and modpack makers can now shape Lifepath without touching the
