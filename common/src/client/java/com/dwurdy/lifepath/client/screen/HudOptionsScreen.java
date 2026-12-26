@@ -139,6 +139,7 @@ public class HudOptionsScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+		renderBackground(context);
 		super.render(context, mouseX, mouseY, delta);
 		context.drawCenteredString(font, title, width / 2, top() - 18, TITLE_COLOR);
 	}
