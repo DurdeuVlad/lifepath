@@ -143,6 +143,11 @@ public final class ContentToggles {
 	private static Pattern pattern(String entry) {
 		String full = entry.equals("*") ? "*:*"
 				: entry.contains(":") ? entry : LifepathMod.MOD_ID + ":" + entry;
+		return wildcard(full);
+	}
+
+	/** An id in which {@code *} stands for anything. */
+	static Pattern wildcard(String full) {
 		StringBuilder regex = new StringBuilder();
 		for (String part : full.split("\\*", -1)) {
 			regex.append(regex.isEmpty() ? "" : ".*").append(Pattern.quote(part));

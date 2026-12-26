@@ -325,6 +325,13 @@ the `Player.eat` backstop. Referenced by `diet_rules`.
 `deny_message` (optional) replaces the stock refusal actionbar
 (`lifepath.diet.denied`) — use it to say what actually nourishes.
 
+The shipped diets of vampires (`diet/blood`) and Undead (`diet/necrophage`)
+read two item tags, `lifepath:vampire_foods` and `lifepath:undead_foods`. Both
+contain `lifepath:raw_meats`, which gathers the raw meat tags that other mods
+fill (`forge:raw_meat`, `c:raw_meat` and their relatives) and a few meats whose mods tag
+nothing. To add a food for good, add it to one of the three tags. Without a
+datapack, use `diets.toml`, see [CONFIGURATION.md](CONFIGURATION.md#dietstoml).
+
 `nutrition` + `saturation_modifier` (optional, default 0): when `nutrition`
 is >0, allowed items that aren't vanilla food become edible on right-click —
 one item is consumed and feeds like `FoodData.eat`. This is how ferrovores

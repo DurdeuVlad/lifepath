@@ -161,7 +161,7 @@ class ConfigCommandsTest {
 				suggestions("config set selection.species_change "));
 		assertTrue(suggestions("config set selection.species_ch").contains("selection.species_change"));
 		assertTrue(suggestions("config add ").stream().allMatch(key -> key.contains("disabled_")
-				|| key.equals("skills.vein_mining_sizes")));
+				|| key.startsWith("diets.") || key.equals("skills.vein_mining_sizes")));
 	}
 
 	private List<String> suggestions(String text) throws Exception {

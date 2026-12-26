@@ -230,6 +230,20 @@ gives less and less XP within `window_hours`.
 | `tier_3_multiplier` | `0.1` | 0 to 10 | XP multiplier above tier_2_count repeats. |
 | `signature_cap` | `4096` | whole number 64 to 4096 | Most repeats remembered per action and player. |
 
+## `diets.toml`
+
+Changes what vampires and Undead can eat. The menus themselves are the item
+tags `lifepath:vampire_foods` and `lifepath:undead_foods`; these lists come on
+top. Raw meat of most mods is on both menus already, raw fish on that of the
+vampires. An id without a namespace means `minecraft:`.
+
+| Key | Default | Allowed | What it does |
+|---|---|---|---|
+| `vampire_extra_foods` | `[]` | a list of item ids such as "minecraft:beef", item tags such as "#forge:raw_meat", or ids with * as a wildcard such as "alexsmobs:*" | Foods that also feed players with vampirism, on top of the item tag lifepath:vampire_foods. * alone lets them eat everything. |
+| `vampire_forbidden_foods` | `[]` | a list of item ids such as "minecraft:beef", item tags such as "#forge:raw_meat", or ids with * as a wildcard such as "alexsmobs:*" | Foods that players with vampirism can't eat, even if the tag or vampire_extra_foods has them. |
+| `undead_extra_foods` | `[]` | a list of item ids such as "minecraft:beef", item tags such as "#forge:raw_meat", or ids with * as a wildcard such as "alexsmobs:*" | Foods that also feed the Undead species, on top of the item tag lifepath:undead_foods. * alone lets them eat everything. |
+| `undead_forbidden_foods` | `[]` | a list of item ids such as "minecraft:beef", item tags such as "#forge:raw_meat", or ids with * as a wildcard such as "alexsmobs:*" | Foods that the Undead species can't eat, even if the tag or undead_extra_foods has them. |
+
 ## `encumbrance.toml`
 
 | Key | Default | Allowed | What it does |

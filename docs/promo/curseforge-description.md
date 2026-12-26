@@ -20,7 +20,7 @@ Most skill mods add levels on top of a game you already play. Lifepath changes w
 - **Iceborn:** a body temperature meter. Frost keeps you sharp and heals you; heat and lava drag you down. Flash Freeze locks the mobs around you and turns water to ice under your feet.
 - **Anima:** shift into a wolf, fox, cat, rabbit, goat, panda, polar bear or sheep. Animals never hunt you.
 - **Goliath:** a bigger frame, harder hits and a war cry. Arrows find you more easily.
-- **Undead and Automaton:** different diets. Undead eat only necrotic flesh and walk among undead mobs unharmed; Automatons eat iron and don't drown, but water stiffens their joints.
+- **Undead and Automaton:** different diets. Undead eat only raw or rotten meat, from other mods too, and walk among undead mobs unharmed; Automatons eat iron and don't drown, but water stiffens their joints.
 - **Hellborn, Sylvian, Dwarf, Enderian, Amphibian:** piglins treat Hellborn as kin, forests strengthen Sylvians, darkness speeds a Dwarf's hands, Enderians blink where they look, Amphibians breathe underwater.
 
 On top of a species, players can catch **conditions** and earn **attunements**:
