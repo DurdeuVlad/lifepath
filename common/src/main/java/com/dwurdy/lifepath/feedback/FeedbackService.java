@@ -9,6 +9,7 @@ import com.dwurdy.lifepath.event.SkillEvents;
 import com.dwurdy.lifepath.network.s2c.FeedbackPayload;
 import com.dwurdy.lifepath.registry.LifepathContent;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * M6-4 player-feedback service: server-triggered, client-rendered,
  * localized one-shot events (level-ups, milestone unlocks, identity
- * assignment, condition gain/loss, significant decay, ability denials).
+ * assignment, condition and attunement gain/loss, significant decay, ability
+ * denials).
  *
  * <p>Two trigger styles: discrete events ({@link SkillEvents#LEVEL_UP},
  * ability-denial results, decay passes) emit immediately; identity/condition
@@ -38,20 +40,22 @@ import org.jetbrains.annotations.Nullable;
 public final class FeedbackService {
 	/** What we last sent each player — the diff baseline for {@link #onSync}. */
 	record Prev(ResourceLocation speciesId, ResourceLocation specId,
-			Set<ResourceLocation> conditions) {
+			Set<ResourceLocation> conditions, Set<ResourceLocation> attunements) {
 		static Prev of(PlayerCharacterData d) {
 			return new Prev(d.speciesId(), d.specializationId(),
-					new HashSet<>(d.conditions()));
+					new HashSet<>(d.conditions()), new HashSet<>(d.attunements()));
 		}
 	}
 
 	/** What changed between two syncs; null fields/empty lists = no change. */
 	public record SyncDiff(@Nullable ResourceLocation speciesAssigned,
 			@Nullable ResourceLocation specAssigned, List<ResourceLocation> conditionsGained,
-			List<ResourceLocation> conditionsLost) {
+			List<ResourceLocation> conditionsLost, List<ResourceLocation> attunementsGained,
+			List<ResourceLocation> attunementsLost) {
 		public boolean isEmpty() {
 			return speciesAssigned == null && specAssigned == null
-					&& conditionsGained.isEmpty() && conditionsLost.isEmpty();
+					&& conditionsGained.isEmpty() && conditionsLost.isEmpty()
+					&& attunementsGained.isEmpty() && attunementsLost.isEmpty();
 		}
 	}
 
@@ -74,22 +78,9 @@ public final class FeedbackService {
 	/** Pure diff — baseline vs current data. Baseline {@code null} means
 	 * first sync (join): current state becomes the baseline with no messages. */
 	public static SyncDiff diff(@Nullable Prev prev, PlayerCharacterData data) {
-		List<ResourceLocation> gained = new ArrayList<>();
-		List<ResourceLocation> lost = new ArrayList<>();
 		ResourceLocation species = null, spec = null;
 		if (prev == null) {
-			return new SyncDiff(null, null, gained, lost);
-		}
-		Set<ResourceLocation> now = new HashSet<>(data.conditions());
-		for (ResourceLocation c : now) {
-			if (!prev.conditions().contains(c)) {
-				gained.add(c);
-			}
-		}
-		for (ResourceLocation c : prev.conditions()) {
-			if (!now.contains(c)) {
-				lost.add(c);
-			}
+			return new SyncDiff(null, null, List.of(), List.of(), List.of(), List.of());
 		}
 		if (data.speciesId() != null && !data.speciesId().equals(prev.speciesId())) {
 			species = data.speciesId();
@@ -98,7 +89,30 @@ public final class FeedbackService {
 				&& !data.specializationId().equals(prev.specId())) {
 			spec = data.specializationId();
 		}
-		return new SyncDiff(species, spec, gained, lost);
+		return new SyncDiff(species, spec,
+				missingFrom(prev.conditions(), data.conditions()),
+				missingFrom(data.conditions(), prev.conditions()),
+				missingFrom(prev.attunements(), data.attunements()),
+				missingFrom(data.attunements(), prev.attunements()));
+	}
+
+	/** The ids that are in {@code ids} but not in {@code base}. */
+	private static List<ResourceLocation> missingFrom(Collection<ResourceLocation> base,
+			Collection<ResourceLocation> ids) {
+		List<ResourceLocation> out = new ArrayList<>(ids);
+		out.removeAll(base);
+		return out;
+	}
+
+	/**
+	 * "Air attunement": the bare name would read "Gained: Air". It travels as
+	 * the argument of the condition kinds, with the English text as fallback,
+	 * because a client from before this message existed would show the raw lang
+	 * key of a kind it doesn't know.
+	 */
+	static Component attunementName(ResourceLocation id) {
+		return Component.translatableWithFallback("feedback.lifepath.attunement",
+				"%s attunement", IdentitySummary.displayNameComponent(id));
 	}
 
 	/**
@@ -126,6 +140,12 @@ public final class FeedbackService {
 			for (ResourceLocation c : d.conditionsLost()) {
 				send(player, "condition_lost",
 						IdentitySummary.displayNameComponent(c));
+			}
+			for (ResourceLocation a : d.attunementsGained()) {
+				send(player, "condition_gained", attunementName(a));
+			}
+			for (ResourceLocation a : d.attunementsLost()) {
+				send(player, "condition_lost", attunementName(a));
 			}
 		}
 		PREVIOUS.put(player.getUUID(), Prev.of(data));
