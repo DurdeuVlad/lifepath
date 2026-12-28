@@ -9,6 +9,16 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
+## [Unreleased]
+
+### Added
+
+- **A chat message when you gain or lose an attunement**, for example "Gained:
+  Air attunement". Until now it only appeared on the character screen, so
+  players could not tell that a phantom membrane, a lightning strike or a long
+  day of mining had worked. Only the server needs the update to show it. The
+  Romanian text also needs the update on the player's side.
+
 ## [1.5.1+mc1.20.1] - 2026-12-26
 
 Vampires and Undead can eat raw meat from other mods. Until now they refused

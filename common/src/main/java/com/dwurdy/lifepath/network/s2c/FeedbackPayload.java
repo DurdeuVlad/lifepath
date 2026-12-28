@@ -19,7 +19,8 @@ import com.dwurdy.lifepath.network.wire.CustomPacketPayload;
  * <p>Kinds: {@code level_up} [skillName, newLevel], {@code milestone}
  * [skillName, milestoneLevel, descriptionKey], {@code species_assigned}
  * [name], {@code spec_assigned} [name], {@code condition_gained} [name],
- * {@code condition_lost} [name], {@code decay} [skillName, levelsLost],
+ * {@code condition_lost} [name] (both also carry attunements, as
+ * "Air attunement"), {@code decay} [skillName, levelsLost],
  * {@code ability_denied} [abilityName, reasonKey, secondsLeft],
  * {@code ability_ready} is client-generated (see {@code ClientFeedback}).
  */
