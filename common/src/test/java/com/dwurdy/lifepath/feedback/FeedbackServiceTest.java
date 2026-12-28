@@ -14,18 +14,18 @@ import net.minecraft.network.chat.Component;
 
 /**
  * M6-4 feedback diff contract: the sync-funnel diff decides which identity/
- * condition changes become messages; first sync is a silent baseline.
+ * condition/attunement changes become messages; first sync is a silent baseline.
  */
 class FeedbackServiceTest {
 	private static final ResourceLocation ICE = ResourceLocation.parse("lifepath:iceborn");
 	private static final ResourceLocation HUMAN = ResourceLocation.parse("lifepath:human");
 	private static final ResourceLocation MINER = ResourceLocation.parse("lifepath:miner");
 	private static final ResourceLocation CHILL = ResourceLocation.parse("lifepath:chilled");
+	private static final ResourceLocation AIR = ResourceLocation.parse("lifepath:air");
+	private static final ResourceLocation EARTH = ResourceLocation.parse("lifepath:earth");
 
 	private static FeedbackService.Prev prev(PlayerCharacterData d) {
-		// Prev is private — construct through the public diff seam's shape.
-		return new FeedbackService.Prev(d.speciesId(), d.specializationId(),
-				new java.util.HashSet<>(d.conditions()));
+		return FeedbackService.Prev.of(d);
 	}
 
 	@Test
@@ -34,6 +34,7 @@ class FeedbackServiceTest {
 		data.setSpeciesId(ICE);
 		data.setSpecializationId(MINER);
 		data.addId(PlayerCharacterData.ListKind.CONDITIONS, CHILL);
+		data.addId(PlayerCharacterData.ListKind.ATTUNEMENTS, AIR);
 		SyncDiff d = FeedbackService.diff(null, data);
 		assertTrue(d.isEmpty(), "join sync must not spam gained/assigned");
 	}
@@ -57,10 +58,32 @@ class FeedbackServiceTest {
 	}
 
 	@Test
+	void attunementChangesDiff() {
+		PlayerCharacterData before = PlayerCharacterData.createDefault();
+		before.addId(PlayerCharacterData.ListKind.ATTUNEMENTS, AIR);
+		var p = prev(before);
+
+		PlayerCharacterData after = PlayerCharacterData.createDefault();
+		after.addId(PlayerCharacterData.ListKind.ATTUNEMENTS, EARTH);
+		SyncDiff d = FeedbackService.diff(p, after);
+		assertEquals(List.of(EARTH), d.attunementsGained());
+		assertEquals(List.of(AIR), d.attunementsLost());
+		assertTrue(d.conditionsGained().isEmpty());
+		assertTrue(d.conditionsLost().isEmpty());
+	}
+
+	/** A client without the new lang key must still read a sentence. */
+	@Test
+	void attunementNameReadsWithoutTheLangKey() {
+		assertEquals("air attunement", FeedbackService.attunementName(AIR).getString());
+	}
+
+	@Test
 	void noChangeDiffsEmpty() {
 		PlayerCharacterData data = PlayerCharacterData.createDefault();
 		data.setSpeciesId(ICE);
 		data.addId(PlayerCharacterData.ListKind.CONDITIONS, CHILL);
+		data.addId(PlayerCharacterData.ListKind.ATTUNEMENTS, AIR);
 		assertTrue(FeedbackService.diff(prev(data), data).isEmpty());
 	}
 
