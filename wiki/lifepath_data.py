@@ -140,6 +140,10 @@ class Wiki:
     def m_version(self, link):
         return self.version
 
+    def m_picture(self, link, name, caption, alt):
+        """A picture made in Blender, from content/pictures. Never call it a screenshot."""
+        return self.m_shot(link, f"../pictures/{name}", caption, alt).replace("shots/../", "")
+
     def m_shot(self, link, name, caption, alt=None):
         """A real screenshot from docs/promo/gallery."""
         return (f'<figure class="shot"><a href="{link(f"shots/{name}.webp")}">'
@@ -505,6 +509,8 @@ class Wiki:
         icons = self.root / "content" / "icons"
         for f in icons.rglob("*.png"):
             out["icons/" + f.relative_to(icons).as_posix()] = f.read_bytes()
+        for f in sorted((self.root / "content" / "pictures").glob("*.webp")):
+            out[f"pictures/{f.name}"] = f.read_bytes()
         # The logo comes from the mod as it is in this branch: redraw it there
         # and the wiki follows.
         logo = Image.open(self.repo / LOGO).convert("RGBA")

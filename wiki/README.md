@@ -23,6 +23,7 @@ The build stops on a dead link, a missing picture, a heading that does not exist
 | `content/species/`, `content/skills.yml`, `content/xp_names.yml` | the written half of the species and skill pages |
 | `lifepath_data.py`, `facts.py` | the other half: reads the game data and turns it into sentences and tables |
 | `content/icons/` | icons that only the wiki has. `draw.py` draws them |
+| `content/pictures/` | pictures made in Blender, for ideas a screenshot cannot show. Real menus are real screenshots |
 | `brand/` | colours, fonts, the looks of the front page and the species pages |
 | `templates/` | front page, species page, skill page |
 | `shell/` | search, menu, page layout, checks. Knows nothing about Lifepath |
