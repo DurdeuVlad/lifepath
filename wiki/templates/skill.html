@@ -1,0 +1,7 @@
+{% extends "main.html" %}
+{% block hero %}
+<div class="who small">
+  <span class="portrait"><img class="px" src="{{ ('icons/skill/' ~ page.meta.skill ~ '.png')|url }}" width="80" height="80" alt=""></span>
+  <div><h1>{{ page.meta.title }}</h1><p>{{ page.meta.description }}</p></div>
+</div>
+{% endblock %}

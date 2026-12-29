@@ -1,0 +1,68 @@
+# Lifepath wiki. How it is built: README.md in this folder.
+site_name: Lifepath Wiki
+site_description: Species, specializations, skills and settings of the Minecraft mod Lifepath.
+site_url: https://durdeuvlad.github.io/lifepath/
+docs_dir: docs
+site_dir: site
+strict: true
+
+theme:
+  name: null
+  custom_dir: shell/theme
+  static_templates: [404.html]
+
+hooks: [shell/hooks.py]
+
+extra:
+  data_module: lifepath_data.py
+  brand:
+    name: Lifepath
+    theme_colour: "#122026"
+    heading_font: fonts/jersey-15.woff2
+    picture: shots/06-line.webp
+    search_hint: Phoenix, attunement, level gates...
+    runs_on: "For Minecraft 1.21.1 on NeoForge and Fabric, and 1.20.1 on Forge and Fabric."
+    download: https://www.curseforge.com/minecraft/mc-mods/lifepath
+    source: https://github.com/DurdeuVlad/lifepath
+    issues: https://github.com/DurdeuVlad/lifepath/issues
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: "#"
+      toc_depth: 2-3
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Home: index.md
+  - Play:
+      - Getting started: start.md
+      - Specializations: specializations.md
+      - Abilities and keys: abilities.md
+      - Attunements: attunements.md
+      - Become a Phoenix: guides/phoenix.md
+      - Change your species: guides/change-species.md
+      - How levelling works: levelling.md
+      - Vampires and werewolves: conditions.md
+      - Questions and problems: faq.md
+  - Species:
+      - All species: species/index.md
+      - "@species"
+  - Skills:
+      - All skills: skills/index.md
+      - "@skills"
+  - Servers:
+      - Set up a server: servers/index.md
+      - All settings: servers/settings.md
+      - Commands and permissions: servers/commands.md
+      - Hardcore rules: servers/hardcore.md
+      - Other mods: servers/mods.md
+  - Modpacks:
+      - Modpacks and datapacks: packs/index.md
+      - For mod developers: packs/api.md

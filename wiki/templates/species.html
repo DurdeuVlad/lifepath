@@ -1,0 +1,13 @@
+{% extends "main.html" %}
+{% block kind %}coloured{% endblock %}
+{% block hero %}
+<div class="who">
+  <span class="portrait"><img class="px" src="{{ ('icons/species/' ~ page.meta.species ~ '.png')|url }}" width="160" height="160" alt=""></span>
+  <div><h1>{{ page.meta.title }}</h1><p>{{ page.meta.description }}</p>
+  {% if page.meta.hidden %}<a class="badge" href="#unlock">Secret species: how to unlock it</a>{% else %}<span class="badge">Open to everyone</span>{% endif %}</div>
+</div>
+<div class="sides">
+  <section><h2>Good</h2><ul class="good">{% for x in page.meta.good %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section><h2>Bad</h2><ul class="bad">{% for x in page.meta.bad %}<li>{{ x }}</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

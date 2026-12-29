@@ -1,0 +1,119 @@
+# Words for the XP tables. "" hides an entry (it needs another mod, or can never apply).
+# Vanilla items and blocks that are not listed here get their plain name.
+base:
+  archery: "Any other kill with a bow, crossbow or trident throw"
+  athletics: "Any other kill"
+  brewing: ""
+  construction: "Craft any other building block"
+  cooking: "Any other food"
+  defence: "Survive a hit from anything else that lives"
+  diagnosis: "Any other creature"
+  engineering: "Craft anything at all"
+  farming_harvest: "Any other ripe crop"
+  farming_planting: "Plant any other crop"
+  fishing: "Any other catch"
+  hunting: "Any other animal"
+  husbandry: ""
+  mining: "Any other block that needs a pickaxe or shovel"
+  music: "A music disc in a jukebox, or any other instrument"
+  performance: "A music disc with an audience"
+  scholarship: "Paper, books, maps, compasses, paintings, item frames, spyglasses"
+  smithing: "Anything else from an anvil or smithing table"
+  woodcutting: "Any other log or wood"
+farming_harvest:
+  minecraft:wheat: Harvest ripe wheat
+  minecraft:carrots: Harvest ripe carrots
+  minecraft:potatoes: Harvest ripe potatoes
+  minecraft:beetroots: Harvest ripe beetroot
+  lifepath:rare_crop: Harvest ripe sweet berries, cocoa, torchflower or pitcher plant
+farming_planting:
+  minecraft:wheat: Plant wheat, carrots or potatoes
+  minecraft:carrots: Plant wheat, carrots or potatoes
+  minecraft:potatoes: Plant wheat, carrots or potatoes
+  minecraft:beetroots: Plant beetroot
+  lifepath:rare_crop: Plant sweet berries, cocoa, torchflower or pitcher plant
+mining:
+  minecraft:coal_ore: ""
+  minecraft:iron_ore: ""
+  minecraft:gold_ore: ""
+  minecraft:diamond_ore: ""
+brewing:
+  minecraft:potion: Take a potion out of the brewing stand
+  minecraft:splash_potion: Take out a splash potion
+  minecraft:lingering_potion: Take out a lingering potion
+husbandry:
+  minecraft:cow: Feed, breed, milk, shear or otherwise care for a cow, mooshroom, sheep, goat or llama
+  minecraft:mooshroom: ""
+  minecraft:sheep: ""
+  minecraft:goat: ""
+  minecraft:llama: ""
+  minecraft:pig: The same for a pig
+  minecraft:chicken: The same for a chicken or rabbit
+  minecraft:rabbit: ""
+  minecraft:horse: The same for a horse, donkey or mule
+  minecraft:donkey: ""
+  minecraft:mule: ""
+performance:
+  minecraft:firework_rocket: Launch a firework from the ground
+  minecraft:goat_horn: Play a goat horn with an audience
+music:
+  minecraft:note_block: Play a note block
+  minecraft:goat_horn: Play a goat horn
+diagnosis:
+  minecraft:undead: An undead mob
+  minecraft:raiders: A pillager, witch or other raider
+defence:
+  minecraft:warden: Survive a hit from a warden
+  minecraft:ravager: Survive a hit from a ravager
+  minecraft:undead: Survive a hit from an undead mob
+  minecraft:raiders: Survive a hit from a pillager or other raider
+any:
+  minecraft:raiders: A pillager, witch or other raider
+  minecraft:undead: An undead mob
+  minecraft:sensitive_to_bane_of_arthropods: A spider, silverfish, endermite or bee
+  minecraft:coal_ores: Coal ore
+  minecraft:iron_ores: Iron ore
+  minecraft:gold_ores: Gold ore
+  minecraft:diamond_ores: Diamond ore
+  minecraft:copper_ores: Copper ore
+  minecraft:lapis_ores: Lapis ore
+  minecraft:redstone_ores: Redstone ore
+  minecraft:emerald_ores: Emerald ore
+  minecraft:leaves: Break leaves
+  minecraft:flowers: Pick a flower
+  minecraft:saplings: Pick up a planted sapling that grew there
+  minecraft:fishes: A fish
+  minecraft:crimson_stems: Crimson or warped stem
+  minecraft:warped_stems: Crimson or warped stem
+  minecraft:writable_book: Craft a book and quill
+  minecraft:bookshelf: Craft a bookshelf
+  minecraft:lectern: Craft a lectern
+  minecraft:enchanted_book: Combine enchanted books in an anvil
+  minecraft:enchanting_table: Craft an enchanting table
+  lifepath:construction_tier_premium: Place or craft deepslate bricks, prismarine, quartz, purpur or another top building block
+  lifepath:construction_tier_refined: Place or craft bricks, stone bricks, terracotta, polished stone or another refined block
+  lifepath:built: Place any other building block
+  lifepath:fishing_treasure: Treasure, such as an enchanted book, saddle or name tag
+  lifepath:fishing_junk: Junk
+  lifepath:bred: Breed any other animal
+  lifepath:born: ""
+  lifepath:milked: ""
+  lifepath:sheared: ""
+  lifepath:cared: Tame, brush or otherwise care for any other animal
+  lifepath:fed: Feed any other animal
+  lifepath:smithing_tier_netherite: Netherite gear
+  lifepath:smithing_tier_diamond: Diamond gear
+  lifepath:smithing_tier_steel: ""
+  lifepath:smithing_tier_gold: Gold gear
+  lifepath:smithing_tier_iron: Iron or chainmail gear, shields, shears
+  lifepath:smithing_tier_copper: ""
+  lifepath:smithing_tier_stone: Stone tools
+  lifepath:smithing_materials: ""
+  lifepath:cured: Start curing a zombie villager
+  lifepath:healed: Heal a wounded creature
+  lifepath:exotic_log: ""
+  lifepath:assembled: ""
+  lifepath:masonry: ""
+  lifepath:furniture: ""
+  lifepath:sawmilled: ""
+  lifepath:unique_ability: ""

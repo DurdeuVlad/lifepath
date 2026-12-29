@@ -1,0 +1,149 @@
+# Hand-written part of every skill page. Checked against the code of 1.5.1.
+archery:
+  group: Fighting
+  short: Kill things from a distance.
+  how: |
+    Finish a creature with an arrow, a bolt or a thrown trident. Only the kill counts, not each hit.
+
+    The same kill also trains [Athletics](athletics.md), and [Hunting](hunting.md) if it was an animal.
+  keywords: [bow, crossbow, arrow]
+athletics:
+  group: Fighting
+  short: Fight. Every kill counts.
+  how: |
+    Kill anything, in any way. Jumping and running give nothing.
+
+    Perks make you jump higher, fall further and step up blocks without jumping.
+  keywords: [combat, sword, run, jump, step]
+brewing:
+  group: Making
+  short: Brew potions at the brewing stand.
+  how: Brew at a brewing stand and take the potion out by hand. Splash and lingering potions give more. A hopper gives nobody XP.
+  keywords: [potion, alchemy]
+construction:
+  group: Making
+  short: Place and craft building blocks.
+  how: |
+    Place planks, stairs, bricks, glass, wool, lanterns and other building blocks. Finer blocks give more.
+
+    Perks let you place blocks further away.
+  keywords: [building, build, reach]
+cooking:
+  group: Making
+  short: Make food at a table, furnace or smoker.
+  how: Craft food, or take cooked food out of a furnace or smoker by hand. Cake pays best.
+  keywords: [food, eat, furnace]
+defence:
+  group: Fighting
+  short: Get hit, and live.
+  how: |
+    Take damage from a creature and survive. Falls, lava and other accidents give nothing.
+
+    Every hit of the same mob type counts as a repeat, so a mob farm stops paying after a while ([why](../levelling.md#repeats)).
+  keywords: [armor, shield, tank, resistance]
+diagnosis:
+  group: People and knowledge
+  short: Study creatures through a spyglass.
+  how: |
+    Hold a spyglass, look at a creature within 64 blocks and use it. You need a clear line of sight.
+
+    Look at many kinds of creatures: the 65th cow within four hours pays half ([why](../levelling.md#repeats)).
+  keywords: [spyglass, medic, doctor]
+engineering:
+  group: Making
+  short: Craft. Machines pay much more.
+  how: |
+    Everything you craft at a crafting table gives a little. Placing building blocks does too.
+
+    With [Create](../servers/mods.md) installed, crafting and placing shafts, casings, presses and wheels gives 4 to 50 times as much. Without a machine mod this is the slowest skill.
+  keywords: [create, crafting, machine, redstone]
+farming:
+  group: Gathering
+  short: Plant crops and harvest them ripe.
+  how: Harvest fully grown crops. An unripe crop gives nothing. Berries, glow berries and cocoa count too.
+  keywords: [crop, wheat, harvest]
+fishing:
+  group: Gathering
+  short: Catch things with a fishing rod.
+  how: Cast, wait for the bobber, reel in. Treasure pays best, junk almost nothing.
+  keywords: [fish, rod, water]
+foraging:
+  group: Gathering
+  short: Gather leaves, flowers and wild plants.
+  how: Break leaves, flowers and saplings that nature put there. Things you placed yourself give nothing.
+  keywords: [flowers, leaves, plants, sneak]
+hunting:
+  group: Gathering
+  short: Hunt animals.
+  how: Kill animals, with any weapon. Monsters give Athletics XP instead.
+  keywords: [animals, kill, meat]
+husbandry:
+  group: Gathering
+  short: Breed, feed, milk and shear animals.
+  how: Right click animals with the right thing in your hand. Breeding, feeding, milking, shearing, taming and brushing all count.
+  keywords: [breeding, cow, sheep, animals, tame]
+mining:
+  group: Gathering
+  short: Break stone and ore.
+  how: |
+    Break natural blocks that need a pickaxe or a shovel. Ore pays far more than stone. Blocks that you placed yourself give nothing.
+  extra: |
+    ## Vein mining { #vein-mining }
+
+    From Mining level 20 on, one break takes connected ore of the same kind with it. You need the right tool.
+
+    | Mining level | Extra ore per break |
+    |---|---|
+    | 20 | up to 4 |
+    | 40 | up to 8 |
+    | 60 | up to 16 |
+    | 80 | up to 32 |
+
+    Sneak to break a single block. The extra ore gives no XP. Owners can change the sizes, or make it work only while sneaking, with the [vein mining settings](../servers/settings.md#skills.vein_mining_when).
+  keywords: [ore, vein miner, vein mining, stone, haste]
+music:
+  group: People and knowledge
+  short: Play note blocks, discs and horns.
+  how: |
+    Right click a note block, put a music disc in an empty jukebox, or blow a goat horn.
+
+    With a player or villager within 16 blocks, a disc or a horn trains [Performance](performance.md) too.
+  keywords: [note block, jukebox, disc, goat horn, bard]
+performance:
+  group: People and knowledge
+  short: Put on a show.
+  how: |
+    Launch fireworks by hand from the ground. Boosting an elytra does not count.
+
+    Or play a music disc or a goat horn with a player or villager within 16 blocks. That trains [Music](music.md) as well.
+  keywords: [firework, show, bard, villager]
+scholarship:
+  group: People and knowledge
+  short: Make books, maps and tools of learning.
+  how: Craft paper, books, maps, compasses, bookshelves, lecterns or an enchanting table. Combining enchanted books in an anvil counts too.
+  keywords: [books, enchanting, maps, scholar]
+smithing:
+  group: Making
+  short: Make, repair and upgrade gear.
+  how: |
+    Craft stone, iron, gold or diamond tools, weapons and armor. Take a result out of an anvil or a smithing table. Netherite upgrades pay best.
+  extra: |
+    ## Cheaper repairs { #repairs }
+
+    Repairing in an anvil costs fewer experience levels as you get better: 30% less from level 40, 55% less from 60, 70% less from 80 and 75% less from 95. Renaming and adding enchantments cost the normal price.
+  keywords: [anvil, repair, armor, blacksmith, tools]
+treatment:
+  group: People and knowledge
+  short: Heal pets, golems and villagers.
+  how: |
+    - Feed a wounded pet, or repair an iron golem with an iron ingot.
+    - Throw a splash potion of Healing or Regeneration on somebody who is hurt.
+    - Start curing a zombie villager: Weakness, then a golden apple. This pays ten times as much.
+
+    Undead mobs do not count: healing potions hurt them.
+  keywords: [heal, medic, potion, zombie villager, cure]
+woodcutting:
+  group: Gathering
+  short: Chop trees.
+  how: Break natural logs, wood and nether stems. Logs you placed yourself give nothing.
+  keywords: [tree, logs, axe, lumberjack]
