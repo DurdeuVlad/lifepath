@@ -66,3 +66,5 @@ nav:
   - Modpacks:
       - Modpacks and datapacks: packs/index.md
       - For mod developers: packs/api.md
+  - Versions:
+      - Version history: history.md

@@ -1,0 +1,105 @@
+# The page "Version history" (/history/) is made from this file, newest version first.
+#
+#   = version | date | Minecraft versions        leave the date empty before the release:
+#                                                the version stays hidden until its tag exists
+#   ~ one sentence about it       & what a player has to do, such as "Server and players need it."
+#   + new     * changed     ! fixed, so the versions below can still have it
+#   ? above the first version: a problem the newest version still has
+#
+#   [1.20.1]       right after the sign: only on this Minecraft version
+#   [since 1.2.0]  versions before 1.2.0 did not have this problem
+#   | nolink       at the end of a = line: GitHub shows no release page for it
+#
+# Facts come from the release notes. Write for players, in plain words.
+
+name Lifepath
+main 1.21.1
+
+? A vampire is refused the golden apple that cures it, and Undead, Automaton and vampires are refused the enchanted one. [What to do instead](https://durdeuvlad.github.io/lifepath/conditions/).
+? The Enderian skill Pearl Blood does nothing.
+? Brewing gives the same experience for every potion.
+
+= 1.5.1 | 2026-12-26 | 1.21.1 1.20.1
++ Four lists for what each kind of eater can eat.
++ Undead can eat raw beef, pork, mutton, chicken and rabbit everywhere.
+! Vampires and Undead refused raw meat from other mods.
+
+= 1.5.0 | 2026-12-26 | 1.21.1 1.20.1
++ Works together with StoryNPCs, and has an interface for other mods.
+
+= 1.4.0 | 2026-12-26 | 1.21.1 1.20.1
++ `/lifepath config` shows and changes every setting in the game.
++ Switch off single species, skills and other parts.
++ Players may change their species, if you allow it.
++ Settings for vein mining, a permission for each command, and a key for the display on the screen.
+! Vein mining broke too many blocks.
+! The weight bar stayed on the screen.
+
+= 1.3.2 | 2026-12-25 | 1.21.1 1.20.1
+! Scrolling the skills screen cut off text.
+
+= 1.3.1 | 2026-12-25 | 1.21.1
+! [1.21.1] The whole character was lost when a world from Forge 1.20.1 was opened on 1.21.1.
+
+= 1.3.0 | 2026-12-22 | 1.21.1 1.20.1
+~ The first version for Minecraft 1.20.1 (25 December).
++ The first levels come faster.
++ You see where an ability will land. Enderians blink, and Flash Freeze makes ice.
++ The key H switches to your next ability.
+! A new Anima could not choose a specialization.
+! An overheated Iceborn burned forever.
+! Area attacks hurt your own pets.
+! The flight of the Phoenix stopped in the air.
+
+= 1.2.0 | 2026-12-21 | 1.21.1
++ The profiles standard and hardcore, and `gates.toml`.
++ Every skill works without other mods.
+! Deployers of Create and other fake players wiped out progress.
+! Perks from milestones were gone after you logged in again.
+! On NeoForge, ores that need a level could be mined by everyone.
+
+= 1.1.2 | 2026-12-21 | 1.21.1
+~ New icons.
+
+= 1.1.1 | 2026-11-29 | 1.21.1
+! Clicking a horse crashed the game with Icy's Better Horses.
+
+= 1.1.0 | 2026-10-24 | 1.21.1
++ Perks for milestones, a bank for experience after level 100, and support for TimberTales.
+
+= 1.0.0-beta.14 | 2026-10-20 | 1.21.1
+! [since 1.0.0-beta.11] The Fabric file crashed servers.
+
+= 1.0.0-beta.11 | 2026-10-18 | 1.21.1
++ Even steps from level to level, and the skills Soldier and Brewer.
+
+= 1.0.0-beta.10 | 2026-10-08 | 1.21.1
++ Crafted things have a quality. Works with Pehkui.
+
+= 1.0.0-beta.9 | 2026-10-06 | 1.21.1
++ Abilities for Humans, Undead and Iceborn.
+
+= 1.0.0-beta.8 | 2026-10-05 | 1.21.1
++ A message when you unlock something, a hint for the key, and a message when your species can't eat something.
+
+= 1.0.0-beta.7 | 2026-09-30 | 1.21.1
++ Anima can turn into an animal: fox, wolf, cat, rabbit, goat, panda, polar bear or sheep.
+
+= 1.0.0-beta.6 | 2026-09-30 | 1.21.1
++ You have to choose a species when you join, and the choice is final.
++ What is inside a bag counts for your weight.
+
+= 1.0.0-beta.5 | 2026-09-30 | 1.21.1
+! [since 1.0.0-beta.2] Icons covered the descriptions on the screen where you choose your species.
+
+= 1.0.0-beta.4 | 2026-09-30 | 1.21.1
+! [since 1.0.0-beta.3] All screens of the mod were blurred.
+
+= 1.0.0-beta.3 | 2026-09-30 | 1.21.1
+! On NeoForge the game crashed at the start next to Sinytra Connector.
+
+= 1.0.0-beta.2 | 2026-09-30 | 1.21.1
++ A screen for choosing your species and specialization, and all texts can be translated.
+
+= 1.0.0-beta.1 | 2026-09-27 | 1.21.1 | nolink
++ The first beta.
