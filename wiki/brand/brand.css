@@ -23,7 +23,19 @@
   /* corners cut in two steps, like a pixel frame */
   --cut:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
   --cut-small:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+  --hs:1.28;            /* size of the heading font against the shared layout */
+  --round:.5rem;--round-small:.375rem;
 }
+
+/* Corners cut in steps, like a pixel frame */
+body :is(.card,.answer,.admonition,.next a){clip-path:var(--cut);border-radius:0;border-color:transparent;background:var(--panel)}
+body :is(.card,.next a):hover{background:var(--raised)}
+body :is(.button,.links .get){clip-path:var(--cut-small);border-radius:0}
+body .shot img{clip-path:var(--cut);border-radius:0}
+body .frame .who{margin-top:3rem;padding:2.25rem 2.5rem;border-radius:var(--r) var(--r) 0 0}
+body .frame .sides{padding:1.75rem 2.5rem;border-radius:0 0 var(--r) var(--r);gap:2rem}
+body .frame .who:not(:has(+.sides)){border-radius:var(--r)}
+@media(max-width:560px){body .frame .who{margin-top:1.5rem;padding:1.5rem}body .frame .sides{padding:1.5rem}}
 
 /* Front page: every species on a tile of its own colour */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--deep)}
@@ -61,3 +73,4 @@ a.badge{color:var(--mark)}
 .face-card:hover{background:color-mix(in oklab,var(--c) 48%,var(--deep))!important}
 @media(max-width:860px){.faces a{aspect-ratio:1;min-height:0}.hero{grid-template-columns:minmax(0,1fr)}.faces a{font-size:1.0625rem}}
 @media(max-width:560px){.faces{grid-template-columns:repeat(3,minmax(0,1fr))}.who{align-items:flex-start}.sides{grid-template-columns:minmax(0,1fr);gap:1rem}.sides section+section{padding-left:0}.portrait{padding:.625rem}.who p{font-size:1.0625rem}}
+@media(max-width:360px){body .frame .who{gap:.875rem;padding:1.25rem 1rem}body .frame .who h1{font-size:1.5rem}body .frame .portrait{width:4rem;height:4rem;flex:none}}
