@@ -233,4 +233,25 @@ class XpSourceDefinitionTest {
 				ActivityEvent.Cause.PLAYER, 0, Map.of());
 		assertFalse(def.matches(harvest));
 	}
+
+	/** What a bottle holds sets the XP, splash and lingering multiply it. */
+	@Test
+	void shippedBrewingPaysByPotionKindAndBottle() throws Exception {
+		var def = parse(Files.readString(
+				Path.of("src/main/resources/data/lifepath/xp_source/brewing.json")));
+		assertEquals(0.5, brewed(def, "potion", "healing"), 1e-9);
+		assertEquals(1.4, brewed(def, "potion", "strong_healing"), 1e-9);
+		assertEquals(0.1, brewed(def, "potion", "water"), 1e-9);
+		assertEquals(0.7, brewed(def, "splash_potion", "healing"), 1e-9);
+		assertEquals(1.96, brewed(def, "splash_potion", "strong_healing"), 1e-9);
+		assertEquals(1.0, brewed(def, "lingering_potion", "healing"), 1e-9);
+		assertEquals(2.8, brewed(def, "lingering_potion", "strong_healing"), 1e-9);
+	}
+
+	private static double brewed(XpSourceDefinition def, String bottle, String potion) {
+		var resolved = def.resolve(new ResourceLocation("minecraft:" + bottle),
+				Set.of(LifepathMod_id("brewed"), LifepathMod_id("potion/" + potion)));
+		assertTrue(resolved.specific(), bottle);
+		return resolved.amount();
+	}
 }

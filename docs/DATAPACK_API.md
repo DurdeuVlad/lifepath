@@ -81,6 +81,8 @@ Fields: `activity` (activity-type id, required), `skill` (skill id, required),
 `player_caused_only` (default `false` — ignore events the player didn't cause),
 `base_xp` (default `0.0` — award when no per-entry matches; `0` = gate-only),
 `per_subject` (exact `sourceId` → xp), `per_tag` (event tag → xp),
+`subject_multipliers` (exact `sourceId` → factor on the `per_tag` or `base_xp`
+value, for when what the item is and what it holds both count),
 `required_tags` (event must carry **all** of these or the rule doesn't fire),
 `excluded_subjects` (sourceIds that never match),
 `conditional_bonuses` (optional player-state multipliers — see below).
@@ -90,7 +92,9 @@ Fields: `activity` (activity-type id, required), `skill` (skill id, required),
 entity id, crafted item id, fish id), `tags` (registry tags on that subject),
 `cause`, `timestamp`, `attributes`. Award resolution: `per_subject[sourceId]`
 wins; else the first `per_tag` entry whose tag the event carries; else
-`base_xp`. Unmapped events fall back per `skills.toml:
+`base_xp`; the last two times the `subject_multipliers` entry of `sourceId`.
+Shipped example: `xp_source/brewing.json` pays by potion kind (`per_tag`), and
+a splash potion 1.4 times, a lingering potion twice as much. Unmapped events fall back per `skills.toml:
 unmapped_sources_award_xp`.
 
 `conditional_bonuses` multiplies the resolved award when the event carries
@@ -320,7 +324,9 @@ range-locked effects/actions via the normal ability machinery. Referenced by
 
 `allowed` mixes item ids and `#tags`. While a species/condition diet applies,
 non-listed foods are refused at use-start and yield zero nutrition through
-the `Player.eat` backstop. Referenced by `diet_rules`.
+the `Player.eat` backstop. Referenced by `diet_rules`. An item that cures a
+condition the player holds (`cures` with `type: item`) can always be eaten,
+unless `diets.toml` forbids it.
 
 `deny_message` (optional) replaces the stock refusal actionbar
 (`lifepath.diet.denied`) — use it to say what actually nourishes.
@@ -379,7 +385,7 @@ diet id. Each stage needs an `id`; `advance_events` is a flat list of
 activity-type ids counted up to `advance_count` (default 1), OR
 `advance_after_seconds` elapsed in-stage — whichever fires first advances.
 `acquisition`/`cures` `type`s: `attack` (damaged by entity/`#tag`, optional
-`chance`), `item` (use), `admin` — plus `death` (acquisition only: fires
+`chance`), `item` (eaten; a diet does not get in the way of a cure), `admin` — plus `death` (acquisition only: fires
 when the player dies; an optional `species` id gates which species it
 applies to, and re-dying while the condition is held resets it to stage 0
 rather than no-op'ing). Admin: `/lifepath condition add|remove|stage`.

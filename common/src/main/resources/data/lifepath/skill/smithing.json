@@ -2,7 +2,7 @@
 	"display_name": "Smithing",
 	"icon": "skill/smithing",
 	"description": "Working metal at anvils and smithing tables.",
-	"improve_hint": "Forge, repair, and upgrade gear at an anvil or smithing table.",
+	"improve_hint": "Forge, repair, and upgrade gear at an anvil or smithing table. Repairs cost fewer XP levels as your skill grows.",
 	"category": "crafting",
 	"max_level": 100,
 	"milestones": [

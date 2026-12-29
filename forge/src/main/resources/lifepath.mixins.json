@@ -36,6 +36,7 @@
 		"DispenserEquipGateMixin",
 		"EntityInteractAtGateMixin",
 		"ItemMixin",
+		"EnderPearlDamageMixin",
 		"ItemUtilsMixin",
 		"ItemStackMixin",
 		"AnimalMixin",
