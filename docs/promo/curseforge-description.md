@@ -15,7 +15,7 @@ Most skill mods add levels on top of a game you already play. Lifepath changes w
 
 ## Species that change how you play
 
-- **Dragonborn:** fire can't hurt you and feeds your molten core; cold hurts twice as much. Your breath is a cone of flame.
+- **Dragonborn:** fire can't hurt you and feeds your molten core; freezing hurts half again as much. Your breath is a cone of flame.
 - **Phoenix:** take to the air, set it on fire, and rise again after death, weakened for two minutes while the flame returns.
 - **Iceborn:** a body temperature meter. Frost keeps you sharp and heals you; heat and lava drag you down. Flash Freeze locks the mobs around you and turns water to ice under your feet.
 - **Anima:** shift into a wolf, fox, cat, rabbit, goat, panda, polar bear or sheep. Animals never hunt you.
@@ -26,7 +26,7 @@ Most skill mods add levels on top of a game you already play. Lifepath changes w
 On top of a species, players can catch **conditions** and earn **attunements**:
 
 - **Vampirism** from a bloodsucker's bite: feed on kills, burn in daylight, three stages. A golden apple cures it.
-- **Lycanthropy** from a wolf's bite: power at night, a feral stage, full moon fury. An enchanted golden apple cures it.
+- **Lycanthropy** from a wolf's bite: power at night, strongest in its last, feral stage. An enchanted golden apple cures it.
 - **Attunements:** Air (release a phantom membrane), Earth (a rare reward for mining long enough) and Lightning (a lightning strike can bond you to the storm; after that lightning no longer hurts you).
 
 ## Pick your rules

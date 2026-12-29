@@ -11,6 +11,30 @@ report" template, include loader, version, and repro steps.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Vampires can cure themselves again.** A vampire was refused the golden apple
+  that cures vampirism, and Undead, Automaton and vampires were refused the
+  enchanted golden apple that cures lycanthropy. Whoever has the illness can now
+  eat its cure, whatever their diet. If you added `minecraft:golden_apple` to
+  `diets.vampire_extra_foods` as a workaround, you can take it out. To keep a
+  cure away from players, put it on a `forbidden` list.
+- **Enderians take a quarter of the damage from their own ender pearls**, as the
+  species always promised. The passive never worked.
+- **Brewing XP depends on the potion.** Every bottle paid the same. Now strong
+  and extended potions pay more, mundane and thick ones less, and water almost
+  nothing. A splash potion pays 1.4 times and a lingering one twice the XP of
+  its kind.
+- **Descriptions that said something else than the ability does:** Stoneform
+  (120 s cooldown, not 240), Exile from the Sky (the Nether, not the End), Pearl
+  Blood (ender pearls only), Hollow Bones (falls only), Cold-Blooded and the
+  Dragonborn card (50% more, not twice as much), Full Moon (every night),
+  Overclock (speed and haste, not strength), Void Attunement, and the cards of
+  Enderian and Hellborn.
+- **The Romanian translation covers all perks, conditions and
+  specializations.** About 800 texts were still English.
+- `docs/ADMIN_COMMANDS.md` lists every command.
+
 ### Added
 
 - **A chat message when you gain or lose an attunement**, for example "Gained:
@@ -18,6 +42,7 @@ report" template, include loader, version, and repro steps.
   players could not tell that a phantom membrane, a lightning strike or a long
   day of mining had worked. Only the server needs the update to show it. The
   Romanian text also needs the update on the player's side.
+- For datapacks: `subject_multipliers` in `xp_source` files.
 
 ## [1.5.1+mc1.20.1] - 2026-12-26
 

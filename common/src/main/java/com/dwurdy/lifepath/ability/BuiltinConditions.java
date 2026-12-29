@@ -400,6 +400,9 @@ public final class BuiltinConditions {
 				return tag != null && damage.source()
 						.is(TagKey.create(Registries.DAMAGE_TYPE, tag));
 			}
+			if (damage.source() instanceof PearlDamage && PearlDamage.ID.equals(idOrTag)) {
+				return true;
+			}
 			ResourceLocation type = ResourceLocation.tryParse(idOrTag);
 			return type != null && damage.source().typeHolder()
 					.is(type);
