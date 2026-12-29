@@ -19,4 +19,4 @@ You are a quarter bigger than other players, and every hit does 1 more damage.
 
 Warcry gives all enemies around you Weakness and Slowness for five seconds. Use it when you are surrounded, then hit them one by one.
 
-Skeletons are your problem. Carry a shield. You are taller than two blocks, so sneak to get through a normal door, or build yours three blocks high.
+Arrows hurt you more, so carry a shield. You are taller than two blocks, so sneak to get through a normal door, or build yours three blocks high.

@@ -21,11 +21,11 @@ Who may do this:
 
 **What you lose:** the abilities and meters of the old species, and your animal form if you were an Anima.
 
-Do you want one of the three secret species? Unlock it first: [how to unlock them](../species/index.md#hidden).
+Secret species: [unlock them first](../species/index.md#hidden).
 
 ## Change your specialization { #specialization }
 
-This is stricter. By default nobody can do it in the picker, not even in single player. Two ways:
+By default nobody can do it in the picker, not even in single player. Two ways:
 
 - An admin sets it for you. In single player that is you, if cheats are on:
 

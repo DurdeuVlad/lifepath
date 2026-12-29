@@ -1,6 +1,6 @@
 ---
 title: Become a Phoenix
-description: Use a Totem of Undying to unlock the Phoenix, then change to it. With what to do when it does not work.
+description: Use a Totem of Undying to unlock the Phoenix, then change to it.
 keywords: [phoenix, change race, change species, race, totem, unlock, hidden, fly, respec]
 ---
 
@@ -13,15 +13,13 @@ keywords: [phoenix, change race, change species, race, totem, unlock, hidden, fl
 3. **Press <kbd>O</kbd>** and click **View Species**.
 4. **Click Phoenix**, then **Confirm**.
 
-That is all. You need no cheats, and you keep your skills.
+You need no cheats, and you keep your skills.
 
 If the character screen shows **Choose Focus** instead, pick a specialization first. **View Species** appears after that.
 
 ## On a server { #server }
 
-Unlocking works the same: totem in hand, right click. The change itself is up to the server.
-
-**By default only admins may change species.** Ask the owner to do one of these:
+Unlocking works the same. **By default only admins may change species.** Ask the owner to do one of these:
 
 - Change just you. This works at once, even without a totem:
 
@@ -40,16 +38,16 @@ Unlocking works the same: totem in hand, right click. The change itself is up to
 ## It does not work { #problems }
 
 **Nothing happens when I right click the totem.**
-You may have the Phoenix already. Look in the picker. Otherwise check that you hold the totem in your hand, and right click in the air, not at a chest or a door.
+You may have the Phoenix already: look in the picker. Otherwise right click in the air, not at a chest or a door.
 
 **Phoenix is not in the list.**
-It only shows after you unlock it. Secret species are not even listed as locked.
+It only shows after you unlock it.
 
 **The card says "Already chosen".**
 The server does not let players change species. See [On a server](#server).
 
 **It says "You can change again in 23 h 10 min."**
-The server allows changes, and you have to wait. The clock runs while you are offline.
+The clock runs while you are offline too.
 
 **I died and now I am small and cannot fly.**
 That is the rebirth molt. It passes after 2 minutes. More on the [Phoenix page](../species/phoenix.md).

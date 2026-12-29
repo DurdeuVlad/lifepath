@@ -15,6 +15,6 @@ bad:
 
 Pick Human if you want to learn the skills first and not worry about water, food or biomes.
 
-When you fall below 3 hearts, Resolve heals you and makes you faster, on its own, at most every two minutes. Use the seconds to get away.
+When you fall below 3 hearts, Resolve heals you and makes you faster, on its own, at most every two minutes.
 
 You have nothing on <kbd>G</kbd> until you find the [Lightning attunement](../attunements.md#lightning).

@@ -23,8 +23,8 @@ unlock: |-
   Then it appears in your species picker, and you change to it like to any other species. See [Change your species](../guides/change-species.md).
 ---
 
-By day you heal all the time, even in a fight. Falls do nothing to you, so jump off that mountain.
+By day you heal all the time, even in a fight. Falls do nothing to you.
 
-At night, use Smite when zombies and skeletons are close around you. It hits all of them at once.
+Smite hits all undead mobs close around you at once.
 
 In the Nether you are weaker with a sword. Bring a bow: Weakness does not touch arrows.

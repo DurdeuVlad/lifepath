@@ -26,7 +26,7 @@ This wiki describes version {{ version() }}. Both Minecraft versions have the sa
 ## Your first minutes { #first }
 
 1. **Join a world.** The species picker opens by itself. Click a card to read what it gives you and what it costs, then **Confirm**. Not sure? [Human](species/human.md) has no weaknesses and [Dwarf](species/dwarf.md) is hard to kill.
-2. **Pick a specialization.** It makes one skill start at level 20 and grow faster. It locks nothing: you can still level every skill. [Compare all 17](specializations.md).
+2. **Pick a specialization.** It makes one skill start at level 20 and grow faster. You can still level every skill. [Compare all 17](specializations.md).
 3. **Play.** Mine and Mining goes up. Kill something and Athletics goes up. Every ten levels bring two perks.
 
 !!! warning "Choose with care on a server"
@@ -46,7 +46,7 @@ Change them in **Options > Controls > Key Binds**, under **Lifepath**. If a key 
 
 ## The character screen { #character }
 
-Press <kbd>O</kbd>. You see your species, your specialization, your conditions, your attunements and every ability you own. Point at an ability to read it. Click one to put it on <kbd>G</kbd>.
+Press <kbd>O</kbd>. Point at an ability to read it. Click one to put it on <kbd>G</kbd>.
 
 - **Skills** lists all 20 skills. Click a skill to see its next perk and how to raise it.
 - **View Species** opens the picker again.

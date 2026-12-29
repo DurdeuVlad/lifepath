@@ -45,7 +45,7 @@ To change one of our files, copy it from [the mod's data folder](https://github.
 
 ## Example: a new species { #species }
 
-A giant that is a quarter taller, hits harder, sinks in water and shakes the ground. Two files.
+A giant that is a quarter taller, hits harder, sinks in water and shakes the ground.
 
 `data/mypack/species/giant.json`
 
@@ -144,7 +144,7 @@ Level gates work on tags. To require Defense 80 for one sword, on [hardcore rule
 
 ## Every field { #reference }
 
-The complete reference is in the repository, for exactly this version:
+For this version:
 
 - [Datapack format](https://github.com/DurdeuVlad/lifepath/blob/v{{ version() }}/docs/DATAPACK_API.md): every file type and every field.
 - [Abilities](https://github.com/DurdeuVlad/lifepath/blob/v{{ version() }}/docs/ABILITIES.md): all triggers, conditions, targets and actions.

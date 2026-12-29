@@ -26,7 +26,7 @@ meter: |-
   You start at 50. Above 50 it sinks back on its own. Below 50 you need cold around you or in your bag.
 ---
 
-Everything depends on your temperature, shown on your screen from 0 to 100. You want it at 25 or lower: then you are fast and you heal.
+Your temperature is on your screen, from 0 to 100. At 25 or lower you are fast and you heal.
 
 **The trick:** carry one snowball. Ice, snow or a powder snow bucket in your inventory cools you all the time.
 
