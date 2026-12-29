@@ -8,6 +8,8 @@ You can catch these two in the wild, whatever your species is. Press <kbd>O</kbd
 
 ## Vampirism { #vampirism }
 
+{{ picture("vampire", "A hit from a drowned can give you vampirism.", "A drowned reaches out to strike a player at the water's edge at sunset.") }}
+
 **How you catch it:** a hit from a drowned. Each hit has a 35% chance.
 
 **How you cure it:** with a **golden apple**, but version 1.5.1 has a bug: a vampire is refused every golden apple. Until the next version, do one of these:
@@ -49,6 +51,8 @@ Only the last stage can fill it again, with kills. So either hunt your way to Ap
 Raw meat, raw fish, rotten flesh and spider eyes. This replaces the menu of your species. Bread and cooked food give you nothing.
 
 ## Lycanthropy { #lycanthropy }
+
+{{ picture("werewolf", "A wolf bite can give you lycanthropy.", "A wolf bites a player in the snow while a second wolf approaches under the moon.") }}
 
 **How you catch it:** a bite from a wolf. Each bite has a 35% chance.
 

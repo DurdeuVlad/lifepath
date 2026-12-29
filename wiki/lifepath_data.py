@@ -384,6 +384,11 @@ class Wiki:
         md = ["---\n" + yaml.safe_dump(meta, allow_unicode=True, sort_keys=False) + "---\n"]
         if meta["hidden"]:
             md.append(f'## How to unlock it {{ #unlock }}\n\n{t["unlock"]}\n')
+        pic = self.root / f"content/pictures/species-{key}.webp"
+        if pic.exists():
+            captions = yaml.safe_load((pic.parent / "species.yml").read_text("utf-8"))
+            caption, alt = captions[key]
+            md.append(f'{{{{ picture("species-{key}", "{caption}", "{alt}") }}}}\n')
         md.append(f'## How it plays {{ #play }}\n\n{t["body"]}\n')
         call = lambda ks: "{{ ability(" + ", ".join(f'"{k}"' for k in ks) + ") }}"
         if ids("active_abilities"):

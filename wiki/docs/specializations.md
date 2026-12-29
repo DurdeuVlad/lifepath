@@ -8,6 +8,8 @@ Your specialization is a head start, not a lock. It makes some skills start high
 
 Seven of them also have a small ability that always works.
 
+{{ picture("specializations", "A Miner, a Farmer and a Forester show their trades.", "Three players hold up a pickaxe, wheat and an axe beneath a striped awning.") }}
+
 {{ specializations() }}
 
 ## What the columns mean { #columns }

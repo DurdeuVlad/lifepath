@@ -4,6 +4,8 @@ description: Install Lifepath, pick a species and a trade, and learn the three k
 keywords: [install, download, begin, keys, keybind, controls, screen, hud, fabric, forge, neoforge]
 ---
 
+{{ picture("start", "A Human and a Dwarf set out together. Your species changes your size, your strengths and your food.", "A player in red and a shorter player carrying a pickaxe walk beside a lake.") }}
+
 ## Install { #install }
 
 1. Install the loader for your Minecraft version.
