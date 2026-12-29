@@ -4,6 +4,8 @@ description: Use a Totem of Undying to unlock the Phoenix, then change to it. Wi
 keywords: [phoenix, change race, change species, race, totem, unlock, hidden, fly, respec]
 ---
 
+{{ picture("phoenix", "Use the totem, become a Phoenix, fly. You can burn without being hurt.", "A player holds up a Totem of Undying. Behind, the same player flies burning above the badlands.") }}
+
 ## In single player { #single }
 
 1. **Get a Totem of Undying.** Evokers drop it, in woodland mansions and in raids.

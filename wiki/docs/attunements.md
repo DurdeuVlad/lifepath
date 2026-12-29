@@ -4,6 +4,8 @@ description: Air, Earth and Lightning. How to get each one, and how to use it.
 keywords: [attunement, attune, air, earth, lightning, how to use, discharge, membrane, element]
 ---
 
+{{ picture("attunements", "Air: a phantom membrane in your hand. Earth: breaking blocks. Lightning: standing next to a lightning rod in a storm.", "Three players: one holds a phantom membrane on a cliff, one mines stone, one in iron armor stands beside a lightning rod that is struck.") }}
+
 An attunement is a bond with an element. **You can have all three at once.** They are for every species, they stay when you die, and they stay when you change species.
 
 Two of them work by themselves. Only [Lightning](#lightning) has something to press.
