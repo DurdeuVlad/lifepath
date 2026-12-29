@@ -207,6 +207,16 @@ public final class ConditionService {
 		}
 	}
 
+	/** Whether eating {@code itemId} cures a condition this character holds. */
+	public static boolean curesHeld(PlayerCharacterData data, ResourceLocation itemId) {
+		return data.conditions().stream().anyMatch(id -> cures(definition(id), itemId));
+	}
+
+	private static boolean cures(@Nullable ConditionDefinition def, ResourceLocation itemId) {
+		return def != null && def.cures().stream().anyMatch(c ->
+				"item".equals(c.type()) && c.item().map(itemId::equals).orElse(false));
+	}
+
 	/**
 	 * {@code type:item} rules on an eaten stack: cures first (held
 	 * conditions), then item-based acquisition (un-held conditions).
@@ -218,9 +228,7 @@ public final class ConditionService {
 		}
 		ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		for (ResourceLocation id : List.copyOf(data.conditions())) {
-			ConditionDefinition def = definition(id);
-			if (def != null && def.cures().stream().anyMatch(c ->
-					"item".equals(c.type()) && c.item().map(itemId::equals).orElse(false))) {
+			if (cures(definition(id), itemId)) {
 				cure(data, player, id);
 			}
 		}

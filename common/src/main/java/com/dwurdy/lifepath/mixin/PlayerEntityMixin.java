@@ -3,7 +3,6 @@ package com.dwurdy.lifepath.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.dwurdy.lifepath.ability.AbilityEngine;
-import com.dwurdy.lifepath.character.CharacterManager;
 import com.dwurdy.lifepath.skill.SkillGates;
 import com.dwurdy.lifepath.species.DietService;
 import net.minecraft.core.Holder;
@@ -154,19 +153,8 @@ public abstract class PlayerEntityMixin {
 	private void lifepath$dietGate(net.minecraft.world.food.FoodData manager,
 			FoodProperties food, Operation<Void> original,
 			Level world, ItemStack stack, FoodProperties foodComponent) {
-		if ((Object) this instanceof ServerPlayer player) {
-			// M9-1: item-type condition cures/acquisition resolve on the eaten
-			// stack regardless of whether the diet gate passes nutrition.
-			com.dwurdy.lifepath.condition.ConditionService
-					.onItemEaten(player, stack, System.currentTimeMillis());
-		}
-		if (!((Object) this instanceof ServerPlayer player)
-				|| DietService.allows(CharacterManager.getCharacter(player), stack)) {
+		if (DietService.onEat((Player) (Object) this, stack)) {
 			original.call(manager, food);
-		} else {
-			// Backstop path (direct eat calls): denied food yields nothing —
-			// tell the player instead of silently looking like it "worked".
-			DietService.denyFood(player);
 		}
 	}
 }
