@@ -4,6 +4,8 @@ description: What gives XP, why it gets slower, aptitude, ranks and decay, with 
 keywords: [xp, experience, level faster, grind, decay, lose levels, aptitude, rank, slow, diminishing, repeat]
 ---
 
+{{ picture("levelling", "Harvesting ripe wheat earns Farming XP.", "A player with a diamond hoe breaks wheat in a golden field.") }}
+
 ## The short version { #short }
 
 - **Do many different things.** The same action again and again pays less after 64 times.
