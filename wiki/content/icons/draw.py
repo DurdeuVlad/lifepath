@@ -1,0 +1,169 @@
+"""Draws the 16x16 skill icons that the mod does not have.
+
+In the game these seven skills and the Wanderer show a Minecraft texture. Those
+are Mojang's, so the wiki has its own, after docs/VISUAL_IDENTITY.md: light from
+the top left, a 1 px darker outline, no pure black.   python3 draw.py
+"""
+from pathlib import Path
+
+from PIL import Image
+
+P = {
+    ".": None, "o": "#2b2f3a", "O": "#3a2205", "i": "#9da5ad", "I": "#d3d9dd", "d": "#6d757f",
+    "b": "#e8e0d0", "B": "#c4b9a2", "w": "#8a5a30", "W": "#b57f49", "D": "#6b4024",
+    "r": "#c9354a", "R": "#ef6f7f", "q": "#8e1f33", "g": "#6fae4a", "G": "#9ad46d", "h": "#457a30",
+    "y": "#ffc857", "Y": "#fff08a", "a": "#c98d2c", "c": "#58b0d8", "C": "#a9e2f5", "k": "#2f6f95",
+    "p": "#9a5fd0", "P": "#cfa2f2", "t": "#5f3791", "s": "#e29aa6", "S": "#f6c4c9",
+}
+ICONS = {
+    "skill/brewing": """
+................
+......OOOO......
+......OWWO......
+.....oIIiio.....
+......oIio......
+......oIio......
+.....oIiiio.....
+....oIiiiiio....
+...oIippppiio...
+..oIPPpppppiio..
+..oPPpppPppptio.
+..oPpppppppptio.
+..oPpPpppppttio.
+...otpppppttto..
+....oootttooo...
+................""",
+    "skill/construction": """
+................
+................
+.oooooooooooooo.
+.oRRRRroRRRRRro.
+.oRrrrqoRrrrrqo.
+.oqqqqqoqqqqqqo.
+.oooooooooooooo.
+.oRRoRRRRRroRRo.
+.oRqoRrrrrqoRqo.
+.oqqoqqqqqqoqqo.
+.oooooooooooooo.
+.oRRRRroRRRRRro.
+.oRrrrqoRrrrrqo.
+.oqqqqqoqqqqqqo.
+.oooooooooooooo.
+................""",
+    "skill/diagnosis": """
+................
+...........ooo..
+..........oCco..
+.........oCcko..
+........oyckko..
+.......oYyaoo...
+......oWYyao....
+.....oWwwao.....
+....oWwwDo......
+...oYwwDo.......
+..oYyaDo........
+.oWyyao.........
+.oWwao..........
+.oDDo...........
+..oo............
+................""",
+    "skill/husbandry": """
+................
+................
+...oo......oo...
+..oWwo....oWwo..
+..ooWwooooWwoo..
+.oWwobbbbbbowDo.
+..oDbbbbbbbBDo..
+...obobbbboBo...
+...obobbbboBo...
+...obbbbbbBBo...
+...osSSSSSSso...
+...oSssSSssSo...
+...oSosSSsoSo...
+...osSSSSSsso...
+....oooooooo....
+................""",
+    "skill/music": """
+................
+......ooooooooo.
+......oyYYYYYao.
+......oYyyyyyao.
+......oyaaaaaao.
+......oyoooooyo.
+......oyo...oyo.
+......oyo...oyo.
+......oyo...oyo.
+......oyo...oyo.
+..oooooyo.oooyo.
+.oYYyyyyooYYyyo.
+.oYyyyyaoYyyyao.
+.oyyyyaaoyyyaao.
+..ooooo..oooo...
+................""",
+    "skill/performance": """
+................
+.ooooooo........
+oYYYYyyao.......
+oYoyyoyaoooooooo
+oYoyyoyaoCCccko.
+oYyyyyyaocCoocko
+oYoyyoyaocoCcoko
+oyyooyaoocccccko
+.oyyyaaoccoocco.
+..oyaaoccoccock.
+...ooookccccck..
+......okkcckko..
+.......okkkko...
+........oooo....
+................
+................""",
+    "skill/treatment": """
+................
+................
+.....oooooo.....
+.....oD..Do.....
+..oooooooooooo..
+.oWWWWWWWWWWWDo.
+.oWwwwwrrwwwwDo.
+.oWwwwwRrwwwwDo.
+.oWwwrRRrrrwwDo.
+.oWwwRRRrrrwwDo.
+.oWwwwwRrwwwwDo.
+.oWwwwwRqwwwwDo.
+.oWwwwwwwwwwwDo.
+.oDDDDDDDDDDDDo.
+..oooooooooooo..
+................""",
+    "specialization/wanderer": """
+................
+.....oooooo.....
+...ooyYYYyyoo...
+..oyYbbbbbbyao..
+..oYbbbbrbbbao..
+.oYbbbbRrbbbbao.
+.oYbbbbRrbbbbao.
+.oYbbbRRrrbbbao.
+.oYbbbiiddbbbao.
+.oybbbbidbbbbao.
+.oybbbbidbbbbao.
+..oybbbibbbbao..
+..oaybbbbbbaao..
+...ooaaaaaaoo...
+.....oooooo.....
+................""",
+}
+
+if __name__ == "__main__":
+    here = Path(__file__).parent
+    for name, art in ICONS.items():
+        rows = art.strip("\n").split("\n")
+        assert len(rows) == 16, (name, len(rows))
+        img = Image.new("RGBA", (16, 16))
+        for y, row in enumerate(rows):
+            assert len(row) == 16, (name, y, len(row))
+            for x, c in enumerate(row):
+                if P[c]:
+                    img.putpixel((x, y), tuple(bytes.fromhex(P[c][1:])) + (255,))
+        (here / name).parent.mkdir(exist_ok=True)
+        img.save(here / f"{name}.png", optimize=True)

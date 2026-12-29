@@ -1,0 +1,17 @@
+{% extends "main.html" %}
+{% block kind %}wide{% endblock %}
+{% block hero %}
+<section class="hero">
+  <div class="say">
+    <h1>Pick who you are. Get good at what you do.</h1>
+    <p>Lifepath adds {{ data.species|length }} species, {{ data.specialization|length }} specializations and {{ data.skill|length }} skills to Minecraft. This wiki has the real numbers for all of them.</p>
+    <p class="go"><a class="button" href="{{ 'start/'|url }}">Getting started</a><a class="button quiet" href="{{ 'servers/'|url }}">Set up a server</a></p>
+    <p class="for">{{ config.extra.brand.runs_on }}</p>
+  </div>
+  <nav class="faces" aria-label="All species">
+    {%- for f in data.faces() %}
+    <a href="{{ f.url|url }}" style="--c:{{ f.colour }}"{% if f.hidden %} class="secret"{% endif %}><img class="px" src="{{ f.icon|url }}" width="64" height="64" alt=""><span>{{ f.name }}</span></a>
+    {%- endfor %}
+  </nav>
+</section>
+{% endblock %}
