@@ -7,6 +7,8 @@ a species and a trade, then level 20 skills by actually doing them.
 Stable release. Runs in singleplayer and on dedicated servers, on its own or
 inside a modpack. Works with no other mod installed.
 
+**[Read the wiki](https://durdeuvlad.github.io/lifepath/)**: every species, trade, skill and perk.
+
 ## The three pillars
 
 - **Species is what you are.** Fifteen species, from Amphibian to Undead, each
