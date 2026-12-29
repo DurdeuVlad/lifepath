@@ -54,3 +54,14 @@ depends on it.
 4. Write `<mod>_data.py` with a class `Wiki(root)`: `version`, `pages()`, `files()` (at least
    `logo.png`), `nav(name)`, `nav_icon(url)`, and a method `m_name` for every `{{ name() }}` the pages use.
 5. Write `templates/home.html`. The front page should show what that mod is about.
+
+## At every release: the version history
+
+`/history/` shows players what each version has, what came later and what is broken in it. It is made from
+`versions.txt`; how to write an entry stands at the top of that file.
+
+1. Write the entry of the new version from its release notes, one per version number, and leave the date empty. It stays
+   hidden until the tag exists. A tag without an entry only gets a link to its release notes, and the build says so.
+2. If a version is only for one Minecraft version, or a line only true there, start the line with `[1.20.1]`.
+3. Go through the `?` lines at the top: a problem that is fixed now becomes a `!` line of the new version, one that was
+   found becomes a new `?` line.
