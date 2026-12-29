@@ -46,11 +46,11 @@ The game counts how often you did the same thing to the same kind of block, item
 | 65 to 256 | half |
 | more | a tenth |
 
-Coal ore and iron ore count apart, and so do cows and sheep. So mine the whole cave and not only one kind of ore.
+Coal ore and iron ore count apart, and so do cows and sheep.
 
 ## Aptitude { #aptitude }
 
-Aptitude is your talent for one skill. You see it on the page of that skill in the game.
+You see it on the page of a skill in the game.
 
 | Grade | XP | Decay |
 |---|---|---|

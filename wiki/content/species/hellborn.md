@@ -15,10 +15,10 @@ bad:
 - Weak and slow in water, rain, snow and cold biomes
 ---
 
-Live in the Nether, a desert or a savanna. There you always have Strength and Speed.
+In the Nether, a desert or a savanna you always have Strength and Speed.
 
 Anywhere else, a campfire within 4 blocks does the same. Put one in the middle of your base and one next to your mine.
 
 Piglins, piglin brutes and zombified piglins do not attack you, so you need no gold armor.
 
-Fire still hurts you a little, half of what others take. Lava is not a bath.
+Fire and lava still do half damage.

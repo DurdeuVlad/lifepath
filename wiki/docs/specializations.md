@@ -4,7 +4,7 @@ description: The 17 trades, what each one starts with and how much faster it lea
 keywords: [specialization, trade, job, class, profession, focus, miner, blacksmith, best specialization]
 ---
 
-Your specialization is a head start, not a lock. It makes some skills start higher, grow faster and fade slower. **You can still level all 20 skills to 100.**
+Your specialization makes some skills start higher, grow faster and fade slower. **You can still level all 20 skills to 100.**
 
 Seven of them also have a small ability that always works.
 

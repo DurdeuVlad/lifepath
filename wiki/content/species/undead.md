@@ -20,8 +20,8 @@ food: |-
   Cooked food, bread and fish give you nothing. Server owners can [change the menu](../servers/settings.md#diets).
 ---
 
-Live at night. Zombies, skeletons and phantoms ignore you, you hit harder, and Death Sight shows you every creature around you through walls.
+Zombies, skeletons and phantoms ignore you. At night you hit harder, and Death Sight shows you every creature around you through walls.
 
-By day, stay under a roof or a tree, or wait for rain. A helmet does not help, unlike for zombies. To get through the first day, dig in.
+By day, stay under a roof or a tree, or wait for rain. A helmet does not help, unlike for zombies.
 
-Healing potions still heal you. You are not hurt by them like a zombie is.
+Healing potions still heal you.

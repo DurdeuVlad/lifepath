@@ -34,7 +34,7 @@ meter: |-
 
 When you pick Anima you also choose your animal. Press <kbd>G</kbd> to change into it, and again to change back.
 
-Keep a few animals at your base. Any animal within 8 blocks gives you Regeneration and Speed, and that includes your horse and your dog.
+Any animal within 8 blocks gives you Regeneration and Speed, and that includes your horse and your dog.
 
 You hold two abilities, Wild Shape and Beast Soothe. Press <kbd>H</kbd> to switch between them.
 

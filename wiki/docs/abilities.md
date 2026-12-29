@@ -6,7 +6,7 @@ keywords: [ability, abilities, key, G, H, cooldown, active, power, spell]
 
 Press <kbd>G</kbd> to use your ability. Press <kbd>H</kbd> to switch when you have more than one, or click an ability on the character screen (<kbd>O</kbd>).
 
-The abilities below come from your species or from the Lightning attunement. Everything else you own works by itself.
+These come from your species or from the Lightning attunement. Everything else you own works by itself.
 
 {{ active_abilities() }}
 

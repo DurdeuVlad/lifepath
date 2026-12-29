@@ -4,9 +4,7 @@ description: How Lifepath works together with Create, Farmer's Delight, Vampiris
 keywords: [compatibility, compatible, create, farmers delight, vampirism, werewolves, overgeared, integration, mods]
 ---
 
-Lifepath needs no other mod. When certain mods are installed, what you do in them raises your skills too. There is nothing to switch on.
-
-There are 37 of these integrations on NeoForge 1.21.1 and 31 on Forge 1.20.1. On Fabric most of them are missing, but items still count when the other mod puts them in the usual tags.
+What you do in these mods raises your skills too. There are 37 of these integrations on NeoForge 1.21.1 and 31 on Forge 1.20.1. On Fabric most of them are missing, but items still count when the other mod puts them in the usual tags.
 
 | Mod | What it adds |
 |---|---|
@@ -30,7 +28,7 @@ Both can run beside Lifepath's own [vampires and werewolves](../conditions.md). 
 
 ## Another levelling mod { #levelling }
 
-Two mods that both give levels for mining will both work, and players get both rewards. If that is too much, switch off the skills you do not want:
+Players then get the rewards of both. To switch off a skill here:
 
 ```
 /lifepath config add skills.disabled_skills lifepath:mining

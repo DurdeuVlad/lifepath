@@ -16,6 +16,6 @@ bad:
 
 Void Step takes you 14 blocks the way you look, every 30 seconds. Use it to cross a ravine, leave a fight, or land behind a skeleton.
 
-Water is dangerous. Rain and snow hurt you too, as long as nothing is above your head. Build roofs, keep blocks in your hotbar, and dig in when it rains.
+Water is dangerous. Rain and snow hurt you too, as long as nothing is above your head. Keep blocks in your hotbar for a quick roof.
 
 You are at your best in the End, below Y 0, and in any cave away from skylight.

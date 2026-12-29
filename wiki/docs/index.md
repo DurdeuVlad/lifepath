@@ -1,6 +1,6 @@
 ---
 title: Lifepath
-description: Pick a species, pick a trade, and level 20 skills by playing. Everything Lifepath does, with the real numbers.
+description: Pick a species, pick a trade, and level 20 skills by playing.
 template: home.html
 keywords: [home, wiki]
 ---
@@ -25,7 +25,7 @@ On a server, an admin has to allow changing species first.
 
 ### How do I use my attunement?
 
-You do not have to do anything. Air and Earth work by themselves, all the time. Only Lightning has something to press: <kbd>G</kbd> for **Discharge**.
+Air and Earth work by themselves. For Lightning, press <kbd>G</kbd> for **Discharge**.
 
 [How to get all three](attunements.md)
 

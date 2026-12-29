@@ -25,7 +25,7 @@ Creative players are not affected.
 
 {{ gates() }}
 
-Many items of other mods have a level too. To make everything easier at once, halve all levels:
+Many items of other mods have a level too. To halve all levels:
 
 ```
 /lifepath config set gates.level_multiplier 0.5
@@ -51,7 +51,7 @@ From level 20 on everything is normal, and from level 40 on [better than normal]
 
 ## Weight { #weight }
 
-Everything you carry has a weight. You can carry 400. A [Dwarf](../species/dwarf.md) carries 15% more, a [Goliath](../species/goliath.md) 50% more, and a [Miner](../specializations.md#miner) 20% more.
+You can carry 400. A [Dwarf](../species/dwarf.md) carries 15% more, a [Goliath](../species/goliath.md) 50% more, and a [Miner](../specializations.md#miner) 20% more.
 
 | Load | What happens |
 |---|---|

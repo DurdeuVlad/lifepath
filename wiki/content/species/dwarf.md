@@ -15,9 +15,9 @@ bad:
 - Slow under water, and sinks
 ---
 
-The easiest species to stay alive with: a quarter of all damage is gone, always.
+You always take a quarter less damage.
 
-Go underground. As soon as you are away from the sky you see in the dark and dig faster. You never need a torch to see, only to keep monsters away.
+As soon as you are away from the sky you see in the dark and dig faster.
 
 Use Stoneform when a creeper hisses or a boss turns to you. It cuts damage by another 40% for 30 seconds, but you walk slower, so do not use it to run away.
 

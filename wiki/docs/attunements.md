@@ -6,9 +6,7 @@ keywords: [attunement, attune, air, earth, lightning, how to use, discharge, mem
 
 {{ picture("attunements", "Air: a phantom membrane in your hand. Earth: breaking blocks. Lightning: standing next to a lightning rod in a storm.", "Three players: one holds a phantom membrane on a cliff, one mines stone, one in iron armor stands beside a lightning rod that is struck.") }}
 
-An attunement is a bond with an element. **You can have all three at once.** They are for every species, they stay when you die, and they stay when you change species.
-
-Two of them work by themselves. Only [Lightning](#lightning) has something to press.
+**You can have all three at once**, with every species. They stay when you die and when you change species.
 
 | | How to get it | How to use it |
 |---|---|---|
@@ -29,7 +27,7 @@ Press <kbd>O</kbd> to see which ones you have, under **Attunements**.
 
 ## Earth { #earth }
 
-**Get it:** break blocks by hand. Every natural block has a 2% chance, so it takes about 50 blocks on average, and sometimes 150. Dirt, stone, logs and leaves all count. Blocks that you placed yourself do not. Ore that vein mining takes along does not count either.
+**Get it:** break blocks by hand. Every natural block has a 2% chance, so it takes about 50 blocks on average. Dirt, stone, logs and leaves all count. Blocks that you placed yourself do not. Ore that vein mining takes along does not count either.
 
 {{ ability("earth_stone_skin", "earth_anchor") }}
 

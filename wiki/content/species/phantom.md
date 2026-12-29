@@ -25,7 +25,7 @@ unlock: |-
 
 Press <kbd>G</kbd> to become a ghost, and again to become solid. You can stay a ghost as long as you like.
 
-As a ghost, arrows, tridents and fireballs go through you, and you never take fall damage. Swords and claws still hit you. So phase against skeletons, blazes and long falls, and be solid when something bites.
+As a ghost, arrows, tridents and fireballs go through you, and you never take fall damage. Swords and claws still hit you.
 
 By day, being a ghost costs half a heart every 2 seconds, even indoors.
 

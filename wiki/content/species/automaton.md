@@ -17,8 +17,8 @@ bad:
 food: Only iron ingots and iron nuggets. Each gives 3 food. Hold one and right click, or press <kbd>G</kbd> with Devour Iron selected and it takes one from your inventory.
 ---
 
-You start with 4 armor and nothing on, so you can fight on the first night.
+You have 4 armor with nothing on.
 
-Food is the hard part. An iron ingot and an iron nugget both feed you the same, so **turn ingots into nuggets**: one ingot becomes nine meals.
+An iron ingot and an iron nugget both feed you the same, so **turn ingots into nuggets**: one ingot becomes nine meals.
 
-Wait out the rain under a roof. You cannot drown, but under water you are slow.
+Rain slows you, so wait it out under a roof. You cannot drown, but under water you are slow.

@@ -4,7 +4,7 @@ description: Vampirism and lycanthropy. How you catch them, what they do, and ho
 keywords: [vampire, vampirism, werewolf, lycanthropy, condition, curse, blood, cure, wolf, golden apple]
 ---
 
-You can catch these two in the wild, whatever your species is. Press <kbd>O</kbd> to see whether you have one, under **Conditions**.
+Every species can catch them. Press <kbd>O</kbd> to see whether you have one, under **Conditions**.
 
 ## Vampirism { #vampirism }
 
@@ -24,8 +24,6 @@ You can catch these two in the wild, whatever your species is. Press <kbd>O</kbd
 
 - An admin can cure you at once: `/lifepath condition remove <player> lifepath:vampirism`
 
-It has three stages, and you keep what the earlier ones gave you.
-
 | Stage | You get there by | What it adds |
 |---|---|---|
 | Fledgling | being bitten | the two below |
@@ -44,7 +42,7 @@ A blood meter shows on your screen. It starts at 60 and falls by 1 every 10 seco
 | 16 to 40 | Weakness I |
 | 0 to 15 | Weakness II and Slowness I |
 
-Only the last stage can fill it again, with kills. So either hunt your way to Apex quickly, or [get cured](#vampirism).
+Only the last stage can fill it again, with kills.
 
 ### What a vampire eats { #vampire-food }
 
@@ -58,7 +56,7 @@ Raw meat, raw fish, rotten flesh and spider eyes. This replaces the menu of your
 
 **How you cure it:** eat an **enchanted golden apple**. In version 1.5.1, Undead, Automaton and vampires are refused it. An admin can cure them: `/lifepath condition remove <player> lifepath:lycanthropy`
 
-It has no bad side. All of its powers work every night, not only at full moon.
+It has no bad side. Its powers work every night, not only at full moon.
 
 | Stage | You get there by | What it adds |
 |---|---|---|
@@ -77,4 +75,4 @@ It has no bad side. All of its powers work every night, not only at full moon.
 /lifepath condition remove <player> lifepath:vampirism
 ```
 
-The first line switches off both. Nobody can catch them, and players who have one feel nothing of it. The second one cures a single player. The other id is `lifepath:lycanthropy`.
+The first line switches off both, also for players who have one. The second one cures a single player. The other id is `lifepath:lycanthropy`.

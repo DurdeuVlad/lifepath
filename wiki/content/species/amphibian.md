@@ -14,7 +14,7 @@ bad:
 - Weak and slow at mining in hot, dry biomes
 ---
 
-Settle at an ocean or a river. Under water you breathe, see and dig without trouble, so ocean monuments and shipwrecks are yours.
+Under water you breathe, see and dig without trouble.
 
 Your heal needs your head under water. Carry a water bucket: standing in a two block deep hole filled with water is enough.
 

@@ -26,7 +26,7 @@ Press <kbd>O</kbd>, then **View Species**. On a server the owner has to allow it
 
 ### Why can I not eat?
 
-Automaton, Undead, Anima and vampires eat only some things. The species page lists them. If you are bitten by a drowned you may be a [vampire](conditions.md#vampirism): that page has the cure.
+Automaton, Undead, Anima and vampires eat only some things. The species page lists them. After a hit from a drowned you may be a [vampire](conditions.md#vampirism).
 
 ### Why do I burn, or feel weak, for no reason?
 
@@ -34,7 +34,7 @@ Your species does not like where you are. Undead burn by day. Enderian burn in t
 
 ### My skill stopped going up
 
-You did the same thing more than 64 times in four hours. Do something else for a while. See [Repeats](levelling.md#repeats).
+You did the same thing more than 64 times in four hours. See [Repeats](levelling.md#repeats).
 
 ### My skill went down
 
@@ -56,7 +56,7 @@ Yes. Every player and the server need Lifepath in the same version.
 
 ### Can I add it to a world I already have?
 
-Yes. Players choose a species when they join. Back up your world first, as with any mod.
+Yes. Players choose a species when they join. Back up your world first.
 
 ### Is there a version for 1.12.2, 1.19 or 1.21.4?
 

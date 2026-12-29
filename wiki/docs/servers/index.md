@@ -4,7 +4,7 @@ description: Choose a rule set, decide what players may change, and switch off w
 keywords: [server, admin, owner, setup, config, configure, profile, standard, hardcore, disable]
 ---
 
-Lifepath works without any setup. Everything here can be changed while the server runs, with a command or in a file.
+Lifepath works without any setup. Changes work while the server runs.
 
 ## First, choose a rule set { #profiles }
 
@@ -23,7 +23,7 @@ New servers start with `standard`. To switch:
 /lifepath config set general.profile hardcore
 ```
 
-This rewrites the settings that differ between the two. After it you can still change each one by itself.
+This rewrites the settings that differ between the two.
 
 ## Then, common wishes { #recipes }
 
@@ -56,9 +56,9 @@ Switching something off deletes nothing. Players get it back when you switch it 
 | `/lifepath config add <file.key> <entry>` | adds to a list |
 | `/lifepath config remove <file.key> <entry>` | takes out of a list |
 
-A change works at once and is saved. If you like files better, edit `config/lifepath/<file>.toml` and run `/lifepath reload`.
+A change works at once and is saved. You can also edit `config/lifepath/<file>.toml` and run `/lifepath reload`.
 
-All settings are on the [settings page](settings.md). Staff who are not operators can get single commands through [permissions](commands.md#permissions).
+[All settings](settings.md). [Permissions](commands.md#permissions) for staff who are not operators.
 
 ## Updating { #updating }
 

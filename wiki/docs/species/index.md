@@ -4,7 +4,7 @@ description: Fifteen species, three of them secret. What each one is good and ba
 keywords: [race, races, species list, hidden, secret, unlock, best species]
 ---
 
-Your species is what you are. It gives you abilities and weaknesses that stay with you. It does not decide which skills you can learn.
+Your species gives you abilities and weaknesses. Every species can learn every skill.
 
 ## Open to everyone { #open }
 
@@ -12,7 +12,7 @@ Your species is what you are. It gives you abilities and weaknesses that stay wi
 
 ## Secret species { #hidden }
 
-These are not in the picker until you unlock them. Then they show up like any other.
+These are not in the picker until you unlock them.
 
 {{ species_cards("hidden") }}
 
@@ -22,7 +22,7 @@ These are not in the picker until you unlock them. Then they show up like any ot
 | [Phantom](phantom.md#unlock) | Enter the End once. Or kill phantoms, 5% chance each. |
 | [Celestial](celestial.md#unlock) | Only an admin can give it to you. |
 
-Unlocking does not change you. It adds the card to the picker. To switch, see [Change your species](../guides/change-species.md).
+Unlocking only adds the card to the picker. Then [change your species](../guides/change-species.md).
 
 ## Which one should I take? { #which }
 

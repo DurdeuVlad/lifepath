@@ -14,10 +14,10 @@ bad:
 - Freezing hurts more
 ---
 
-You can walk through fire and swim in lava. While you burn you get Regeneration and Strength, so a fight in flames is your kind of fight. A short dip in lava is enough to start it.
+You can walk through fire and swim in lava. While you burn you get Regeneration and Strength. A short dip in lava is enough to start it.
 
-Dragon Breath hits what is in front of you, not what is behind you. Let them line up first.
+Dragon Breath only hits what is in front of you.
 
-Powder snow is your one enemy. Leather boots keep you from sinking into it.
+Powder snow hurts you more. Leather boots keep you from sinking into it.
 
 {{ shot("01-dragonborn", "Dragon Breath") }}
