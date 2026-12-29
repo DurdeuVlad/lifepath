@@ -1,7 +1,7 @@
 {
 	"display_name": "Enderian",
 	"icon": "species/enderian",
-	"description": "Void-touched wanderers. Ender pearls barely sting them, the deep places below the world, and true darkness: sharpen them, and they can blink through space; but water, and rain: burns like acid.",
+	"description": "Void-touched wanderers. Ender pearls barely sting them, the End and the lightless depths sharpen them, and they can blink through space; but water, rain and snow burn them like acid.",
 	"visibility": "normal",
 	"selection": "open",
 	"passive_abilities": [
@@ -15,7 +15,7 @@
 ,
 	"strengths": [
 		"Ender pearls barely sting",
-		"The deep void: or true darkness: sharpens you",
+		"The End and the lightless depths sharpen you",
 		"Blink through space"
 	],
 	"weaknesses": [

@@ -235,7 +235,9 @@ gives less and less XP within `window_hours`.
 Changes what vampires and Undead can eat. The menus themselves are the item
 tags `lifepath:vampire_foods` and `lifepath:undead_foods`; these lists come on
 top. Raw meat of most mods is on both menus already, raw fish on that of the
-vampires. An id without a namespace means `minecraft:`.
+vampires. An id without a namespace means `minecraft:`. The cures (golden apple
+for vampirism, enchanted golden apple for lycanthropy) can be eaten by whoever
+has the illness, whatever the menu says; a `forbidden` list still wins.
 
 | Key | Default | Allowed | What it does |
 |---|---|---|---|

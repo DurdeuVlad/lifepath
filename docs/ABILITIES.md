@@ -81,7 +81,7 @@ reference and skipped by the content-ref scan.
 | `inside_block` | `block` (id or `#tag`, required) — the block state at the player's feet |
 | `attacker_entity` | `entity` (id or `#tag`) — matches `source.getAttacker()`; damage contexts only (`damage_taken`/`damage_dealt`) |
 | `victim_entity` | `entity` (id or `#tag`) — matches the entity the player struck; `damage_dealt` only |
-| `damage_type` | `id` (id or `#tag` on the damage-type registry); damage contexts only |
+| `damage_type` | `id` (id or `#tag` on the damage-type registry); damage contexts only. `minecraft:ender_pearl` matches the hit of an own ender pearl, which this Minecraft version otherwise only knows as fall damage |
 | `damage_amount` | `op`, `value` — compares the context amount (incoming base on `damage_taken`, dealt on `damage_dealt`); damage contexts only |
 | `has_condition` | `condition` (condition-def id) — true while the character holds it |
 | `condition_stage` | `condition`, `stage`, `op`? (default `>=`) — compares the held stage index |
@@ -176,9 +176,9 @@ absent, malformed, or unloaded.
 ```
 
 `allowed` is a non-empty list of item ids or `#item-tags`. A character with
-the rule gains **zero nutrition** (no hunger/saturation) from unlisted items;
-the item is still eaten and its vanilla food side-effects apply. Enforced by
-wrapping the `HungerManager.eat` call inside `PlayerEntity.eatFood`
+the rule can't start eating an unlisted item. Food that reaches the player
+another way (a direct `Player.eat` call) feeds nothing. An item that cures a
+condition the player holds is always allowed, unless `diets.toml` forbids it
 (server-side only). Extend by datapack tags — no Java needed.
 
 ### `relation/<name>.json`

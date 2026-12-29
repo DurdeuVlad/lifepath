@@ -39,6 +39,7 @@ public record XpSourceDefinition(
 		double baseXp,
 		Map<ResourceLocation, Double> perSubject,
 		Map<ResourceLocation, Double> perTag,
+		Map<ResourceLocation, Double> subjectMultipliers,
 		Set<ResourceLocation> requiredTags,
 		Set<ResourceLocation> excludedSubjects,
 		List<ConditionalBonus> conditionalBonuses) {
@@ -47,6 +48,7 @@ public record XpSourceDefinition(
 		return new XpSourceDefinition(id, file.activity(), file.skill(),
 				file.playerCausedOnly(), file.baseXp(),
 				Map.copyOf(file.perSubject()), new java.util.LinkedHashMap<>(file.perTag()),
+				Map.copyOf(file.subjectMultipliers()),
 				Set.copyOf(file.requiredTags()), Set.copyOf(file.excludedSubjects()),
 				List.copyOf(file.conditionalBonuses()));
 	}
@@ -69,7 +71,9 @@ public record XpSourceDefinition(
 	 * Award resolution: exact {@code per_subject} override first, then the
 	 * first {@code per_tag} entry (file order) matching an event tag, then
 	 * {@code baseXp}. {@code specific} is false when only the base applied —
-	 * the {@code unmapped_sources_award_xp} config gate keys off that.
+	 * the {@code unmapped_sources_award_xp} config gate keys off that. The
+	 * last two are multiplied by the {@code subject_multipliers} entry of the
+	 * subject, so what a splash potion holds and that it is one both count.
 	 */
 	public record Resolved(double amount, boolean specific) {
 	}
@@ -79,12 +83,14 @@ public record XpSourceDefinition(
 		if (exact != null) {
 			return new Resolved(exact, true);
 		}
+		Double multiplier = subjectMultipliers.get(sourceId);
+		double factor = multiplier == null ? 1.0 : multiplier;
 		for (Map.Entry<ResourceLocation, Double> e : perTag.entrySet()) {
 			if (eventTags.contains(e.getKey())) {
-				return new Resolved(e.getValue(), true);
+				return new Resolved(e.getValue() * factor, true);
 			}
 		}
-		return new Resolved(baseXp, false);
+		return new Resolved(baseXp * factor, multiplier != null);
 	}
 
 	/** The unmodified XP amount for {@code sourceId} with no tag context (kept for simple callers/tests). */
@@ -117,6 +123,7 @@ public record XpSourceDefinition(
 			double baseXp,
 			Map<ResourceLocation, Double> perSubject,
 			Map<ResourceLocation, Double> perTag,
+			Map<ResourceLocation, Double> subjectMultipliers,
 			List<ResourceLocation> requiredTags,
 			List<ResourceLocation> excludedSubjects,
 			List<ConditionalBonus> conditionalBonuses) {
@@ -130,6 +137,9 @@ public record XpSourceDefinition(
 						.optionalFieldOf("per_subject", Map.of()).forGetter(XpSourceFile::perSubject),
 				Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1e15))
 						.optionalFieldOf("per_tag", Map.of()).forGetter(XpSourceFile::perTag),
+				Codec.unboundedMap(ResourceLocation.CODEC, Codec.doubleRange(0.0, 1e15))
+						.optionalFieldOf("subject_multipliers", Map.of())
+						.forGetter(XpSourceFile::subjectMultipliers),
 				ResourceLocation.CODEC.listOf().optionalFieldOf("required_tags", List.of())
 						.forGetter(XpSourceFile::requiredTags),
 				ResourceLocation.CODEC.listOf().optionalFieldOf("excluded_subjects", List.of())

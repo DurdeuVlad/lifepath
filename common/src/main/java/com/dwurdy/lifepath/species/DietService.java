@@ -90,7 +90,11 @@ public final class DietService {
 				.translatable("lifepath.diet.denied"), true);
 	}
 
-	/** May {@code stack} nourish this character? No diet def → always yes. */
+	/**
+	 * May this character eat {@code stack}? Yes without a diet, for food on its
+	 * menu, and for an item that cures a condition it holds. What
+	 * {@code diets.toml} says about the item wins.
+	 */
 	public static boolean allows(@Nullable PlayerCharacterData data, ItemStack stack) {
 		var diets = effectiveDiets(data);
 		if (diets.isEmpty() || stack.isEmpty()) {
@@ -98,25 +102,47 @@ public final class DietService {
 		}
 		ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		var entry = BuiltInRegistries.ITEM.wrapAsHolder(stack.getItem());
+		boolean forbidden = false;
 		for (DietDefinition def : diets) {
-			if (feeds(def, itemId, entry)) {
+			Boolean verdict = FoodLists.verdict(def.id(), itemId, entry);
+			if (verdict == null ? onMenu(def, itemId, entry) : verdict) {
+				return true;
+			}
+			forbidden |= verdict != null;
+		}
+		// A cure is medicine, not a meal: no diet keeps it from the patient,
+		// unless the owner forbade that item in diets.toml.
+		return !forbidden && data != null && ConditionService.curesHeld(data, itemId);
+	}
+
+	private static boolean onMenu(DietDefinition def, ResourceLocation itemId, Holder<Item> entry) {
+		for (var allowed : def.allowed()) {
+			if (allowed.matches(itemId, entry, Registries.ITEM)) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	/** Is the item on this diet's menu? What {@code diets.toml} says about it wins. */
-	private static boolean feeds(DietDefinition def, ResourceLocation itemId, Holder<Item> entry) {
-		Boolean verdict = FoodLists.verdict(def.id(), itemId, entry);
-		if (verdict != null) {
-			return verdict;
+	/**
+	 * The player finishes a food item, called right before the nutrition
+	 * lands. Returns false when the diet denies it: denied food feeds nothing.
+	 */
+	public static boolean onEat(net.minecraft.world.entity.player.Player eater,
+			ItemStack stack) {
+		if (!(eater instanceof ServerPlayer player)) {
+			return true;
 		}
-		for (var allowed : def.allowed()) {
-			if (allowed.matches(itemId, entry, Registries.ITEM)) {
-				return true;
-			}
+		// Asked before the cure runs: afterwards the item cures nothing any more.
+		boolean feeds = allows(com.dwurdy.lifepath.character.CharacterManager
+				.getCharacter(player), stack);
+		// Item-type condition cures and acquisition count the eaten item
+		// whether or not the diet lets it feed the player.
+		ConditionService.onItemEaten(player, stack, System.currentTimeMillis());
+		if (feeds) {
+			return true;
 		}
+		denyFood(player);
 		return false;
 	}
 
