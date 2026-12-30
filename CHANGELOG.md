@@ -9,7 +9,7 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
-## [Unreleased]
+## [1.6.0+mc1.20.1] - 2026-12-30
 
 ### Fixed
 
@@ -43,6 +43,10 @@ report" template, include loader, version, and repro steps.
   day of mining had worked. Only the server needs the update to show it. The
   Romanian text also needs the update on the player's side.
 - For datapacks: `subject_multipliers` in `xp_source` files.
+
+### Changed
+
+- New mod logo.
 
 ## [1.5.1+mc1.20.1] - 2026-12-26
 
