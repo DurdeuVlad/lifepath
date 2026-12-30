@@ -14,6 +14,31 @@ convention: **a claim needs a repro or a screenshot** — see
 - Broken datapack content? `/lifepath reload` prints a per-domain
   OK/FAIL summary — paste it into the report.
 
+## 1.20.1 brewing regression
+
+Use a fresh survival player on a disposable flat server with default settings.
+Select Human and Builder. Place an empty brewing stand at 0 -60 2.
+From the console run `lifepath debug skill Tester lifepath:brewing` before
+starting and after each row below. Replace Tester with the player name.
+Clear the player inventory before each row. Load one bottle using e.g.
+`item replace block 0 -60 2 container.0 with potion{Potion:"minecraft:awkward"}`.
+Open the stand as the player, perform the action, then close it. Check the
+bottle arrived in the inventory except on the last row.
+
+| Slot | Bottle | Action | Total XP |
+|---|---|---|---|
+| 0 | Awkward | Shift-click | 4 |
+| 1 | Healing | Shift-click | 14 |
+| 2 | Swiftness | Shift-click | 24 |
+| 0 | Splash swiftness | Shift-click | 38 |
+| 0 | Lingering swiftness | Shift-click | 58 |
+| 0 | Swiftness | Normal pickup | 67.625 |
+| 0 | Swiftness | Fill inventory with 2304 stone, then shift-click | 67.625 |
+
+The last potion must stay in the stand. Run
+`python tools/ci/check_brewing.py logs/latest.log Tester` with just these eight
+skill readouts in the log. This checks missed awards and duplicate payments.
+
 ## Beta 8 verification checklist
 
 Each fix below is shippable if it reproduces as described on a real

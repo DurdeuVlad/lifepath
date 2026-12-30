@@ -11,6 +11,7 @@
 		"CraftingMenuGateMixin",
 		"FurnaceResultSlotMixin",
 		"BrewingStandSlotMixin",
+		"BrewingStandMenuMixin",
 		"BlockDropOutcomeMixin",
 		"GameModeOutcomeMixin",
 		"EntityLootOutcomeMixin",

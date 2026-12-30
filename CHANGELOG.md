@@ -24,7 +24,8 @@ report" template, include loader, version, and repro steps.
 - **Brewing XP depends on the potion.** Every bottle paid the same. Now strong
   and extended potions pay more, mundane and thick ones less, and water almost
   nothing. A splash potion pays 1.4 times and a lingering one twice the XP of
-  its kind.
+  its kind. Shift-clicking a bottle out of a brewing stand now pays the
+  same XP as picking it up normally.
 - **Descriptions that said something else than the ability does:** Stoneform
   (120 s cooldown, not 240), Exile from the Sky (the Nether, not the End), Pearl
   Blood (ender pearls only), Hollow Bones (falls only), Cold-Blooded and the
