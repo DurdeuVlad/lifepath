@@ -8,7 +8,7 @@ release.
 Report bugs: <https://github.com/DurdeuVlad/lifepath/issues> — use the "Bug
 report" template, include loader, version, and repro steps.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-30
 
 ### Fixed
 
@@ -19,7 +19,8 @@ report" template, include loader, version, and repro steps.
   `diets.vampire_extra_foods` as a workaround, you can take it out. To keep a
   cure away from players, put it on a `forbidden` list.
 - **Enderians take a quarter of the damage from their own ender pearls**, as the
-  species always promised. The passive never worked.
+  species always promised. A hit of 5 now costs 1.25 health.
+- On NeoForge, abilities that change how much damage you take now apply before armor.
 - **Brewing XP depends on the potion.** Every bottle paid the same. Now strong
   and extended potions pay more, mundane and thick ones less, and water almost
   nothing. A splash potion pays 1.4 times and a lingering one twice the XP of
@@ -42,6 +43,10 @@ report" template, include loader, version, and repro steps.
   day of mining had worked. Only the server needs the update to show it. The
   Romanian text also needs the update on the player's side.
 - For datapacks: `subject_multipliers` in `xp_source` files.
+
+### Changed
+
+- New mod logo.
 
 ## [1.5.1] - 2026-12-26
 

@@ -17,7 +17,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,6 +58,19 @@ class DamageTakenTest {
 				JsonParser.parseString(json)).result().orElseThrow();
 		ResourceLocation iid = LifepathMod.id(id);
 		return LifepathContent.decodeAbility(iid, file);
+	}
+
+	@Test
+	void pearlBloodScalesOnlyTheOwnersPearlOnce() throws Exception {
+		String id = "enderian_pearl_blood";
+		registerAll(List.of(ability(id, Files.readString(SYLVIAN_DIR.resolve(id + ".json")))));
+		var fall = new DamageSource(Holder.direct(new DamageType("fall", 0.0f)));
+		var pearl = new DamageInfo(null, new PearlDamage(fall), 5.0f);
+		assertEquals(5.0f, AbilityEngine.modifyIncomingDamage(data, null, pearl, 5.0f));
+		data.addId(PlayerCharacterData.ListKind.UNLOCKS, LifepathMod.id(id));
+		assertEquals(1.25f, AbilityEngine.modifyIncomingDamage(data, null, pearl, 5.0f));
+		assertEquals(5.0f, AbilityEngine.modifyIncomingDamage(data, null,
+				new DamageInfo(null, fall, 5.0f), 5.0f));
 	}
 
 	@Test

@@ -17,6 +17,7 @@
 		"FishingBobberEntityMixin",
 		"SmithingScreenHandlerMixin",
 		"LivingEntityMixin",
+		"DamageContainerMixin",
 		"PlayerEntityMixin",
 		"PlayerMorphMixin",
 		"PlayerMorphHandsMixin",

@@ -3,6 +3,7 @@ package com.dwurdy.lifepath.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.dwurdy.lifepath.ability.AbilityEngine;
+import com.dwurdy.lifepath.platform.IncomingDamage;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,7 +27,14 @@ public abstract class LivingEntityMixin {
 			target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V"))
 	private void lifepath$scaleIncomingDamage(LivingEntity self, DamageSource source, float amount,
 			Operation<Void> original) {
-		original.call(self, source, AbilityEngine.modifyIncomingDamage(self, source, amount));
+		// A NeoForge reduction modifier can change the hit during invulnerability.
+		var hit = self instanceof IncomingDamage container ? container : null;
+		float current = hit == null ? amount : hit.lifepath$getIncomingDamage();
+		float scaled = AbilityEngine.modifyIncomingDamage(self, source, current);
+		if (hit != null && scaled != current) {
+			hit.lifepath$setIncomingDamage(scaled);
+		}
+		original.call(self, source, scaled == current ? amount : scaled);
 	}
 
 	/**
